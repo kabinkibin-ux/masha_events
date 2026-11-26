@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-cream font-sans text-deep antialiased overflow-x-hidden; }
+  h1, h2, h3 { @apply font-serif; }
+  :focus-visible { outline: 2px solid #E5AD46; outline-offset: 2px; }
+}
+
+@keyframes masha-logo-entrance {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 15px)) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.hero-logo-entrance {
+  opacity: 0;
+  animation: masha-logo-entrance 1000ms ease-out both;
+}
+
+.welcome-heading-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.welcome-heading-reveal.is-visible {
+  animation: welcome-heading-fade-up 450ms ease-out both;
+}
+
+@keyframes welcome-heading-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-top-vignette {
+  background:
+    radial-gradient(ellipse at top left, rgba(0, 0, 0, 0.25) 0%, transparent 45%),
+    radial-gradient(ellipse at top right, rgba(0, 0, 0, 0.25) 0%, transparent 45%);
+}
+
+.hero-fog {
+  background:
+    radial-gradient(ellipse 36% 76% at 0% 100%, rgba(250, 246, 236, 0.96) 0%, rgba(250, 246, 236, 0.68) 30%, rgba(250, 246, 236, 0.28) 64%, transparent 100%),
+    radial-gradient(ellipse 36% 76% at 100% 100%, rgba(250, 246, 236, 0.96) 0%, rgba(250, 246, 236, 0.68) 30%, rgba(250, 246, 236, 0.28) 64%, transparent 100%),
+    radial-gradient(ellipse 25% 54% at 0% 90%, rgba(255, 253, 248, 0.76) 0%, rgba(255, 253, 248, 0.38) 38%, transparent 100%),
+    radial-gradient(ellipse 25% 54% at 100% 90%, rgba(255, 253, 248, 0.76) 0%, rgba(255, 253, 248, 0.38) 38%, transparent 100%);
+  opacity: 0.48;
+  animation: hero-fog-drift 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes hero-fog-drift {
+  0% {
+    transform: translate3d(-0.25%, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0.25%, -0.25%, 0) scale(1.01);
+  }
+  100% {
+    transform: translate3d(0, 0.15%, 0) scale(1);
+  }
+}
+
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+  height: 2px;
+  background-color: #e5ad46;
+  content: '';
+  transform-origin: left;
+  transition: transform 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo-entrance {
+    opacity: 1;
+    animation: none;
+  }
+
+  .welcome-heading-reveal,
+  .welcome-heading-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .hero-fog {
+    animation: none;
+  }
+
+  .nav-link::after {
+    transition: none;
+  }
+}
+
+@layer components {
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gold-dark px-6 py-3 text-sm font-semibold text-cream transition-colors hover:bg-gold hover:text-deep;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center rounded-lg border-2 border-teal-masha px-6 py-3 text-sm font-semibold text-deep transition-colors hover:bg-teal-masha hover:text-cream;
+  }
+}

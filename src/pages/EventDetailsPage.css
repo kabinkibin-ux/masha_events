@@ -1,0 +1,242 @@
+.event-detail-page {
+  overflow: hidden;
+  background: #F8F4E9;
+  color: #3D2A16;
+}
+
+.event-detail-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+  width: min(100%, 1360px);
+  margin: 0 auto;
+  padding: 126px 48px 66px;
+}
+
+.event-detail-copy {
+  min-width: 0;
+}
+
+.event-detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #063D32;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.event-detail-eyebrow {
+  margin: 34px 0 12px;
+  color: #B98524;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.event-detail-copy h1,
+.event-detail-gallery h2 {
+  margin: 0;
+  color: #063D32;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(44px, 5vw, 70px);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.event-detail-rule {
+  display: block;
+  width: 52px;
+  height: 1px;
+  margin: 22px 0 17px;
+  background: #B98524;
+}
+
+.event-detail-summary {
+  max-width: 500px;
+  margin: 0;
+  color: #3D2A16;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.event-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin-top: 20px;
+  color: #625844;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 13px;
+}
+
+.event-detail-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.event-detail-meta svg {
+  color: #B98524;
+}
+
+.event-detail-book {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 3px;
+  background: #063D32;
+  color: #FFFDF8;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms ease-out;
+}
+
+.event-detail-book:hover {
+  background: #0A5144;
+}
+
+.event-detail-back:focus-visible,
+.event-detail-book:focus-visible {
+  outline: 2px solid #B98524;
+  outline-offset: 4px;
+}
+
+.event-detail-cover {
+  min-width: 0;
+  margin: 0;
+}
+
+.event-detail-cover img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.18 / 1;
+  object-fit: cover;
+  object-position: center;
+}
+
+.event-detail-description {
+  padding: 44px 32px 52px;
+  background: #FBF8F0;
+}
+
+.event-detail-description > div {
+  width: min(100%, 900px);
+  margin: 0 auto;
+}
+
+.event-detail-description p {
+  margin: 0;
+  color: #3D2A16;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 21px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.event-detail-gallery {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  padding: 54px 32px 60px;
+}
+
+.event-detail-gallery .event-detail-eyebrow {
+  margin: 0 0 8px;
+}
+
+.event-detail-gallery h2 {
+  font-size: clamp(36px, 4vw, 50px);
+}
+
+.event-detail-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.event-detail-gallery-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.35 / 1;
+  object-fit: cover;
+}
+
+.event-detail-bottom-cta {
+  display: flex;
+  justify-content: center;
+  padding: 8px 24px 60px;
+}
+
+.event-detail-bottom-cta .event-detail-book {
+  margin-top: 0;
+}
+
+.event-detail-state {
+  display: grid;
+  min-height: 50vh;
+  place-content: center;
+  gap: 14px;
+  padding: 120px 24px 48px;
+  background: #F8F4E9;
+  color: #3D2A16;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
+  text-align: center;
+}
+
+.event-detail-state p {
+  margin: 0;
+}
+
+.event-detail-state a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #063D32;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .event-detail-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 122px 24px 44px;
+  }
+
+  .event-detail-eyebrow {
+    margin-top: 26px;
+  }
+
+  .event-detail-copy h1 {
+    font-size: clamp(44px, 11vw, 64px);
+  }
+
+  .event-detail-cover img {
+    aspect-ratio: 1.25 / 1;
+  }
+
+  .event-detail-description {
+    padding: 38px 24px 44px;
+  }
+
+  .event-detail-gallery {
+    padding: 42px 24px 48px;
+  }
+}

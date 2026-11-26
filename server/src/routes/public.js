@@ -1,0 +1,208 @@
+import express from 'express'
+import { Category, MenuItem, Service, PricingPlan, Event, EventItem, Media, Content, Setting, Review, Enquiry } from '../models/index.js'
+import { asyncHandler, HttpError } from '../lib/errors.js'
+import { validateEnquiry, validateReview } from '../lib/validation.js'
+import { requireCsrf } from '../middleware/auth.js'
+
+const publicRouter = express.Router()
+
+function apiItem(document, overrides = {}) {
+  const value = typeof document.toObject === 'function' ? document.toObject({ depopulate: true }) : document
+  const result = { ...value, id: String(value._id), ...overrides }
+  delete result._id
+  delete result.__v
+  delete result.createdAt
+  delete result.updatedAt
+  delete result.privateNote
+  return result
+}
+
+publicRouter.get('/menu', asyncHandler(async (_req, res) => {
+  const [categories, items] = await Promise.all([
+    Category.find({ isPublished: true }).sort({ displayOrder: 1, name: 1 }).lean(),
+    MenuItem.find({ isPublished: true, isAvailable: true }).sort({ displayOrder: 1, name: 1 }).lean(),
+  ])
+  return res.json({
+    data: {
+      categories: categories.map((item) => ({
+        id: String(item._id),
+        name: item.name,
+        slug: item.slug,
+        displayOrder: item.displayOrder,
+      })),
+      items: items.map((item) => ({
+        id: String(item._id),
+        name: item.name,
+        slug: item.slug,
+        description: item.description || '',
+        categoryId: String(item.categoryId),
+        foodType: item.foodType,
+        image: item.image || '',
+        isAvailable: item.isAvailable,
+        isPublished: item.isPublished,
+        displayOrder: item.displayOrder,
+      })),
+    },
+  })
+}))
+
+for (const [path, Model, filter, sort] of [
+  ['/services', Service, { isPublished: true }, { displayOrder: 1, title: 1 }],
+  ['/pricing', PricingPlan, { isPublished: true }, { displayOrder: 1, name: 1 }],
+  ['/events', Event, { isPublished: true }, { displayOrder: 1, title: 1 }],
+  ['/reviews', Review, { status: 'approved' }, { createdAt: -1 }],
+]) {
+  publicRouter.get(path, asyncHandler(async (_req, res) => {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
+    const records = await Model.find(filter).sort(sort).lean()
+    return res.json({ data: records.map((item) => apiItem(item)) })
+  }))
+}
+
+publicRouter.get('/gallery', asyncHandler(async (req, res) => {
+  const placement = typeof req.query.placement === 'string' ? req.query.placement : ''
+  if (!['home-gallery', 'events-gallery'].includes(placement)) {
+    throw new HttpError(400, 'A valid gallery placement is required', 'invalid_gallery_placement')
+  }
+  const records = await Media.find({
+    isPublished: true,
+    galleryPlacements: placement,
+  }).sort({ displayOrder: 1, createdAt: -1 }).lean()
+  return res.json({ data: records.map((item) => apiItem(item)) })
+}))
+
+function publicEventItem(item, category) {
+  return {
+    id: String(item._id),
+    title: item.title,
+    slug: item.slug,
+    category: {
+      title: category.title || category.name,
+      slug: category.slug,
+    },
+    shortDescription: item.shortDescription || '',
+    description: item.description || '',
+    coverImage: item.coverImage,
+    galleryImages: item.galleryImages || [],
+    location: item.location || '',
+    eventDate: item.eventDate || null,
+  }
+}
+
+publicRouter.get('/event-categories/:categorySlug/items/:eventSlug', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
+  const slug = String(req.params.categorySlug).toLowerCase().trim()
+  const eventSlug = String(req.params.eventSlug).toLowerCase().trim()
+  const category = await Event.findOne({
+    $or: [
+      { slug: new RegExp(`^${slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+      { name: new RegExp(`^${slug.replace(/[-_]+/g, ' ').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+      { title: new RegExp(`^${slug.replace(/[-_]+/g, ' ').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+    ],
+    isPublished: true,
+  }).select('title name slug').lean()
+  if (!category) throw new HttpError(404, 'Event category was not found', 'not_found')
+  const item = await EventItem.findOne({
+    categoryId: category._id,
+    slug: new RegExp(`^${eventSlug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+    isPublished: true,
+  }).lean()
+  if (!item) throw new HttpError(404, 'Event was not found', 'not_found')
+  return res.json({ data: publicEventItem(item, category) })
+}))
+
+publicRouter.get('/event-categories/:categorySlug/items', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
+  const slug = String(req.params.categorySlug).toLowerCase().trim()
+  const category = await Event.findOne({
+    $or: [
+      { slug: new RegExp(`^${slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+      { name: new RegExp(`^${slug.replace(/[-_]+/g, ' ').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+      { title: new RegExp(`^${slug.replace(/[-_]+/g, ' ').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+    ],
+    isPublished: true,
+  }).select('title name slug').lean()
+  if (!category) throw new HttpError(404, 'Event category was not found', 'not_found')
+  const items = await EventItem.find({ categoryId: category._id, isPublished: true })
+    .sort({ displayOrder: 1, title: 1 })
+    .lean()
+  return res.json({ data: items.map((item) => publicEventItem(item, category)) })
+}))
+
+function contentRecord(item) {
+  return {
+    key: item.key,
+    title: item.title,
+    value: item.value,
+    image: item.image || '',
+    altText: item.altText || '',
+    isPublished: item.isPublished,
+  }
+}
+
+publicRouter.get('/content', asyncHandler(async (_req, res) => {
+  const records = await Content.find({ isPublished: true }).sort({ key: 1 }).lean()
+  return res.json({ data: records.map(contentRecord) })
+}))
+
+publicRouter.get('/content/:key', asyncHandler(async (req, res) => {
+  const item = await Content.findOne({ key: req.params.key.toLowerCase(), isPublished: true }).lean()
+  if (!item) return res.status(404).json({ error: { code: 'not_found', message: 'Content was not found' } })
+  return res.json({ data: contentRecord(item) })
+}))
+
+publicRouter.get('/settings', asyncHandler(async (_req, res) => {
+  const contactKeys = {
+    phone: 'phone',
+    'business.phone': 'phone',
+    'contact.phone': 'phone',
+    email: 'email',
+    'business.email': 'email',
+    'contact.email': 'email',
+    address: 'address',
+    'business.address': 'address',
+    'contact.address': 'address',
+    'business.socialLinks': 'socialLinks',
+    'contact.socialLinks': 'socialLinks',
+  }
+  const records = await Setting.find({ isPublic: true, key: { $in: Object.keys(contactKeys) } }).select('key value').sort({ key: 1 }).lean()
+  const business = {}
+  for (const { key, value } of records) {
+    const publicKey = contactKeys[key]
+    if (publicKey && !Object.hasOwn(business, publicKey)) business[publicKey] = value
+  }
+  return res.json({ data: { business, notifications: { emailConfigured: Boolean(_req.app.locals.notifier.enabled) } } })
+}))
+
+publicRouter.post('/enquiries', requireCsrf, asyncHandler(async (req, res) => {
+  const enquiry = await Enquiry.create(validateEnquiry(req.body || {}))
+  req.app.locals.notifier.notify(
+    'New website event enquiry',
+    `A new enquiry was submitted.\nName: ${enquiry.name}\nPhone: ${enquiry.phone}\nEmail: ${enquiry.email || 'not provided'}\nEvent: ${enquiry.eventType}\nDate: ${enquiry.eventDate.toISOString().slice(0, 10)}\nGuests: ${enquiry.guestCount}`,
+  )
+  return res.status(201).json({ data: { id: String(enquiry._id), status: enquiry.status } })
+}))
+
+publicRouter.post('/reviews', requireCsrf, asyncHandler(async (req, res) => {
+  const validated = validateReview(req.body || {})
+  const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000)
+  const existing = await Review.findOne({
+    name: validated.name,
+    eventType: validated.eventType,
+    rating: validated.rating,
+    review: validated.review,
+    status: 'pending',
+    createdAt: { $gte: tenMinutesAgo },
+  }).sort({ createdAt: -1 })
+  if (existing) {
+    return res.status(200).json({ data: { id: String(existing._id), status: existing.status } })
+  }
+  const review = await Review.create(validated)
+  req.app.locals.notifier.notify(
+    'New website review awaiting approval',
+    `A review was submitted by ${review.name} (${review.rating}/5).`,
+  )
+  return res.status(201).json({ data: { id: String(review._id), status: review.status } })
+}))
+
+export default publicRouter

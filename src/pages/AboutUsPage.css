@@ -1,0 +1,594 @@
+.about-page {
+  padding-top: 100px;
+  overflow: hidden;
+  background: #F8F4E9;
+  color: #063D32;
+}
+
+.about-hero {
+  position: relative;
+  display: flex;
+  min-height: 540px;
+  align-items: center;
+  padding-left: clamp(36px, 8.3vw, 144px);
+  overflow: hidden;
+  isolation: isolate;
+  background: #F8F4E9;
+}
+
+.about-hero-copy {
+  position: relative;
+  z-index: 2;
+  width: min(50%, 640px);
+}
+
+.about-hero::before,
+.about-hero::after {
+  position: absolute;
+  z-index: 1;
+  width: clamp(110px, 13vw, 190px);
+  height: clamp(96px, 10vw, 146px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 170'%3E%3Cg fill='none' stroke='%23A89574' stroke-width='2' opacity='.24'%3E%3Cpath d='M8 164C44 130 90 82 212 8'/%3E%3Cpath d='M42 132c-18-1-29-11-34-27 18 2 29 11 34 27Z'/%3E%3Cpath d='M73 104c-4-18 3-31 18-42 3 18-3 31-18 42Z'/%3E%3Cpath d='M104 77c-18-1-29-9-36-24 18 2 29 9 36 24Z'/%3E%3Cpath d='M137 47c-2-17 5-29 20-39 2 17-5 29-20 39Z'/%3E%3Cpath d='M78 108c17 2 27 10 32 26-16-2-27-10-32-26Z'/%3E%3Cpath d='M117 63c17 2 27 10 32 26-16-2-27-10-32-26Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  content: '';
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.about-hero::before {
+  top: 0;
+  left: -20px;
+}
+
+.about-hero::after {
+  bottom: 0;
+  left: -20px;
+  transform: scaleY(-1);
+}
+
+.about-hero-wave {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  fill: none;
+  pointer-events: none;
+}
+
+.about-hero-wave path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.about-hero-wave-main {
+  stroke: #B98524;
+  stroke-width: 1.1;
+}
+
+.about-hero-wave-secondary {
+  stroke: #D6B66C;
+  stroke-width: 1;
+  opacity: 0.65;
+}
+
+.about-hero-wave--lower {
+  bottom: 39px;
+  left: clamp(130px, 8.8vw, 160px);
+  width: min(45vw, 800px);
+  height: 90px;
+}
+
+.about-hero-label,
+.about-section-label {
+  margin: 0;
+  font-family: Inter, Arial, sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.about-hero-label {
+  margin-bottom: 16px;
+  color: #B98524;
+  font-size: 16px;
+  letter-spacing: 5.5px;
+  line-height: 1.3;
+}
+
+.about-hero-heading {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  color: #063D32;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: 0;
+}
+
+.about-hero-heading span {
+  color: #063D32;
+  font-size: clamp(64px, 4.65vw, 68px);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.about-hero-heading em {
+  color: #B98524;
+  font-size: clamp(56px, 4.1vw, 60px);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.about-hero-divider {
+  display: block;
+  width: 70px;
+  height: 2px;
+  margin: 12px 0 0;
+  background: #B98524;
+}
+
+.about-hero-visual {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 0;
+  width: 62%;
+  overflow: hidden;
+}
+
+.about-hero-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+}
+
+.about-hero-visual::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #F8F4E9 0%, rgba(248, 244, 233, 0.88) 8%, rgba(248, 244, 233, 0.38) 18%, transparent 28%),
+    linear-gradient(0deg, #F8F4E9 0%, rgba(248, 244, 233, 0.86) 8%, rgba(248, 244, 233, 0.5) 18%, rgba(248, 244, 233, 0.12) 30%, transparent 42%),
+    linear-gradient(90deg, #F8F4E9 0%, #F8F4E9 8%, rgba(248, 244, 233, 0.96) 16%, rgba(248, 244, 233, 0.72) 27%, rgba(248, 244, 233, 0.28) 40%, rgba(248, 244, 233, 0.08) 52%, transparent 62%);
+  content: '';
+  pointer-events: none;
+}
+
+.about-feature,
+.about-services,
+.about-passion {
+  width: min(calc(100% - 108px), 1320px);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.about-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  align-items: center;
+  gap: clamp(36px, 5vw, 72px);
+  margin-top: clamp(60px, 6.2vw, 88px);
+}
+
+.about-feature-image,
+.about-service-image,
+.about-passion-image {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.about-feature-image {
+  aspect-ratio: 1.42 / 1;
+  border-radius: 2px;
+}
+
+.about-feature-image img,
+.about-service-image img,
+.about-passion-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about-feature-image img {
+  object-position: center 52%;
+}
+
+.about-feature-copy {
+  max-width: 570px;
+}
+
+.about-feature-copy h2,
+.about-services-heading h2,
+.about-passion-copy h2 {
+  margin: 0;
+  color: #063D32;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.about-feature-copy h2,
+.about-passion-copy h2 {
+  font-size: clamp(44px, 4vw, 56px);
+}
+
+.about-feature-copy > p:not(.about-section-label),
+.about-passion-copy > p:not(.about-section-label) {
+  margin: 18px 0 0;
+  color: #3D2A16;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.about-body-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 24px;
+  padding: 12px 22px;
+  border-radius: 2px;
+  background: #B98524;
+  color: #F8F4E9;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+  text-decoration: none;
+}
+
+.about-services {
+  margin-top: clamp(76px, 7.6vw, 104px);
+  padding-bottom: 40px;
+}
+
+.about-passion + .about-services {
+  margin-top: 0;
+}
+
+.about-services-heading {
+  margin-bottom: clamp(28px, 3.2vw, 42px);
+  text-align: center;
+}
+
+.about-services-heading .about-section-label {
+  margin-bottom: 12px;
+}
+
+.about-services-heading h2 {
+  font-size: clamp(40px, 3.6vw, 50px);
+}
+
+.about-service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 2.4vw, 34px);
+}
+
+.about-service {
+  min-width: 0;
+  text-align: center;
+}
+
+.about-service-image {
+  aspect-ratio: 1.7 / 1;
+}
+
+.about-service h3 {
+  margin: 17px 0 0;
+  color: #063D32;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.about-service p {
+  max-width: 340px;
+  margin: 9px auto 0;
+  color: #3D2A16;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.about-service a,
+.about-passion-copy a {
+  display: inline-block;
+  margin-top: 15px;
+  color: #B98524;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-decoration: none;
+}
+
+.about-passion {
+  display: grid;
+  grid-template-areas: 'image copy';
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  align-items: center;
+  gap: clamp(48px, 6.5vw, 88px);
+  margin-top: clamp(78px, 8vw, 110px);
+  padding-bottom: clamp(48px, 4.5vw, 64px);
+}
+
+.about-passion-image {
+  grid-area: image;
+  width: min(100%, 520px);
+  aspect-ratio: 0.88 / 1;
+  justify-self: center;
+  border-radius: 50% 50% 0 0 / 32% 32% 0 0;
+}
+
+.about-passion-image img {
+  object-position: center 30%;
+}
+
+.about-passion-copy {
+  grid-area: copy;
+  max-width: 580px;
+}
+
+.about-section-label {
+  margin-bottom: 14px;
+  color: #B98524;
+  font-size: 12px;
+  letter-spacing: 4px;
+  line-height: 1.2;
+}
+
+@media (max-width: 1023px) {
+  .about-page {
+    padding-top: 100px;
+  }
+
+  .about-hero {
+    min-height: 540px;
+    padding-left: clamp(32px, 6vw, 80px);
+  }
+
+  .about-hero-copy {
+    width: min(56%, 580px);
+  }
+
+  .about-hero-heading span {
+    font-size: clamp(52px, 6vw, 64px);
+  }
+
+  .about-hero-heading em {
+    font-size: clamp(48px, 5.7vw, 58px);
+  }
+
+  .about-hero-label {
+    font-size: 15px;
+  }
+
+  .about-hero-visual {
+    width: 76%;
+    top: 50%;
+    bottom: auto;
+    height: clamp(360px, 42vw, 440px);
+    transform: translateY(-50%);
+  }
+
+  .about-hero-visual img {
+    object-position: 75% center;
+  }
+
+  .about-hero-visual::after {
+    background:
+      linear-gradient(180deg, #F8F4E9 0%, rgba(248, 244, 233, 0.88) 8%, rgba(248, 244, 233, 0.38) 18%, transparent 28%),
+      linear-gradient(0deg, #F8F4E9 0%, rgba(248, 244, 233, 0.84) 8%, rgba(248, 244, 233, 0.46) 18%, rgba(248, 244, 233, 0.1) 30%, transparent 42%),
+      linear-gradient(90deg, #F8F4E9 0%, rgba(248, 244, 233, 0.96) 12%, rgba(248, 244, 233, 0.72) 30%, rgba(248, 244, 233, 0.25) 55%, rgba(248, 244, 233, 0.08) 68%, transparent 82%);
+  }
+
+  .about-hero-wave--lower {
+    bottom: 0;
+    left: clamp(110px, 12vw, 145px);
+    width: min(56vw, 500px);
+  }
+
+  .about-feature,
+  .about-services,
+  .about-passion {
+    width: min(calc(100% - 64px), 1320px);
+  }
+
+  .about-feature {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(28px, 4vw, 48px);
+  }
+
+  .about-feature-copy h2,
+  .about-passion-copy h2 {
+    font-size: clamp(40px, 5vw, 50px);
+  }
+
+  .about-feature-copy > p:not(.about-section-label),
+  .about-passion-copy > p:not(.about-section-label) {
+    font-size: 15px;
+  }
+
+  .about-services {
+    margin-top: 78px;
+  }
+
+  .about-service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 38px 24px;
+  }
+
+  .about-service h3 {
+    font-size: 25px;
+  }
+
+  .about-passion {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(32px, 5vw, 52px);
+    margin-top: 82px;
+  }
+
+  .about-passion-image {
+    width: 100%;
+    max-width: 440px;
+  }
+}
+
+@media (max-width: 680px) {
+  .about-page {
+    padding-top: 92px;
+  }
+
+  .about-hero {
+    display: flex;
+    height: auto;
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 44px 24px 0;
+  }
+
+  .about-hero-wave {
+    display: none;
+  }
+
+  .about-hero-copy {
+    width: 100%;
+    max-width: 540px;
+    margin: 0;
+  }
+
+  .about-hero-label {
+    margin-bottom: 12px;
+    font-size: 14px;
+    letter-spacing: 4px;
+  }
+
+  .about-hero-heading {
+    letter-spacing: 0;
+  }
+
+  .about-hero-heading span {
+    font-size: clamp(42px, 7vw, 60px);
+  }
+
+  .about-hero-heading em {
+    font-size: clamp(42px, 7vw, 54px);
+  }
+
+  .about-hero-divider {
+    margin: 8px 0 0;
+  }
+
+  .about-hero-visual {
+    position: relative;
+    inset: auto;
+    top: auto;
+    bottom: auto;
+    width: calc(100% + 48px);
+    height: auto;
+    aspect-ratio: 1.87 / 1;
+    margin: 24px -24px 0;
+    transform: none;
+  }
+
+  .about-hero-visual img {
+    object-position: center top;
+  }
+
+  .about-hero-visual::after {
+    background:
+      linear-gradient(180deg, #F8F4E9 0%, rgba(248, 244, 233, 0.88) 8%, rgba(248, 244, 233, 0.38) 18%, transparent 28%),
+      linear-gradient(0deg, #F8F4E9 0%, rgba(248, 244, 233, 0.82) 9%, rgba(248, 244, 233, 0.42) 20%, rgba(248, 244, 233, 0.08) 32%, transparent 44%),
+      linear-gradient(90deg, #F8F4E9 0%, rgba(248, 244, 233, 0.55) 12%, rgba(248, 244, 233, 0.18) 26%, transparent 42%);
+  }
+
+  .about-feature,
+  .about-services,
+  .about-passion {
+    width: min(calc(100% - 40px), 520px);
+  }
+
+  .about-feature,
+  .about-passion {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-passion {
+    grid-template-areas:
+      'image'
+      'copy';
+  }
+
+  .about-feature {
+    gap: 28px;
+    margin-top: 56px;
+  }
+
+  .about-feature-image {
+    aspect-ratio: 1.35 / 1;
+  }
+
+  .about-feature-copy h2,
+  .about-passion-copy h2 {
+    font-size: clamp(38px, 10vw, 46px);
+  }
+
+  .about-feature-copy > p:not(.about-section-label),
+  .about-passion-copy > p:not(.about-section-label) {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .about-body-cta {
+    margin-top: 20px;
+    padding: 11px 20px;
+  }
+
+  .about-services {
+    margin-top: 72px;
+  }
+
+  .about-services-heading {
+    margin-bottom: 26px;
+  }
+
+  .about-services-heading h2 {
+    font-size: clamp(36px, 9vw, 44px);
+  }
+
+  .about-service-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .about-service h3 {
+    font-size: 25px;
+  }
+
+  .about-passion {
+    gap: 30px;
+    margin-top: 74px;
+    padding-bottom: clamp(32px, 6vw, 40px);
+  }
+
+  .about-services {
+    padding-bottom: 32px;
+  }
+
+  .about-passion-image {
+    width: min(100%, 360px);
+    aspect-ratio: 0.92 / 1;
+    justify-self: center;
+  }
+
+  .about-passion-copy {
+    max-width: none;
+  }
+
+}

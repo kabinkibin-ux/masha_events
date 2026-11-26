@@ -1,0 +1,118 @@
+import { useEffect, useState } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
+import { CalendarDays, Menu, X } from 'lucide-react'
+import logo from '../assets/masha-logo.png'
+
+const links = [
+  { to: '/', label: 'Home' },
+  { to: '/about', label: 'About Us' },
+  { to: '/services', label: 'Services' },
+  { to: '/menu', label: 'Menu' },
+  { to: '/events', label: 'Events' },
+
+]
+
+const linkClass = ({ isActive }, scrolled) =>
+  `nav-link text-[17px] font-semibold transition-colors duration-300 hover:text-gold after:scale-x-0 hover:after:scale-x-100 ${isActive ? 'text-gold after:scale-x-100' : scrolled ? 'text-deep' : 'text-white'}`
+
+export default function Navbar({ logoTargetRef, navbarRef, showHomeLogo }) {
+  const [open, setOpen] = useState(false)
+  const [scrolledPastHero, setScrolledPastHero] = useState(false)
+  const { pathname } = useLocation()
+  const isHomePage = pathname === '/'
+  const separatorClass = `mx-4 hidden h-6 w-px shrink-0 lg:block xl:mx-6 ${scrolledPastHero ? 'bg-deep/25' : 'bg-white/35'}`
+
+  useEffect(() => {
+    const updateNavbar = () => {
+      const hero = document.querySelector('[data-home-hero]')
+      setScrolledPastHero(pathname !== '/' || Boolean(hero && hero.getBoundingClientRect().bottom <= 0))
+    }
+
+    updateNavbar()
+    window.addEventListener('scroll', updateNavbar, { passive: true })
+    window.addEventListener('resize', updateNavbar)
+    return () => {
+      window.removeEventListener('scroll', updateNavbar)
+      window.removeEventListener('resize', updateNavbar)
+    }
+  }, [pathname])
+
+  return (
+    <header className="fixed left-0 top-3 z-50 w-full">
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute left-4 right-4 top-0 h-[80px] rounded-full backdrop-blur-[6px] transition-colors duration-300 ${scrolledPastHero ? 'bg-cream/95' : 'bg-black/[0.08]'
+          } lg:left-1/2 lg:right-auto lg:h-[68px] lg:w-[90%] lg:max-w-[1280px] lg:-translate-x-1/2 xl:w-[80%]`}
+      />
+      <nav
+        ref={navbarRef}
+        className="relative mx-auto flex h-[80px] w-full max-w-[1280px] items-center justify-center px-6 lg:grid lg:grid-cols-[auto_1fr_auto] lg:items-center lg:h-[68px] lg:w-[90%] lg:px-10 xl:w-[80%]"
+        aria-label="Main"
+      >
+        <img
+          ref={logoTargetRef}
+          src={logo}
+          alt=""
+          aria-hidden="true"
+          className={`absolute left-[42px] top-1/2 h-[58px] w-[123px] -translate-y-1/2 object-contain max-md:h-[46px] max-md:w-[98px] lg:static lg:translate-y-0 lg:shrink-0 ${isHomePage && !showHomeLogo ? 'opacity-0' : 'opacity-100'
+            }`}
+        />
+        <div className="hidden items-center lg:col-start-2 lg:row-start-1 lg:flex lg:justify-self-center">
+          <span aria-hidden="true" className={separatorClass} />
+          <ul className="flex items-center">
+            {links.map((l, index) => (
+              <li key={l.to} className="flex items-center">
+                {index > 0 && <span aria-hidden="true" className={separatorClass} />}
+                <NavLink to={l.to} end={l.to === '/'} className={(state) => linkClass(state, scrolledPastHero)}>
+                  {l.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+          <span aria-hidden="true" className={separatorClass} />
+        </div>
+
+        <NavLink
+          to="/book-event"
+          className="hidden shrink-0 items-center gap-2 rounded-full bg-[#063C32] px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-[#084b3e] lg:col-start-3 lg:row-start-1 lg:inline-flex lg:justify-self-end"
+        >
+          <CalendarDays size={17} className="text-gold" aria-hidden="true" />
+          <span>Book an Event</span>
+        </NavLink>
+
+        <button
+          type="button"
+          className={`absolute right-6 top-1/2 -translate-y-1/2 rounded-md p-2 transition-colors lg:hidden ${scrolledPastHero ? 'text-deep' : 'text-white'
+            }`}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? <X size={26} /> : <Menu size={26} />}
+        </button>
+      </nav>
+
+      {open && (
+        <ul className={`mx-auto w-[92%] rounded-lg px-5 pb-5 backdrop-blur-[6px] lg:hidden ${scrolledPastHero ? 'bg-cream/95' : 'bg-black/[0.08]'}`}>
+          {links.map((l) => (
+            <li key={l.to}>
+              <NavLink to={l.to} end={l.to === '/'} onClick={() => setOpen(false)} className={(s) => `block py-3.5 ${linkClass(s, scrolledPastHero)}`}>
+                {l.label}
+              </NavLink>
+            </li>
+          ))}
+          <li className="pt-2">
+            <NavLink
+              to="/book-event"
+              onClick={() => setOpen(false)}
+              className="inline-flex items-center gap-2 rounded-full bg-[#063C32] px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-[#084b3e]"
+            >
+              <CalendarDays size={17} className="text-gold" aria-hidden="true" />
+              <span>Book an Event</span>
+            </NavLink>
+          </li>
+        </ul>
+      )}
+    </header>
+  )
+}

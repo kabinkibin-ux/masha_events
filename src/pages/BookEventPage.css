@@ -1,0 +1,547 @@
+.book-event-page {
+  width: 100%;
+  overflow: hidden;
+  background: #F8F4E9;
+  color: #382D27;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.book-event-page *,
+.book-event-page *::before,
+.book-event-page *::after {
+  box-sizing: border-box;
+}
+
+.book-event-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(360px, 36vw, 520px);
+  padding: 112px 28px 40px;
+  overflow: hidden;
+  background: #F8F4E9;
+}
+
+.book-event-hero-inner {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 1260px);
+  min-height: 154px;
+  margin: 0 auto;
+}
+
+.book-event-hero-copy {
+  position: relative;
+  z-index: 2;
+  width: min(52%, 560px);
+}
+
+.book-event-hero h1 {
+  margin: 0;
+  color: #063D32;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(48px, 5.2vw, 68px);
+  font-weight: 500;
+  line-height: 0.98;
+}
+
+.book-event-hero h1 em {
+  color: #B98524;
+  font-weight: 500;
+}
+
+.book-event-rule {
+  display: block;
+  width: 52px;
+  height: 1px;
+  background: #B98524;
+}
+
+.book-event-hero-copy > .book-event-rule {
+  margin: 17px 0 16px;
+}
+
+.book-event-hero-copy p {
+  max-width: 430px;
+  margin: 0;
+  color: #382D27;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.book-event-hero-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.book-event-hero-image::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(248, 244, 233, 0.94) 0%, rgba(248, 244, 233, 0.82) 28%, rgba(248, 244, 233, 0.38) 55%, rgba(248, 244, 233, 0.08) 100%),
+    linear-gradient(0deg, #F8F4E9 0%, rgba(248, 244, 233, 0.52) 10%, rgba(248, 244, 233, 0.08) 30%, transparent 55%);
+  content: '';
+  pointer-events: none;
+}
+
+.book-event-hero-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+}
+
+.book-event-wave {
+  position: absolute;
+  z-index: 2;
+  bottom: -1px;
+  left: 0;
+  width: min(62%, 760px);
+  height: 60px;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+  stroke: #B98524;
+  stroke-width: 1;
+}
+
+.book-event-introduction {
+  padding: 8px 28px 42px;
+  background: #F8F4E9;
+}
+
+.book-event-section-heading {
+  text-align: center;
+}
+
+.book-event-section-heading h2 {
+  margin: 0;
+  color: #063D32;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(30px, 3.2vw, 40px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.book-event-section-heading .book-event-rule {
+  width: 70px;
+  margin: 12px auto 0;
+}
+
+.book-event-introduction-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 0.72fr);
+  align-items: center;
+  gap: clamp(32px, 7vw, 86px);
+  width: min(100%, 1120px);
+  min-height: 238px;
+  margin: 24px auto 0;
+}
+
+.book-event-chef {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(230px, 23vw, 270px);
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.book-event-chef img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.book-event-introduction-copy {
+  max-width: 640px;
+}
+
+.book-event-introduction-copy h3 {
+  margin: 0 0 10px;
+  color: #064438;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 34px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.book-event-introduction-copy h3::after {
+  display: block;
+  width: 72px;
+  height: 3px;
+  margin-top: 9px;
+  background: #B98524;
+  content: '';
+}
+
+.book-event-introduction-copy p {
+  margin: 0;
+  color: #2D2926;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.book-event-introduction-copy p + p {
+  margin-top: 12px;
+}
+
+.book-event-enquiry-section {
+  padding: 0 28px 54px;
+  background: #F8F4E9;
+}
+
+.book-event-enquiry-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.38fr) minmax(0, 0.92fr);
+  align-items: stretch;
+  gap: 18px;
+  width: min(100%, 1260px);
+  margin: 0 auto;
+}
+
+.book-event-enquiry-photo {
+  min-height: 360px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 9px;
+}
+
+.book-event-enquiry-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  object-fit: cover;
+  object-position: center 52%;
+}
+
+.book-event-form-panel {
+  min-width: 0;
+  padding: 18px 22px 20px;
+  border: 1px solid rgba(185, 133, 36, 0.72);
+  border-radius: 10px;
+  background: rgba(255, 253, 248, 0.26);
+}
+
+.book-event-form-panel h2 {
+  margin: 0 0 14px;
+  color: #063D32;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.book-event-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.book-event-field {
+  display: block;
+  min-width: 0;
+  color: #382D27;
+}
+
+.book-event-field--wide {
+  grid-column: 1 / -1;
+}
+
+.book-event-field-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.book-event-field-label > span {
+  color: #A44B2C;
+}
+
+.book-event-field-control {
+  position: relative;
+  display: block;
+}
+
+.book-event-field-control input,
+.book-event-field-control select,
+.book-event-field-control textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #E1D9CC;
+  border-radius: 8px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.38);
+  color: #382D27;
+  font: 400 12px/1.35 Inter, Arial, sans-serif;
+  transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+.book-event-field-control input,
+.book-event-field-control select {
+  height: 42px;
+  padding: 0 37px 0 11px;
+}
+
+.book-event-field-control textarea {
+  min-height: 64px;
+  padding: 10px 38px 10px 11px;
+  resize: vertical;
+}
+
+.book-event-field-control input::placeholder,
+.book-event-field-control textarea::placeholder {
+  color: #52463F;
+  opacity: 1;
+}
+
+.book-event-field-control select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.book-event-field-control input:focus,
+.book-event-field-control select:focus,
+.book-event-field-control textarea:focus {
+  border-color: #B98524;
+  box-shadow: 0 0 0 2px rgba(185, 133, 36, 0.16);
+}
+
+.book-event-field-icon {
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  z-index: 1;
+  color: #382D27;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.book-event-field--textarea .book-event-field-icon {
+  top: 14px;
+  transform: none;
+}
+
+.book-event-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.book-event-form-notice {
+  flex: 1 1 auto;
+  margin: 0;
+  color: #8B3328;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.book-event-form-notice.is-success {
+  color: #28613B;
+}
+
+.book-event-submit {
+  display: inline-flex;
+  min-width: 188px;
+  min-height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border: 1px solid #B98524;
+  border-radius: 24px;
+  background: #B98524;
+  color: #FFFDF8;
+  cursor: pointer;
+  font: 500 13px/1 Inter, Arial, sans-serif;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out;
+}
+
+.book-event-submit:hover {
+  border-color: #A87319;
+  background: #A87319;
+  transform: translateY(-1px);
+}
+
+.book-event-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.book-event-submit:focus-visible {
+  outline: 2px solid #063D32;
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .book-event-hero {
+    min-height: clamp(340px, 44vw, 420px);
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .book-event-hero-copy {
+    width: 54%;
+  }
+
+  .book-event-introduction-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 0.56fr);
+    gap: 28px;
+  }
+
+  .book-event-enquiry-layout {
+    grid-template-columns: minmax(220px, 0.34fr) minmax(0, 0.92fr);
+    gap: 14px;
+  }
+
+  .book-event-form-panel {
+    padding: 17px 16px 18px;
+  }
+
+  .book-event-form-grid {
+    gap: 11px 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .book-event-hero {
+    min-height: clamp(390px, 100vw, 460px);
+    padding: 116px 22px 44px;
+  }
+
+  .book-event-hero-inner {
+    min-height: 0;
+  }
+
+  .book-event-hero-copy {
+    width: min(100%, 430px);
+  }
+
+  .book-event-hero h1 {
+    font-size: clamp(46px, 13vw, 58px);
+  }
+
+  .book-event-hero-copy > .book-event-rule {
+    margin: 14px 0 13px;
+  }
+
+  .book-event-hero-copy p {
+    max-width: 360px;
+    font-size: 17px;
+  }
+
+  .book-event-hero-image::after {
+    background:
+      linear-gradient(90deg, rgba(248, 244, 233, 0.92) 0%, rgba(248, 244, 233, 0.78) 65%, rgba(248, 244, 233, 0.5) 100%),
+      linear-gradient(0deg, #F8F4E9 0%, rgba(248, 244, 233, 0.42) 15%, rgba(248, 244, 233, 0.08) 42%, transparent 68%);
+  }
+
+  .book-event-hero-image img {
+    object-position: 72% center;
+  }
+
+  .book-event-wave {
+    width: 76%;
+    height: 38px;
+  }
+
+  .book-event-introduction {
+    padding: 9px 22px 32px;
+  }
+
+  .book-event-section-heading h2 {
+    max-width: 420px;
+    margin: 0 auto;
+    font-size: 32px;
+  }
+
+  .book-event-introduction-grid {
+    display: block;
+    min-height: 0;
+    margin-top: 22px;
+  }
+
+  .book-event-chef {
+    width: min(190px, 60vw);
+    margin: 24px auto 0;
+  }
+
+  .book-event-introduction-copy {
+    max-width: 560px;
+  }
+
+  .book-event-introduction-copy h3 {
+    font-size: 26px;
+  }
+
+  .book-event-introduction-copy p {
+    font-size: 17px;
+  }
+
+  .book-event-enquiry-section {
+    padding: 0 20px 42px;
+  }
+
+  .book-event-enquiry-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .book-event-enquiry-photo,
+  .book-event-enquiry-photo img {
+    min-height: 0;
+    height: 290px;
+  }
+
+  .book-event-form-panel {
+    padding: 19px 16px 18px;
+  }
+
+  .book-event-form-panel h2 {
+    font-size: 30px;
+  }
+
+  .book-event-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .book-event-field--wide {
+    grid-column: auto;
+  }
+
+  .book-event-form-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .book-event-submit {
+    width: 100%;
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-event-field-control input,
+  .book-event-field-control select,
+  .book-event-field-control textarea,
+  .book-event-submit {
+    transition: none;
+  }
+}
