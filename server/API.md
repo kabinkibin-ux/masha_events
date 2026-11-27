@@ -2,9 +2,12 @@
 
 Express + Mongoose backend. Run from this directory with `npm install`, copy
 `.env.example` to `.env`, set `MONGODB_URI` and a random `SESSION_SECRET` of at
-least 32 characters, then use `npm start`. The API listens on `PORT` (4000 by
-default). It can start without MongoDB for health diagnostics; all data APIs
-return a JSON `503 database_unavailable` error until the connection is ready.
+least 32 characters, then use `npm start`. `MONGODB_URI` must be a MongoDB
+connection string beginning with `mongodb://` or `mongodb+srv://`. The API
+listens on `PORT` (4000 by default). For Atlas, replace the template username
+and password with database credentials and percent-encode reserved characters.
+It can start without MongoDB for health diagnostics; all data APIs return a
+JSON `503 database_unavailable` error until the connection is ready.
 
 ## Response conventions
 

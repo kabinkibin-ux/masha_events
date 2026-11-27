@@ -11,6 +11,21 @@ export function getConfig(env = process.env) {
   const production = env.NODE_ENV === 'production'
   const sessionSecret = env.SESSION_SECRET || ''
   if (sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters')
+  const mongoUri = (env.MONGODB_URI || '').trim()
+  if (mongoUri) {
+    if (/<[^<>]+>/.test(mongoUri)) {
+      throw new Error('Replace the placeholder values in MONGODB_URI with real credentials before starting the API')
+    }
+    let mongoUrl
+    try {
+      mongoUrl = new URL(mongoUri)
+    } catch {
+      throw new Error('MONGODB_URI must start with mongodb:// or mongodb+srv:// and be a valid URL')
+    }
+    if (!['mongodb:', 'mongodb+srv:'].includes(mongoUrl.protocol) || !mongoUrl.hostname) {
+      throw new Error('MONGODB_URI must start with mongodb:// or mongodb+srv:// and include a host')
+    }
+  }
   const sameSite = (env.COOKIE_SAME_SITE || 'lax').toLowerCase()
   if (!['strict', 'lax', 'none'].includes(sameSite)) throw new Error('COOKIE_SAME_SITE must be strict, lax, or none')
   const cookieSecure = production || env.COOKIE_SECURE === 'true'
@@ -31,7 +46,7 @@ export function getConfig(env = process.env) {
     nodeEnv: env.NODE_ENV || 'development',
     production,
     port: integer(env, 'PORT', 4000),
-    mongoUri: env.MONGODB_URI || '',
+    mongoUri,
     sessionSecret,
     sessionName: env.SESSION_NAME || 'masha.sid',
     sessionTtlMs: integer(env, 'SESSION_TTL_MS', 2592000000),
