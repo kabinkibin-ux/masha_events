@@ -59,11 +59,12 @@ managed through Settings. Unconfigured `footer.email` and
 "email": "...", "address": "...", "socialLinks": {} }, "notifications":
 { "emailConfigured": false } } }` with only configured business values present.
 It reads only explicitly public contact/social fields and never exposes other
-setting values. Public reviews include approved reviews only; internal notes are never included in public responses. Public
+setting values. New public reviews are published immediately; hidden reviews
+are excluded from the public list and private admin notes are never exposed. Public
 write routes are `POST /api/public/enquiries` and `POST /api/public/reviews`;
 both require the session cookie and `X-CSRF-Token` returned by
 `GET /api/auth/csrf`, but do not require administrator authentication. Reviews
-remain pending until an administrator approves them.
+appear in the public list as soon as submission succeeds.
 
 `GET /api/public/video-reviews` returns only published video testimonials,
 newest first. Items include their public video URL, optional poster, customer

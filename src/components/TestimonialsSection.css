@@ -180,16 +180,6 @@
   text-underline-offset: 3px;
 }
 
-.testimonial-sample-note {
-  margin: 8px 0 0;
-  color: #8A6423;
-  font-family: Arial, sans-serif;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
 .testimonial-card-divider {
   display: block;
   width: 100%;
@@ -256,6 +246,27 @@
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 22px;
   text-align: center;
+}
+
+.testimonials-empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.testimonials-retry {
+  padding: 10px 18px;
+  border: 1px solid rgba(185, 133, 36, 0.72);
+  border-radius: 999px;
+  background: transparent;
+  color: #3D2A16;
+  cursor: pointer;
+  font: inherit;
+}
+
+.testimonials-retry:focus-visible {
+  outline: 3px solid #B98524;
+  outline-offset: 3px;
 }
 
 .testimonials-arrow {

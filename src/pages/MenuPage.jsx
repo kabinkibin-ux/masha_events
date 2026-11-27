@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiRequest } from '../services/api.js'
-import grilledChicken from '../assets/gallery/grilled-chicken.jpg'
+import paneerTikka from '../assets/menu-paneer-tikka.png'
 import menuHeroFood from '../assets/menu-hero-food.png'
 import mainCourse from '../assets/gallery/pexels-jackie-jabson-4621053-5894767.jpg'
 import './MenuPage.css'
@@ -157,8 +157,8 @@ export default function MenuPage() {
         <div className="menu-event-cta-inner">
           <div className="menu-event-cta-image">
             <img
-              src={grilledChicken}
-              alt="Grilled chicken served with fresh greens and tomatoes"
+              src={paneerTikka}
+              alt="Paneer tikka skewers with herbs on a wooden platter"
               loading="lazy"
               decoding="async"
             />

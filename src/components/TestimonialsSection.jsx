@@ -5,29 +5,6 @@ import { usePublicContent } from '../services/publicData.js'
 import { PencilLine, Send, X } from 'lucide-react'
 import './TestimonialsSection.css'
 
-const fallbackTestimonials = [
-  {
-    id: 'fallback-priya-arjun',
-    quote: 'The food was absolutely amazing and the team was so professional. Every detail was taken care of perfectly!',
-    name: 'Priya & Arjun',
-    event: 'Wedding Celebration',
-  },
-  {
-    id: 'fallback-sample-1',
-    quote: 'Sample review text for layout preview only. Replace with an approved client review before publishing.',
-    name: 'Sample Reviewer 1',
-    event: 'Design placeholder',
-    isPlaceholder: true,
-  },
-  {
-    id: 'fallback-sample-2',
-    quote: 'Placeholder testimonial copy to preview the card layout. Add verified customer feedback before publication.',
-    name: 'Sample Reviewer 2',
-    event: 'Design placeholder',
-    isPlaceholder: true,
-  },
-]
-
 const reviewSectionDefaults = {
   'home.reviews.heading': 'What Our Clients Say About Us.',
   'home.reviews.description': 'Real experiences from the people who celebrated with Masha.',
@@ -123,7 +100,7 @@ function ReviewModal({ onClose, triggerButtonRef, onPublished }) {
       form.reset()
       setRating(0)
       setHoveredRating(0)
-      setMessage('Thank you! Your review has been submitted and is awaiting approval.')
+      setMessage('Thank you! Your review is now live.')
       setMessageType('success')
       await onPublished()
     } catch (error) {
@@ -309,9 +286,6 @@ function TestimonialCard({ testimonial, cardKey }) {
           {isExpanded ? 'Read Less' : 'Read More'}
         </button>
       )}
-      {testimonial.isPlaceholder && (
-        <p className="testimonial-sample-note">SAMPLE REVIEW - DESIGN ONLY</p>
-      )}
       <span className="testimonial-card-divider" aria-hidden="true" />
       <div className="testimonial-reviewer">
         <span className="testimonial-avatar" aria-hidden="true">
@@ -328,7 +302,9 @@ function TestimonialCard({ testimonial, cardKey }) {
 
 export default function TestimonialsSection() {
   const content = usePublicContent(reviewSectionDefaults)
-  const [testimonials, setTestimonials] = useState(() => fallbackTestimonials.filter(({ isPlaceholder }) => !isPlaceholder))
+  const [testimonials, setTestimonials] = useState([])
+  const [reviewsLoading, setReviewsLoading] = useState(true)
+  const [reviewsError, setReviewsError] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const [requestedCardsPerSlide, setRequestedCardsPerSlide] = useState(getRequestedCardsPerSlide)
   const [isReviewOpen, setIsReviewOpen] = useState(false)
@@ -344,6 +320,8 @@ export default function TestimonialsSection() {
     : []
 
   const loadPublishedReviews = useCallback(async () => {
+    setReviewsLoading(true)
+    setReviewsError('')
     try {
       const data = await apiRequest('/public/reviews')
       const reviews = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : []
@@ -358,8 +336,11 @@ export default function TestimonialsSection() {
         .filter((review) => review.name && review.quote)
       setTestimonials(approvedReviews)
     } catch (error) {
-      console.error('Unable to load approved client reviews; keeping existing review content.', error)
-      setTestimonials(fallbackTestimonials.filter(({ isPlaceholder }) => !isPlaceholder))
+      console.error('Unable to load approved client reviews.', error)
+      setTestimonials([])
+      setReviewsError('Reviews are temporarily unavailable. Please try again.')
+    } finally {
+      setReviewsLoading(false)
     }
   }, [])
 
@@ -468,7 +449,23 @@ export default function TestimonialsSection() {
               })}
             </div>
             {testimonials.length === 0 && (
-              <p className="testimonials-empty">No client reviews have been shared yet.</p>
+              <div className="testimonials-empty-state" aria-live="polite">
+                <p className="testimonials-empty">
+                  {reviewsLoading
+                    ? 'Loading published reviews…'
+                    : reviewsError || 'No approved client reviews yet. Submitted reviews appear after approval.'}
+                </p>
+                {reviewsError && (
+                  <button
+                    type="button"
+                    className="testimonials-retry"
+                    onClick={loadPublishedReviews}
+                    disabled={reviewsLoading}
+                  >
+                    {reviewsLoading ? 'Retrying…' : 'Try again'}
+                  </button>
+                )}
+              </div>
             )}
           </div>
 

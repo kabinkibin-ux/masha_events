@@ -433,7 +433,7 @@ export function AdminEnquiries() {
 
 export function AdminReviews() {
   const [items, setItems] = useState([])
-  const [status, setStatus] = useState('approved')
+  const [status, setStatus] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -596,7 +596,7 @@ export function AdminReviews() {
 
   return (
     <>
-      <PageIntro eyebrow="CUSTOMER FEEDBACK" title="Customer reviews" description="Published reviews appear immediately. Use Hide to remove inappropriate reviews from the public homepage." />
+      <PageIntro eyebrow="CUSTOMER FEEDBACK" title="Customer reviews" description="New reviews appear on the homepage as soon as they are submitted. Use Hide to remove a review from public view." />
       <div className="admin-tabs" role="tablist" aria-label="Customer review type">
         <button type="button" role="tab" aria-selected={activeTab === 'text'} onClick={() => setActiveTab('text')}>Text Reviews</button>
         <button type="button" role="tab" aria-selected={activeTab === 'videos'} onClick={() => setActiveTab('videos')}>Video Reviews</button>

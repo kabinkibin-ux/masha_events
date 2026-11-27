@@ -41,7 +41,6 @@ export function validateReview(input) {
     eventType: cleanString(input.eventType, 120),
     rating: Number(input.rating),
     review: cleanString(input.review, 1000),
-    status: 'pending',
   }
   const errors = {}
   if (value.name.length < 2) errors.name = 'Enter a name of at least 2 characters'

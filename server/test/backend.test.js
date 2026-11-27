@@ -89,7 +89,7 @@ test('booking validation accepts bounded data and rejects invalid phone, date, a
     Boolean(error.details.phone) && Boolean(error.details.eventDate) && Boolean(error.details.guestCount))
 })
 
-test('public review validation keeps reviews pending and validates rating/content', () => {
+test('public review validation accepts only valid review content and ignores caller status', () => {
   const review = validateReview({
     name: 'Test Reviewer',
     eventType: 'Wedding',
@@ -98,7 +98,7 @@ test('public review validation keeps reviews pending and validates rating/conten
     status: 'approved',
     privateNote: 'must not be accepted',
   })
-  assert.equal(review.status, 'pending')
+  assert.equal(Object.hasOwn(review, 'status'), false)
   assert.equal(Object.hasOwn(review, 'privateNote'), false)
   assert.throws(() => validateReview({
     name: 'Test Reviewer',
@@ -1233,21 +1233,23 @@ test('approved public reviews never expose private admin notes', async () => {
   }
 })
 
-test('public review submissions stay pending and are hidden until approval', async () => {
+test('public review submissions are immediately published and returned publicly', async () => {
   const originals = {
     findOne: Review.findOne,
     create: Review.create,
     find: Review.find,
   }
   const submittedReviews = []
+  let duplicateRecord = null
   let publicFilter
   Review.findOne = (filter) => ({
     sort: async () => {
-      assert.equal(filter.status, 'pending')
-      return null
+      assert.deepEqual(filter.status, { $in: ['approved', 'pending'] })
+      return duplicateRecord
     },
   })
   Review.create = async (input) => {
+    assert.equal(input.status, 'approved')
     const record = { ...input, _id: new mongoose.Types.ObjectId(), createdAt: new Date() }
     submittedReviews.push(record)
     return record
@@ -1274,11 +1276,25 @@ test('public review submissions stay pending and are hidden until approval', asy
         status: 'approved',
       })
       .expect(201)
-    assert.equal(response.body.data.status, 'pending')
+    assert.equal(response.body.data.status, 'approved')
 
     const publicReviews = await client.get('/api/public/reviews').expect(200)
-    assert.deepEqual(publicReviews.body.data, [])
+    assert.equal(publicReviews.body.data.length, 1)
+    assert.equal(publicReviews.body.data[0].review, 'A wonderful catering experience.')
     assert.deepEqual(publicFilter, { status: 'approved' })
+
+    duplicateRecord = submittedReviews[0]
+    const duplicate = await client.post('/api/public/reviews')
+      .set('x-csrf-token', csrf.body.data.token)
+      .send({
+        name: 'Pending Reviewer',
+        eventType: 'Wedding',
+        rating: 5,
+        review: 'A wonderful catering experience.',
+      })
+      .expect(200)
+    assert.equal(duplicate.body.data.status, 'approved')
+    assert.equal(submittedReviews.length, 1)
   } finally {
     Review.findOne = originals.findOne
     Review.create = originals.create
