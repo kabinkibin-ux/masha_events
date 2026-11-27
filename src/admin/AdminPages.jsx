@@ -451,6 +451,7 @@ export function AdminReviews() {
   const [videoDuration, setVideoDuration] = useState(null)
   const [videoUploading, setVideoUploading] = useState(false)
   const [previewVideoId, setPreviewVideoId] = useState('')
+  const [videoPlaybackError, setVideoPlaybackError] = useState('')
   const videoFileInput = useRef(null)
   const videoSelection = useRef(0)
 
@@ -683,21 +684,29 @@ export function AdminReviews() {
                           className="admin-video-review-preview"
                           src={resolveMediaUrl(item.videoUrl)}
                           poster={item.posterUrl ? resolveMediaUrl(item.posterUrl) : undefined}
+                          autoPlay
                           controls
                           preload="metadata"
                           playsInline
                           aria-label={`Preview video review${item.customerName ? ` from ${item.customerName}` : ''}`}
+                          onError={() => setVideoPlaybackError('This video could not be played. Check that the upload is a supported MP4 or WebM file and try again.')}
                         />
                       ) : (
                         <button
                           type="button"
                           className="admin-video-review-poster"
-                          onClick={() => setPreviewVideoId(id)}
+                          onClick={() => {
+                            setVideoPlaybackError('')
+                            setPreviewVideoId(id)
+                          }}
                           aria-label={`Preview video review${item.customerName ? ` from ${item.customerName}` : ''}`}
                         >
                           {item.posterUrl ? <img src={resolveMediaUrl(item.posterUrl)} alt="" loading="lazy" /> : <Video size={30} aria-hidden="true" />}
                           <span><Play size={18} fill="currentColor" aria-hidden="true" /></span>
                         </button>
+                      )}
+                      {previewing && videoPlaybackError && (
+                        <p className="admin-alert" role="alert">{videoPlaybackError}</p>
                       )}
                       <div className="admin-video-review-details">
                         <div>
