@@ -322,11 +322,29 @@ function PricingPlansSection({ plans }) {
   return (
     <section className="pricing-plans" aria-labelledby="pricing-plans-title">
       <div className="pricing-plans-inner">
-        <p className="pricing-plans-eyebrow">MASHA CATERING &amp; EVENTS</p>
-        <h2 className="pricing-plans-title" id="pricing-plans-title">Pricing Plans</h2>
+        <div className="pricing-plans-heading">
+          <div className="pricing-plans-eyebrow">
+            <span aria-hidden="true" />
+            <p>MASHA CATERING &amp; EVENTS</p>
+            <span aria-hidden="true" />
+          </div>
+          <h2 className="pricing-plans-title" id="pricing-plans-title">Pricing Plans</h2>
+          <div className="pricing-plans-decoration" aria-hidden="true">
+            <span />
+            <svg viewBox="0 0 48 32" focusable="false">
+              <path d="M17 20a7 7 0 0 1 14 0v3H17v-3Z" />
+              <path d="M14 24h20M17 27h14M24 13v-3" />
+              <circle cx="24" cy="8" r="1.5" />
+            </svg>
+            <span />
+          </div>
+        </div>
         <div className="pricing-plans-grid">
           {plans.map((plan) => (
             <article className="pricing-plan" key={plan.name}>
+              <h3 className="pricing-plan-name">
+                {plan.name.toLowerCase().replace(/(^|\s)\S/g, (character) => character.toUpperCase())}
+              </h3>
               <p className="pricing-plan-description">{plan.description}</p>
               <ul className="pricing-plan-inclusions">
                 {plan.inclusions.map((inclusion) => (
@@ -336,7 +354,6 @@ function PricingPlansSection({ plans }) {
                   </li>
                 ))}
               </ul>
-              <h3 className="pricing-plan-name">{plan.name}</h3>
               <p className="pricing-plan-price">{plan.price}</p>
               <p className="pricing-plan-per-person">Per person</p>
               <Link className="pricing-plan-enquire" to="/book-event">
@@ -522,25 +539,6 @@ export default function ServicesPage() {
         >
           <path d="M0 48 C92 48 151 7 249 12 S393 72 493 51 S612 14 700 23" />
           <path d="M0 57 C92 57 151 16 249 21 S393 81 493 60 S612 23 700 32" />
-        </svg>
-        <svg
-          className="services-hero-leaf services-hero-leaf--left"
-          viewBox="0 0 300 210"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            className="services-hero-leaf-stem"
-            d="M-8 92C42 103 66 138 110 151s111 17 192 46M30 101C37 78 49 55 67 32M75 132c18-23 36-39 59-50m3 76c18-22 39-35 63-45m-9 52c21-15 46-23 76-25"
-          />
-          <path className="services-hero-leaf-shape" d="M56 52C38 53 27 44 24 28c17 1 28 9 32 24Z" />
-          <path className="services-hero-leaf-shape" d="M69 36c1-17 10-28 26-34 0 17-9 28-26 34Z" />
-          <path className="services-hero-leaf-shape" d="M102 113c-17-1-27-10-30-26 17 1 28 9 30 26Z" />
-          <path className="services-hero-leaf-shape" d="M126 91c0-17 9-28 25-35 1 17-8 28-25 35Z" />
-          <path className="services-hero-leaf-shape" d="M164 143c-17-2-26-12-28-28 17 2 27 11 28 28Z" />
-          <path className="services-hero-leaf-shape" d="M193 121c1-17 11-27 28-32-1 17-11 27-28 32Z" />
-          <path className="services-hero-leaf-shape" d="M232 160c-16-3-25-13-26-29 16 3 25 12 26 29Z" />
-          <path className="services-hero-leaf-shape" d="M259 139c3-16 13-25 30-28-3 16-13 25-30 28Z" />
         </svg>
       </section>
 

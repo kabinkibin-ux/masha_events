@@ -84,51 +84,25 @@ function SocialIcons({ links }) {
     <div className="masha-footer-socials" aria-label="Social media">
       <InstagramTag className="masha-footer-social" role={instagramUrl ? undefined : 'img'} aria-label="Instagram" href={instagramUrl} target={instagramUrl ? '_blank' : undefined} rel={instagramUrl ? 'noopener noreferrer' : undefined}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <defs>
-            <linearGradient id="masha-footer-instagram-gradient" x1="3" y1="22" x2="21" y2="2" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#FFDC80" />
-              <stop offset=".32" stopColor="#F77737" />
-              <stop offset=".65" stopColor="#E1306C" />
-              <stop offset="1" stopColor="#833AB4" />
-            </linearGradient>
-          </defs>
-          <rect x="1" y="1" width="22" height="22" rx="6" fill="url(#masha-footer-instagram-gradient)" />
-          <rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#FFFFFF" strokeWidth="1.8" />
-          <circle cx="12" cy="12" r="3.2" fill="none" stroke="#FFFFFF" strokeWidth="1.8" />
-          <circle cx="17.3" cy="6.9" r="1.1" fill="#FFFFFF" />
+          <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#F8F4E9" strokeWidth="1.8" />
+          <circle cx="12" cy="12" r="4" fill="none" stroke="#F8F4E9" strokeWidth="1.8" />
+          <circle cx="17.5" cy="6.8" r="1.1" fill="#F8F4E9" />
         </svg>
       </InstagramTag>
       <FacebookTag className="masha-footer-social" role={facebookUrl ? undefined : 'img'} aria-label="Facebook" href={facebookUrl} target={facebookUrl ? '_blank' : undefined} rel={facebookUrl ? 'noopener noreferrer' : undefined}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="12" fill="#1877F2" />
-          <path d="M13.5 21v-8.1h2.8l.4-3.2h-3.2V7.6c0-.9.3-1.5 1.6-1.5h1.7V3.2c-.3 0-1.4-.1-2.7-.1-2.8 0-4.7 1.7-4.7 4.8v1.8H6.5v3.2h2.9V21h4.1Z" fill="#FFFFFF" />
+          <path d="M13.5 21v-8.1h2.8l.4-3.2h-3.2V7.6c0-.9.3-1.5 1.6-1.5h1.7V3.2c-.3 0-1.4-.1-2.7-.1-2.8 0-4.7 1.7-4.7 4.8v1.8H6.5v3.2h2.9V21h4.1Z" fill="#F8F4E9" />
         </svg>
       </FacebookTag>
-      <WhatsAppTag className="masha-footer-social" role={whatsAppUrl ? undefined : 'img'} aria-label="WhatsApp" href={whatsAppUrl} target={whatsAppUrl ? '_blank' : undefined} rel={whatsAppUrl ? 'noopener noreferrer' : undefined}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="11.5" fill="#25D366" />
-          <path d="m6.3 18.2.8-2.8a7.1 7.1 0 1 1 2.5 2.2l-3.3.6Z" fill="none" stroke="#FFFFFF" strokeWidth="1.5" strokeLinejoin="round" />
-          <path d="M9.2 8.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 3.9 3.3 1.9.7 2.3.6 2.7.5.4-.1 1.2-.5 1.4-1 .2-.5.2-.9.1-1-.1-.1-.2-.2-.4-.3l-1.5-.7c-.2-.1-.4-.1-.5.1l-.7.8c-.1.1-.2.2-.4.1-.2-.1-.8-.3-1.5-.9-.6-.5-1-1.1-1.1-1.3-.1-.2 0-.3.1-.4l.4-.5c.1-.1.2-.3.2-.4.1-.1 0-.3 0-.4l-.7-1.6Z" fill="#FFFFFF" />
+      <WhatsAppTag className="masha-footer-social masha-footer-social--whatsapp" role={whatsAppUrl ? undefined : 'img'} aria-label="WhatsApp" href={whatsAppUrl} target={whatsAppUrl ? '_blank' : undefined} rel={whatsAppUrl ? 'noopener noreferrer' : undefined}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            fill="#F8F4E9"
+            d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c-.003 1.399.366 2.764 1.068 3.966L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.367 0 7.926-3.558 7.93-7.925a7.9 7.9 0 0 0-2.327-5.612m-5.607 12.65h-.003a6.6 6.6 0 0 1-3.355-.918l-.24-.144-2.495.654.666-2.433-.156-.25a6.6 6.6 0 0 1-1.008-3.503c.003-3.645 2.97-6.61 6.62-6.61a6.58 6.58 0 0 1 4.674 1.937 6.58 6.58 0 0 1 1.93 4.675c-.003 3.645-2.97 6.61-6.628 6.61m3.632-4.95c-.2-.1-1.175-.58-1.357-.646-.183-.066-.316-.1-.45.1-.133.2-.516.647-.632.78-.116.134-.233.15-.433.05-.2-.1-.845-.312-1.61-.995-.596-.532-.999-1.188-1.115-1.388-.116-.2-.012-.308.088-.408.09-.09.2-.233.3-.35.1-.116.133-.2.2-.333.066-.133.033-.25-.017-.35-.05-.1-.45-1.083-.616-1.483-.163-.39-.329-.337-.45-.343l-.383-.007c-.133 0-.35.05-.533.25-.183.2-.7.684-.7 1.667 0 .983.716 1.933.816 2.067.1.133 1.41 2.15 3.417 3.017.477.206.85.33 1.14.42.48.152.917.13 1.263.08.385-.057 1.175-.48 1.342-.943.166-.463.166-.86.116-.943-.05-.083-.183-.133-.383-.233"
+          />
         </svg>
       </WhatsAppTag>
     </div>
-  )
-}
-
-function BotanicalCorner({ className }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={`masha-footer-botanical ${className}`}
-      viewBox="0 0 80 80"
-      fill="none"
-    >
-      <path d="M4 76C23 56 41 35 75 5" />
-      <path d="M23 56C13 57 7 52 5 43c10 1 17 5 18 13Z" />
-      <path d="M39 41c-2-10 2-17 10-23 2 9-2 17-10 23Z" />
-      <path d="M55 27c-10-1-16-5-19-14 10 1 17 5 19 14Z" />
-      <path d="M37 43c9 1 15 5 18 14-9-1-16-6-18-14Z" />
-    </svg>
   )
 }
 
@@ -139,20 +113,12 @@ export default function Footer() {
 
   return (
     <footer className="masha-footer">
-      <BotanicalCorner className="masha-footer-botanical--top-left" />
-      <BotanicalCorner className="masha-footer-botanical--top-right" />
-      <BotanicalCorner className="masha-footer-botanical--bottom-left" />
-      <BotanicalCorner className="masha-footer-botanical--bottom-right" />
       <div className="masha-footer-container">
         <div className="masha-footer-grid">
           <div className="masha-footer-brand">
             <div className="masha-footer-logo-frame">
               <img src={logo} alt="Masha Catering & Events" className="masha-footer-logo" />
             </div>
-            <p className="masha-footer-description">
-              Premium catering and event services for weddings, birthdays, corporate gatherings
-              and special celebrations.
-            </p>
             <SocialIcons links={business.socialLinks} />
           </div>
 

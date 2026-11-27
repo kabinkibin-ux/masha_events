@@ -42,24 +42,6 @@ const galleryContentDefaults = {
   'home.gallery.subtitle': 'Celebrations, Gatherings and Memorable Moments.',
 }
 
-function BotanicalSprig({ className }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={`our-gallery-sprig ${className}`}
-      viewBox="0 0 80 90"
-      fill="none"
-    >
-      <path d="M8 82C24 63 42 43 70 8" />
-      <path d="M24 64C13 65 7 59 8 50C18 49 25 54 24 64Z" />
-      <path d="M35 51C36 39 44 34 53 37C51 47 44 52 35 51Z" />
-      <path d="M48 34C38 34 33 28 35 20C44 20 50 26 48 34Z" />
-      <path d="M19 70C17 58 22 51 31 51C33 61 28 68 19 70Z" />
-      <path d="M57 23C58 12 65 8 73 12C71 21 65 25 57 23Z" />
-    </svg>
-  )
-}
-
 export default function OurGallerySection() {
   const galleryData = usePublicList('/public/gallery?placement=home-gallery', photos)
   const content = usePublicContent(galleryContentDefaults)
@@ -93,22 +75,20 @@ export default function OurGallerySection() {
         </header>
 
         <div className="our-gallery-photo-row" role="group" aria-label="Masha event gallery">
-          {displayPhotos.map((photo) => (
-            <figure
-              className={`our-gallery-item our-gallery-item--${photo.name}`}
-              key={photo.name}
-            >
-              <img src={resolveMediaUrl(photo.src)} alt={photo.alt} loading="lazy" decoding="async" />
-              {photo.name === 'entrance' && (
-                <BotanicalSprig className="our-gallery-sprig--entrance" />
-              )}
-              {photo.name === 'buffet' && (
-                <BotanicalSprig className="our-gallery-sprig--buffet" />
-              )}
-              {photo.name === 'celebration' && (
-                <BotanicalSprig className="our-gallery-sprig--celebration" />
-              )}
-            </figure>
+          {[0, 1].map((column) => (
+            <div className="our-gallery-column" key={column}>
+              {displayPhotos.map((photo, index) => (
+                (index === displayPhotos.length - 1 ? 1 : index % 2) === column && (
+                  <figure
+                    className={`our-gallery-item our-gallery-item--${photo.name}`}
+                    key={photo.name}
+                    style={{ order: index }}
+                  >
+                    <img src={resolveMediaUrl(photo.src)} alt={photo.alt} loading="lazy" decoding="async" />
+                  </figure>
+                )
+              ))}
+            </div>
           ))}
         </div>
         <Link to="/events" className="our-gallery-link">

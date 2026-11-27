@@ -2,7 +2,7 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  background-color: #063D32;
+  background: linear-gradient(112deg, #00382F 0%, #06463A 55%, #00372E 100%);
   color: #F8F4E9;
   font-family: Inter, Arial, sans-serif;
 }
@@ -18,18 +18,14 @@
   z-index: 1;
   width: min(100%, 1840px);
   margin: 0 auto;
-  padding: 42px 48px 24px;
+  padding: 30px clamp(28px, 4.2vw, 68px) 20px;
 }
 
 .masha-footer-grid {
   display: grid;
-  grid-template-columns:
-    minmax(0, 30fr)
-    minmax(0, 20fr)
-    minmax(0, 23fr)
-    minmax(0, 27fr);
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.9fr) minmax(0, 0.95fr) minmax(0, 1.26fr);
   align-items: start;
-  column-gap: 30px;
+  column-gap: 0;
 }
 
 .masha-footer-brand,
@@ -37,19 +33,25 @@
   min-width: 0;
 }
 
+.masha-footer-brand {
+  position: relative;
+  z-index: 1;
+  padding-right: 28px;
+}
+
 .masha-footer-logo {
   display: block;
   width: 100%;
   height: 100%;
-  padding: 18px;
+  padding: 12px;
   object-fit: contain;
   object-position: center;
 }
 
 .masha-footer-logo-frame {
   display: flex;
-  width: 190px;
-  height: 190px;
+  width: 230px;
+  height: 230px;
   aspect-ratio: 1;
   align-items: center;
   justify-content: center;
@@ -68,11 +70,13 @@
 
 .masha-footer-social {
   display: inline-flex;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
   align-items: center;
   justify-content: center;
+  border: 1.5px solid #DDAA45;
+  border-radius: 50%;
   transition: transform 180ms ease-out;
 }
 
@@ -82,58 +86,19 @@
 
 .masha-footer-social svg {
   display: block;
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
 }
 
-.masha-footer-botanical {
-  position: absolute;
-  z-index: 0;
-  width: 80px;
-  max-width: 80px;
-  height: 80px;
-  max-height: 80px;
-  color: rgba(221, 170, 69, 0.62);
-  pointer-events: none;
-  stroke: currentColor;
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.masha-footer-botanical--top-left {
-  top: -40px;
-  left: -40px;
-}
-
-.masha-footer-botanical--top-right {
-  top: -40px;
-  right: -40px;
-  transform: scaleX(-1);
-}
-
-.masha-footer-botanical--bottom-left {
-  bottom: -40px;
-  left: -40px;
-  transform: scaleY(-1);
-}
-
-.masha-footer-botanical--bottom-right {
-  right: -40px;
-  bottom: -40px;
-  transform: rotate(180deg);
-}
-
-.masha-footer-description {
-  max-width: 380px;
-  margin: 13px 0 0;
-  color: #F8F4E9;
-  font-size: 16px;
-  line-height: 1.5;
+.masha-footer-social--whatsapp svg {
+  width: 23px;
+  height: 23px;
 }
 
 .masha-footer-column {
-  min-height: 270px;
+  position: relative;
+  z-index: 1;
+  min-height: 292px;
   margin-top: 24px;
   padding-left: 28px;
   border-left: 1px solid rgba(221, 170, 69, 0.45);
@@ -147,28 +112,28 @@
   margin: 0;
   color: #F8F4E9;
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 500;
   line-height: 1.2;
 }
 
 .masha-footer-heading-rule {
   display: block;
-  width: 60px;
-  height: 4px;
-  margin-top: 14px;
+  width: 80px;
+  height: 5px;
+  margin-top: 12px;
   background-color: #DDAA45;
 }
 
 .masha-footer-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
   margin: 0;
   padding: 0;
   list-style: none;
   color: #F8F4E9;
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.4;
 }
 
@@ -202,7 +167,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 12px;
+  gap: 13px;
 }
 
 .masha-footer-contact-link {
@@ -213,7 +178,7 @@
   gap: 12px;
   margin: 0;
   color: #F8F4E9;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.5;
   text-decoration: none;
   transition: color 180ms ease-out;
@@ -225,9 +190,9 @@
 }
 
 .masha-footer-contact-icon {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
   color: #DDAA45;
   fill: none;
   stroke: currentColor;
@@ -239,7 +204,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  margin-top: 22px;
+  margin-top: 12px;
   color: #F8F4E9;
   font-size: 16px;
   line-height: 1.5;
@@ -266,6 +231,10 @@
   .masha-footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 28px 32px;
+  }
+
+  .masha-footer-brand {
+    padding-right: 0;
   }
 
   .masha-footer-column {
@@ -296,10 +265,6 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-  }
-
-  .masha-footer-description {
-    max-width: 360px;
   }
 
   .masha-footer-socials {

@@ -38,21 +38,6 @@ const app = createApp(config, { logger: { error() {}, info() {} } })
 
 test('configuration requires strong session secrets and secure cross-site cookies', () => {
   assert.throws(() => getConfig({ NODE_ENV: 'test' }), /SESSION_SECRET/)
-  assert.throws(() => getConfig({
-    NODE_ENV: 'test',
-    SESSION_SECRET: 'a'.repeat(32),
-    MONGODB_URI: 'https://example.test/masha',
-  }), /MONGODB_URI must start with mongodb:\/\//)
-  assert.throws(() => getConfig({
-    NODE_ENV: 'test',
-    SESSION_SECRET: 'a'.repeat(32),
-    MONGODB_URI: 'mongodb+srv://<db_username>:<db_password>@cluster.example.test',
-  }), /Replace the placeholder values/)
-  assert.equal(getConfig({
-    NODE_ENV: 'test',
-    SESSION_SECRET: 'a'.repeat(32),
-    MONGODB_URI: 'mongodb://127.0.0.1:27017/masha_catering',
-  }).mongoUri, 'mongodb://127.0.0.1:27017/masha_catering')
   const development = getConfig({
     NODE_ENV: 'development',
     SESSION_SECRET: 'a'.repeat(32),

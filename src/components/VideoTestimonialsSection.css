@@ -338,24 +338,6 @@
   outline-offset: 4px;
 }
 
-.video-testimonials-botanical {
-  position: absolute;
-  z-index: -1;
-  width: 145px;
-  height: 145px;
-  stroke: rgba(133, 137, 95, 0.55);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-.video-testimonials-botanical--top {
-  top: -60px;
-  right: -14px;
-  transform: rotate(12deg);
-}
-
 @media (max-width: 900px) {
   .video-testimonials-section {
     padding: 70px 28px 72px;
@@ -472,18 +454,6 @@
     margin-top: 13px;
   }
 
-  .video-testimonials-botanical {
-    width: 94px;
-    height: 94px;
-  }
-
-  .video-testimonials-botanical--top {
-    top: -38px;
-  }
-
-  .video-testimonials-botanical--bottom {
-    bottom: -52px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -157,25 +157,6 @@ function ReviewModal({ onClose, triggerButtonRef, onPublished }) {
         >
           <X size={25} strokeWidth={1.6} aria-hidden="true" />
         </button>
-        <svg className="review-modal-botanical review-modal-botanical--top" viewBox="0 0 190 190" fill="none" aria-hidden="true">
-          <g>
-            <path d="M8 180C46 142 89 96 178 10" />
-            <path d="M41 147c-23-1-35-12-39-31 20 1 34 12 39 31Z" />
-            <path d="M73 116c-4-21 4-36 21-48 4 20-4 36-21 48Z" />
-            <path d="M105 85c-21-1-35-11-41-29 20 2 34 11 41 29Z" />
-            <path d="M77 119c19 2 32 12 38 29-19-2-32-12-38-29Z" />
-          </g>
-        </svg>
-        <svg className="review-modal-botanical review-modal-botanical--bottom" viewBox="0 0 190 190" fill="none" aria-hidden="true">
-          <g>
-            <path d="M8 180C46 142 89 96 178 10" />
-            <path d="M41 147c-23-1-35-12-39-31 20 1 34 12 39 31Z" />
-            <path d="M73 116c-4-21 4-36 21-48 4 20-4 36-21 48Z" />
-            <path d="M105 85c-21-1-35-11-41-29 20 2 34 11 41 29Z" />
-            <path d="M77 119c19 2 32 12 38 29-19-2-32-12-38-29Z" />
-          </g>
-        </svg>
-
         <header className="review-modal-header">
           <span className="review-modal-emblem" aria-hidden="true">“</span>
           <h2 id="review-modal-title">Share Your <span>Experience</span></h2>

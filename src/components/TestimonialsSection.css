@@ -744,30 +744,6 @@
   cursor: wait;
 }
 
-.review-modal-botanical {
-  position: absolute;
-  z-index: 0;
-  width: 105px;
-  height: 105px;
-  stroke: rgba(185, 133, 36, 0.2);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-.review-modal-botanical--top {
-  top: 12px;
-  left: 10px;
-  transform: rotate(-8deg);
-}
-
-.review-modal-botanical--bottom {
-  right: 7px;
-  bottom: 4px;
-  transform: rotate(172deg);
-}
-
 @keyframes review-overlay-fade {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -831,10 +807,6 @@
     margin-top: 16px;
   }
 
-  .review-modal-botanical {
-    width: 78px;
-    height: 78px;
-  }
 }
 
 @media (min-width: 681px) and (max-width: 900px) {

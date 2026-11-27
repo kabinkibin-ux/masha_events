@@ -22,31 +22,6 @@
   width: min(50%, 640px);
 }
 
-.about-hero::before,
-.about-hero::after {
-  position: absolute;
-  z-index: 1;
-  width: clamp(110px, 13vw, 190px);
-  height: clamp(96px, 10vw, 146px);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 170'%3E%3Cg fill='none' stroke='%23A89574' stroke-width='2' opacity='.24'%3E%3Cpath d='M8 164C44 130 90 82 212 8'/%3E%3Cpath d='M42 132c-18-1-29-11-34-27 18 2 29 11 34 27Z'/%3E%3Cpath d='M73 104c-4-18 3-31 18-42 3 18-3 31-18 42Z'/%3E%3Cpath d='M104 77c-18-1-29-9-36-24 18 2 29 9 36 24Z'/%3E%3Cpath d='M137 47c-2-17 5-29 20-39 2 17-5 29-20 39Z'/%3E%3Cpath d='M78 108c17 2 27 10 32 26-16-2-27-10-32-26Z'/%3E%3Cpath d='M117 63c17 2 27 10 32 26-16-2-27-10-32-26Z'/%3E%3C/g%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-size: contain;
-  content: '';
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-.about-hero::before {
-  top: 0;
-  left: -20px;
-}
-
-.about-hero::after {
-  bottom: 0;
-  left: -20px;
-  transform: scaleY(-1);
-}
-
 .about-hero-wave {
   position: absolute;
   z-index: 1;

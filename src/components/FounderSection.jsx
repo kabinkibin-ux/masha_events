@@ -1,28 +1,6 @@
 import founderPortrait from '../assets/founder-portrait.png'
 import './FounderSection.css'
 
-function BotanicalSprig({ className }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 120 150"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 141C31 112 57 74 105 13" />
-        <path d="M29 117C12 115 5 105 3 91c15 2 24 11 26 26Z" />
-        <path d="M45 96c-2-17 5-27 19-35 2 15-5 27-19 35Z" />
-        <path d="M61 76C45 75 37 67 33 53c15 2 24 9 28 23Z" />
-        <path d="M77 55c0-15 7-25 20-31 0 14-7 25-20 31Z" />
-        <path d="M36 108c14 2 22 9 25 22-13-2-21-9-25-22Z" />
-        <path d="M68 68c14 2 22 9 25 22-13-2-21-9-25-22Z" />
-      </g>
-    </svg>
-  )
-}
-
 export default function FounderSection({ content = {} }) {
   const headingLines = (content['about.founder.heading'] || 'The Vision\nBehind Masha.')
     .split(/\r?\n/)
@@ -39,8 +17,6 @@ export default function FounderSection({ content = {} }) {
 
   return (
     <section className="founder-section" aria-labelledby="founder-heading">
-      <BotanicalSprig className="founder-corner-leaf founder-corner-leaf--top" />
-
       <div className="founder-layout">
         <div className="founder-copy">
           <div className="founder-label-row">
@@ -86,7 +62,6 @@ export default function FounderSection({ content = {} }) {
         </div>
       </div>
 
-      <BotanicalSprig className="founder-corner-leaf founder-corner-leaf--bottom" />
       <svg
         className="founder-bottom-wave"
         viewBox="0 0 1600 70"

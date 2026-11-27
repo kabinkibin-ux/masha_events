@@ -6,31 +6,6 @@
   background-color: #F8F4E9;
 }
 
-.discover-menu-section::before,
-.discover-menu-section::after {
-  position: absolute;
-  z-index: 0;
-  width: clamp(140px, 16vw, 220px);
-  height: clamp(100px, 11vw, 150px);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 150'%3E%3Cg fill='none' stroke='%23A89574' stroke-width='2' opacity='.2'%3E%3Cpath d='M10 144C62 108 102 66 158 8'/%3E%3Cpath d='M49 117c-19-2-29-12-34-27 17 2 28 10 34 27Z'/%3E%3Cpath d='M78 92c-4-18 2-31 16-42 4 17-1 31-16 42Z'/%3E%3Cpath d='M105 66c-19-1-30-9-37-23 17 1 30 8 37 23Z'/%3E%3Cpath d='M132 37c-2-17 5-30 20-40 2 17-5 30-20 40Z'/%3E%3Cpath d='M78 98c17 2 27 10 32 26-16-2-27-10-32-26Z'/%3E%3Cpath d='M121 48c17 2 27 10 32 26-16-2-27-10-32-26Z'/%3E%3C/g%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-size: contain;
-  content: '';
-  opacity: 0.42;
-  pointer-events: none;
-}
-
-.discover-menu-section::before {
-  top: 0;
-  right: 0;
-}
-
-.discover-menu-section::after {
-  right: 0;
-  bottom: 0;
-  transform: rotate(180deg);
-}
-
 .discover-menu-container {
   position: relative;
   z-index: 1;

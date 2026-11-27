@@ -1,65 +1,11 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { apiRequest } from '../services/api.js'
-import canapes from '../assets/gallery/canapes.jpg'
-import chocolateDessert from '../assets/gallery/chocolate-dessert-pastry-cake-5k-yw.jpg'
+import grilledChicken from '../assets/gallery/grilled-chicken.jpg'
 import menuHeroFood from '../assets/menu-hero-food.png'
 import mainCourse from '../assets/gallery/pexels-jackie-jabson-4621053-5894767.jpg'
-import seafood from '../assets/gallery/pexels-esase-2151653112-37073149.jpg'
 import './MenuPage.css'
 import { resolveMediaUrl } from '../services/mediaUrl.js'
-
-const featuredCategories = [
-  {
-    id: 'starters',
-    category: 'Starters',
-    title: 'Canapés & Starters',
-    image: canapes,
-    alt: 'Smoked salmon canapés',
-  },
-  {
-    id: 'seafood',
-    category: 'Seafood',
-    title: 'Seafood Specials',
-    image: seafood,
-    alt: 'Fish and assorted dishes served with rice and sides',
-  },
-  {
-    id: 'main-course',
-    category: 'Main Course',
-    title: 'Main Course',
-    image: mainCourse,
-    alt: 'Chicken curry served with rice',
-  },
-  {
-    id: 'desserts',
-    category: 'Desserts',
-    title: 'Desserts',
-    image: chocolateDessert,
-    alt: 'Chocolate cake served with cream',
-  },
-]
-
-function BotanicalSprig({ className }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 120 150"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 141C31 112 57 74 105 13" />
-        <path d="M29 117C12 115 5 105 3 91c15 2 24 11 26 26Z" />
-        <path d="M45 96c-2-17 5-27 19-35 2 15-5 27-19 35Z" />
-        <path d="M61 76C45 75 37 67 33 53c15 2 24 9 28 23Z" />
-        <path d="M77 55c0-15 7-25 20-31 0 14-7 25-20 31Z" />
-        <path d="M36 108c14 2 22 9 25 22-13-2-21-9-25-22Z" />
-        <path d="M68 68c14 2 22 9 25 22-13-2-21-9-25-22Z" />
-      </g>
-    </svg>
-  )
-}
 
 export default function MenuPage() {
   const [activeCategory, setActiveCategory] = useState('All Menu')
@@ -141,7 +87,6 @@ export default function MenuPage() {
             />
           </div>
         </div>
-        <BotanicalSprig className="menu-hero-leaf menu-hero-leaf--left" />
         <svg
           className="menu-hero-wave"
           viewBox="0 0 1600 70"
@@ -208,24 +153,28 @@ export default function MenuPage() {
         </section>
       )}
 
-      <section
-        className="menu-featured-section"
-        id="menu-featured-categories"
-        aria-label="Featured menu categories"
-      >
-        <div className="menu-featured-grid">
-          {featuredCategories.map((category) => (
-            <article className="menu-feature-card" key={category.id}>
-              <figure>
-                <img src={category.image} alt={category.alt} loading="lazy" decoding="async" />
-              </figure>
-              <h2>{category.title}</h2>
-              <span className="menu-feature-rule" aria-hidden="true" />
-            </article>
-          ))}
+      <section className="menu-event-cta" aria-labelledby="menu-event-cta-title">
+        <div className="menu-event-cta-inner">
+          <div className="menu-event-cta-image">
+            <img
+              src={grilledChicken}
+              alt="Grilled chicken served with fresh greens and tomatoes"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div className="menu-event-cta-copy">
+            <h2 id="menu-event-cta-title">Tailored for Your Event</h2>
+            <p>
+              From intimate gatherings to grand celebrations, we create custom menus to suit your
+              taste and theme.
+            </p>
+            <Link className="menu-event-cta-button" to="/book-event">
+              Plan Your Menu <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
       </section>
-
     </div>
   )
 }

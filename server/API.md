@@ -2,12 +2,9 @@
 
 Express + Mongoose backend. Run from this directory with `npm install`, copy
 `.env.example` to `.env`, set `MONGODB_URI` and a random `SESSION_SECRET` of at
-least 32 characters, then use `npm start`. `MONGODB_URI` must be a MongoDB
-connection string beginning with `mongodb://` or `mongodb+srv://`. The API
-listens on `PORT` (4000 by default). For Atlas, replace the template username
-and password with database credentials and percent-encode reserved characters.
-It can start without MongoDB for health diagnostics; all data APIs return a
-JSON `503 database_unavailable` error until the connection is ready.
+least 32 characters, then use `npm start`. The API listens on `PORT` (4000 by
+default). It can start without MongoDB for health diagnostics; all data APIs
+return a JSON `503 database_unavailable` error until the connection is ready.
 
 ## Response conventions
 
@@ -162,6 +159,9 @@ Media URLs. A category cannot be deleted while individual events still reference
 for email and a hidden password; for a non-interactive one-time invocation,
 set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the process environment. Never put
 those values in source or commit them.
+To reset an existing administrator password, run `npm run admin:reset` in an
+interactive terminal. It prompts for the account email and masked new password,
+then invalidates existing admin sessions.
 
 `npm run seed` is idempotent and inserts only missing category, service, pricing,
 ten illustrative menu items, event-category, two illustrative individual events
