@@ -84,7 +84,19 @@ export default function OurGallerySection() {
                     key={photo.name}
                     style={{ order: index }}
                   >
-                    <img src={resolveMediaUrl(photo.src)} alt={photo.alt} loading="lazy" decoding="async" />
+                    <img
+                      src={resolveMediaUrl(photo.src)}
+                      alt={photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(event) => {
+                        const fallbackSrc = photos[index]?.src
+                        if (fallbackSrc && event.currentTarget.getAttribute('data-fallback-applied') !== 'true') {
+                          event.currentTarget.setAttribute('data-fallback-applied', 'true')
+                          event.currentTarget.src = fallbackSrc
+                        }
+                      }}
+                    />
                   </figure>
                 )
               ))}
