@@ -77,9 +77,9 @@ export function createApp(config, options = {}) {
   app.use(express.json({ limit: '32kb', strict: true }))
   app.use(express.urlencoded({ extended: false, limit: '16kb' }))
 
-  const store = config.mongoUri
+  const store = config.mongoUri && mongoose.connection.readyState === 1
     ? MongoStore.create({
-      mongoUrl: config.mongoUri,
+      client: mongoose.connection.getClient(),
       ttl: Math.floor(config.sessionTtlMs / 1000),
       autoRemove: 'native',
       touchAfter: 86400,
@@ -140,11 +140,18 @@ export function createApp(config, options = {}) {
 
   const authLimiter = limiter(config, config.loginMaxAttempts, config.loginWindowMs, 'Too many login attempts. Try again later.')
   const publicLimiter = limiter(config, config.publicRateMax, config.publicRateWindowMs, 'Too many requests. Try again later.')
-  app.use('/api/auth', createAuthRouter(authLimiter))
+  const requirePersistentSessionDatabase = (_req, res, next) => {
+    if (!config.production || (config.mongoUri && mongoose.connection.readyState === 1)) return next()
+    return sendError(res, 503, 'Database is not connected; request could not be completed', 'database_unavailable', {
+      database: mongoose.connection.readyState === 2 ? 'connecting' : 'disconnected',
+    })
+  }
+  app.use('/api/auth', requirePersistentSessionDatabase, createAuthRouter(authLimiter))
   app.use('/api/public', (req, res, next) => req.method === 'POST'
     ? publicLimiter(req, res, next)
     : next(), publicRouter)
   app.use('/api/public/video-reviews', publicVideoReviewsRouter)
+  app.use('/api/admin', requirePersistentSessionDatabase)
   app.use('/api/admin/video-reviews', adminVideoReviewsRouter)
   app.use('/api/admin/media/upload', uploadsRouter)
   app.use('/api/admin/media', uploadsRouter)

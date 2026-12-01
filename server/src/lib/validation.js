@@ -15,7 +15,7 @@ export function validateEnquiry(input) {
     eventDate: input.eventDate,
     guestCount: Number(input.guestCount),
     requirements: cleanString(input.requirements, 2000),
-    source: 'website',
+    source: input.source === 'customization' ? 'customization' : 'website',
   }
   const errors = {}
   if (value.name.length < 2) errors.name = 'Enter a name of at least 2 characters'
@@ -55,11 +55,12 @@ export function validateResourceInput(modelName, input, partial = false) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new HttpError(422, 'Request body must be an object', 'validation_error')
   const allowedByModel = {
     Category: ['name', 'slug', 'displayOrder', 'isPublished'],
-    MenuItem: ['name', 'slug', 'description', 'categoryId', 'foodType', 'image', 'isAvailable', 'isPublished', 'displayOrder'],
+    MenuItem: ['name', 'slug', 'description', 'categoryId', 'foodType', 'price', 'priceLabel', 'unit', 'image', 'isAvailable', 'isPublished', 'displayOrder'],
     Service: ['title', 'name', 'slug', 'description', 'action', 'modalDescription', 'details', 'image', 'alt', 'isPublished', 'displayOrder'],
     PricingPlan: ['name', 'slug', 'description', 'inclusions', 'price', 'priceLabel', 'currency', 'unit', 'isPublished', 'displayOrder'],
     Event: ['title', 'name', 'slug', 'shortDescription', 'description', 'category', 'image', 'coverImage', 'galleryImages', 'alt', 'eventDate', 'isPublished', 'displayOrder'],
     EventItem: ['title', 'slug', 'categoryId', 'shortDescription', 'description', 'coverImage', 'galleryImages', 'location', 'eventDate', 'displayOrder', 'isPublished'],
+    CustomizationOption: ['section', 'name', 'slug', 'description', 'category', 'dietary', 'pricingType', 'price', 'unitLabel', 'defaultQuantity', 'defaultHours', 'image', 'isAvailable', 'isPublished', 'displayOrder'],
     Media: ['title', 'alt', 'description', 'altText', 'url', 'filename', 'mimeType', 'size', 'galleryPlacements', 'isPublished', 'displayOrder'],
     Content: ['key', 'title', 'value', 'image', 'altText', 'isPublished'],
     Setting: ['key', 'value', 'isPublic'],

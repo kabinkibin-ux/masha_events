@@ -1,6 +1,6 @@
 export const eventCategoryImages = Object.freeze({
-  weddings: '/images/event-categories/weddings.png',
-  'corporate-events': '/images/event-categories/corporate-events.png',
+  weddings: '/images/event-categories/weddings.webp',
+  'corporate-events': '/images/event-categories/corporate-events.webp',
   'private-events': '/images/event-categories/private-events.jpg',
   'birthday-parties': '/images/event-categories/birthday-parties.jpg',
 })
@@ -30,6 +30,8 @@ export const legacyServiceImages = Object.freeze({
 })
 
 export const legacyDefaultImageAliases = Object.freeze({
+  '/images/event-categories/weddings.png': eventCategoryImages.weddings,
+  '/images/event-categories/corporate-events.png': eventCategoryImages['corporate-events'],
   ...Object.fromEntries(Object.keys(legacyEventCategoryImages).map((slug) => [
     legacyEventCategoryImages[slug],
     eventCategoryImages[slug],

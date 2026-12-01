@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import contactChef from '../assets/get-in-touch-chef.png'
+import contactChef from '../assets/get-in-touch-chef.webp'
 import { usePublicContent } from '../services/publicData.js'
 import { resolveMediaUrl } from '../services/mediaUrl.js'
 import './ContactPreviewSection.css'

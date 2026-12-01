@@ -1,5 +1,5 @@
 import express from 'express'
-import { Category, MenuItem, Service, PricingPlan, Event, EventItem, Media, Content, Setting, Review, Enquiry } from '../models/index.js'
+import { Category, MenuItem, Service, PricingPlan, Event, EventItem, CustomizationOption, Media, Content, Setting, Review, Enquiry } from '../models/index.js'
 import { asyncHandler, HttpError } from '../lib/errors.js'
 import { validateEnquiry, validateReview } from '../lib/validation.js'
 import { requireCsrf } from '../middleware/auth.js'
@@ -37,6 +37,9 @@ publicRouter.get('/menu', asyncHandler(async (_req, res) => {
         description: item.description || '',
         categoryId: String(item.categoryId),
         foodType: item.foodType,
+        price: item.price ?? null,
+        priceLabel: item.priceLabel || '',
+        unit: item.unit || '',
         image: item.image || '',
         isAvailable: item.isAvailable,
         isPublished: item.isPublished,
@@ -109,6 +112,38 @@ publicRouter.get('/event-categories/:categorySlug/items/:eventSlug', asyncHandle
   }).lean()
   if (!item) throw new HttpError(404, 'Event was not found', 'not_found')
   return res.json({ data: publicEventItem(item, category) })
+}))
+
+publicRouter.get('/customization', asyncHandler(async (_req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
+  const records = await CustomizationOption.find({ isPublished: true, isAvailable: true })
+    .sort({ displayOrder: 1, name: 1 })
+    .lean()
+  const mapped = records.map((item) => ({
+    id: item.slug || String(item._id),
+    _id: String(item._id),
+    section: item.section,
+    name: item.name,
+    slug: item.slug,
+    description: item.description || '',
+    category: item.category || '',
+    dietary: item.dietary || 'all',
+    pricingType: item.pricingType || 'per-person',
+    price: item.price ?? 0,
+    unitLabel: item.unitLabel || '',
+    defaultQuantity: item.defaultQuantity ?? 1,
+    defaultHours: item.defaultHours ?? 1,
+    image: item.image || '',
+    isAvailable: item.isAvailable !== false,
+  }))
+  return res.json({
+    data: {
+      eventTypes: mapped.filter((item) => item.section === 'event-type'),
+      foodItems: mapped.filter((item) => item.section === 'food'),
+      cateringOptions: mapped.filter((item) => item.section === 'catering'),
+      additionalServices: mapped.filter((item) => item.section === 'additional'),
+    },
+  })
 }))
 
 publicRouter.get('/event-categories/:categorySlug/items', asyncHandler(async (req, res) => {
@@ -195,16 +230,12 @@ publicRouter.post('/reviews', requireCsrf, asyncHandler(async (req, res) => {
     createdAt: { $gte: tenMinutesAgo },
   }).sort({ createdAt: -1 })
   if (existing) {
-    if (existing.status !== 'approved') {
-      existing.status = 'approved'
-      await existing.save()
-    }
-    return res.status(200).json({ data: { id: String(existing._id), status: 'approved' } })
+    return res.status(200).json({ data: { id: String(existing._id), status: existing.status } })
   }
-  const review = await Review.create({ ...validated, status: 'approved' })
+  const review = await Review.create({ ...validated, status: 'pending' })
   req.app.locals.notifier.notify(
-    'New website review published',
-    `A review was published by ${review.name} (${review.rating}/5).`,
+    'New website review submitted for moderation',
+    `A review was submitted by ${review.name} (${review.rating}/5).`,
   )
   return res.status(201).json({ data: { id: String(review._id), status: review.status } })
 }))

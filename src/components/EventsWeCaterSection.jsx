@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom'
-import { eventCategoryPath } from '../pages/EventCategoryPage.jsx'
+import { eventCategoryPath } from '../services/eventCategories.js'
 import { usePublicContent } from '../services/publicData.js'
 import { resolveMediaUrl } from '../services/mediaUrl.js'
 import corporate from '../assets/gallery/pexels-vidalbalielojrfotografia-3376769.jpg'
-import socialEvents from '../assets/gallery/Golden Garden Wedding Reception-5.png'
+import socialEvents from '../assets/gallery/Golden Garden Wedding Reception-5.webp'
 import premiumCatering from '../assets/gallery/pexels-ann-hannes-45017-36318467.jpg'
-import privateCelebrations from '../assets/gallery/Opulent Gold-Toned Banquet Table-3.png'
+import privateCelebrations from '../assets/gallery/Opulent Gold-Toned Banquet Table-3.webp'
 import weddingEvents from '../assets/gallery/pexels-sam-clickx-24038849-28950121.jpg'
 import birthdayCelebrations from '../assets/gallery/pexels-skylake-19301032.jpg'
 import './EventsWeCaterSection.css'
@@ -61,7 +61,7 @@ function ServiceSequence({ items, duplicate = false }) {
             aria-label={`Learn about ${title}`}
             tabIndex={duplicate ? -1 : undefined}
           >
-            <img src={resolveMediaUrl(image)} alt={alt} loading={duplicate ? 'lazy' : undefined} decoding="async" draggable="false" />
+            <img src={resolveMediaUrl(image)} alt={alt} loading="lazy" decoding="async" draggable="false" />
             <span>{title}</span>
           </Link>
         </li>

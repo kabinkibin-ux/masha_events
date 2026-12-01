@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom'
 import '@fontsource/cormorant-garamond/latin-400.css'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-600.css'
-import eventsHeroImage from '../assets/events-hero-chef.png'
-import { eventCategoryPath } from './EventCategoryPage.jsx'
+import eventsHeroImage from '../assets/events-hero-chef.webp'
+import { eventCategoryPath } from '../services/eventCategories.js'
 import { EMPTY_PUBLIC_LIST, usePublicContent, usePublicList } from '../services/publicData.js'
 import { eventCategoryImages, serviceImages } from '../services/defaultImageAssets.js'
 import { resolveMediaUrl } from '../services/mediaUrl.js'
@@ -79,7 +79,7 @@ export default function EventsPage() {
             <p>{content['events.intro']}</p>
           </div>
           <div className="events-hero-image" aria-hidden="true">
-            <img src={eventsHeroImage} alt="" />
+            <img src={eventsHeroImage} alt="" loading="eager" fetchPriority="high" decoding="async" />
           </div>
         </div>
         <svg className="events-hero-wave" viewBox="0 0 760 72" preserveAspectRatio="none" aria-hidden="true">

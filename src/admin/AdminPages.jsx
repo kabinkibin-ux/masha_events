@@ -11,6 +11,175 @@ import {
   legacyServiceImages,
   serviceImages,
 } from '../services/defaultImageAssets.js'
+import {
+  additionalServices as defaultAdditionalServices,
+  cateringOptions as defaultCateringOptions,
+  eventTypes as defaultEventTypes,
+  foodCategories as defaultFoodCategories,
+  foodItems as defaultFoodItems,
+} from '../data/customizationData.js'
+import galleryLeftPortrait from '../assets/gallery/gallery-left-portrait.webp'
+import gardenDiningSetup from '../assets/gallery/garden-dining-setup.webp'
+import galleryNightCateringEvent from '../assets/gallery/gallery-night-catering-event.webp'
+import galleryRightLandscape from '../assets/gallery/gallery-right-landscape.webp'
+import galleryRightPortrait from '../assets/gallery/gallery-right-portrait.webp'
+import gardenCateringSetup from '../assets/gallery/garden-catering-setup.webp'
+
+const DEFAULT_HOME_GALLERY_MEDIA = [
+  {
+    title: 'Plated Entrée & Table Setting',
+    alt: 'Plated entrée with vegetables on an elegantly set table with flowers',
+    altText: 'Plated entrée with vegetables on an elegantly set table with flowers',
+    description: 'Plated entrée with vegetables on an elegantly set table with flowers',
+    url: galleryLeftPortrait,
+    filename: 'gallery-left-portrait.webp',
+    mimeType: 'image/webp',
+    size: 149162,
+    galleryPlacements: ['home-gallery'],
+    isPublished: true,
+    displayOrder: 0,
+  },
+  {
+    title: 'Garden Dining Table',
+    alt: 'Garden dining table with white flowers, green foliage, and string lights',
+    altText: 'Garden dining table with white flowers, green foliage, and string lights',
+    description: 'Garden dining table with white flowers, green foliage, and string lights',
+    url: gardenDiningSetup,
+    filename: 'garden-dining-setup.webp',
+    mimeType: 'image/webp',
+    size: 130220,
+    galleryPlacements: ['home-gallery'],
+    isPublished: true,
+    displayOrder: 1,
+  },
+  {
+    title: 'Evening Catering Celebration',
+    alt: 'Outdoor evening catering event with string lights, dining tables, candlelit lanterns, and a buffet tent',
+    altText: 'Outdoor evening catering event with string lights, dining tables, candlelit lanterns, and a buffet tent',
+    description: 'Outdoor evening catering event with string lights, dining tables, candlelit lanterns, and a buffet tent',
+    url: galleryNightCateringEvent,
+    filename: 'gallery-night-catering-event.webp',
+    mimeType: 'image/webp',
+    size: 183062,
+    galleryPlacements: ['home-gallery'],
+    isPublished: true,
+    displayOrder: 2,
+  },
+  {
+    title: 'Chandelier Reception Banquet',
+    alt: 'Banquet table with floral centerpiece in a chandelier-lit reception hall',
+    altText: 'Banquet table with floral centerpiece in a chandelier-lit reception hall',
+    description: 'Banquet table with floral centerpiece in a chandelier-lit reception hall',
+    url: galleryRightLandscape,
+    filename: 'gallery-right-landscape.webp',
+    mimeType: 'image/webp',
+    size: 137600,
+    galleryPlacements: ['home-gallery'],
+    isPublished: true,
+    displayOrder: 3,
+  },
+  {
+    title: 'Outdoor Wedding Reception',
+    alt: 'Outdoor wedding reception table beneath string lights and a floral arch',
+    altText: 'Outdoor wedding reception table beneath string lights and a floral arch',
+    description: 'Outdoor wedding reception table beneath string lights and a floral arch',
+    url: galleryRightPortrait,
+    filename: 'gallery-right-portrait.webp',
+    mimeType: 'image/webp',
+    size: 196596,
+    galleryPlacements: ['home-gallery'],
+    isPublished: true,
+    displayOrder: 4,
+  },
+]
+
+const DEFAULT_EVENTS_GALLERY_MEDIA = [
+  {
+    title: 'Wedding Reception Celebration',
+    alt: 'Wedding reception dining setup with floral arrangements and warm lighting',
+    altText: 'Wedding reception dining setup with floral arrangements and warm lighting',
+    description: 'Wedding reception dining setup with floral arrangements and warm lighting',
+    url: '/images/event-categories/weddings.webp',
+    filename: 'weddings.webp',
+    mimeType: 'image/webp',
+    size: 106000,
+    galleryPlacements: ['events-gallery'],
+    isPublished: true,
+    displayOrder: 0,
+  },
+  {
+    title: 'Corporate Banquet Dining',
+    alt: 'Corporate banquet dining hall with elegant gold and white table settings',
+    altText: 'Corporate banquet dining hall with elegant gold and white table settings',
+    description: 'Corporate banquet dining hall with elegant gold and white table settings',
+    url: '/images/event-categories/corporate-events.webp',
+    filename: 'corporate-events.webp',
+    mimeType: 'image/webp',
+    size: 102000,
+    galleryPlacements: ['events-gallery'],
+    isPublished: true,
+    displayOrder: 1,
+  },
+  {
+    title: 'Private Dining Canapés',
+    alt: 'Artisan canapés and starters prepared for private gatherings',
+    altText: 'Artisan canapés and starters prepared for private gatherings',
+    description: 'Artisan canapés and starters prepared for private gatherings',
+    url: '/images/event-categories/private-events.jpg',
+    filename: 'private-events.jpg',
+    mimeType: 'image/jpeg',
+    size: 98000,
+    galleryPlacements: ['events-gallery'],
+    isPublished: true,
+    displayOrder: 2,
+  },
+  {
+    title: 'Birthday Celebration Spread',
+    alt: 'Colorful birthday celebration buffet and dessert display',
+    altText: 'Colorful birthday celebration buffet and dessert display',
+    description: 'Colorful birthday celebration buffet and dessert display',
+    url: '/images/event-categories/birthday-parties.jpg',
+    filename: 'birthday-parties.jpg',
+    mimeType: 'image/jpeg',
+    size: 124704,
+    galleryPlacements: ['events-gallery'],
+    isPublished: true,
+    displayOrder: 3,
+  },
+  {
+    title: 'Garden Catering Setup',
+    alt: 'Outdoor garden catering setup arranged for evening hospitality',
+    altText: 'Outdoor garden catering setup arranged for evening hospitality',
+    description: 'Outdoor garden catering setup arranged for evening hospitality',
+    url: gardenCateringSetup,
+    filename: 'garden-catering-setup.webp',
+    mimeType: 'image/webp',
+    size: 106102,
+    galleryPlacements: ['events-gallery'],
+    isPublished: true,
+    displayOrder: 4,
+  },
+]
+
+async function ensureGalleryDefaults(placement) {
+  const target = placement === 'home-gallery' ? DEFAULT_HOME_GALLERY_MEDIA : DEFAULT_EVENTS_GALLERY_MEDIA
+  const endpoint = placement === 'home-gallery'
+    ? '/admin/media?placement=home-gallery&limit=100'
+    : '/admin/media/events-gallery'
+  const existing = getList(await apiRequest(endpoint))
+  const existingUrls = new Set(existing.map((item) => item.url))
+  let created = 0
+  for (const entry of target) {
+    if (existingUrls.has(entry.url)) continue
+    try {
+      await apiRequest('/admin/media', { method: 'POST', body: entry })
+      created += 1
+    } catch {
+      // Ignore individual duplicate/validation error and continue
+    }
+  }
+  return created
+}
 
 function getList(data) {
   if (Array.isArray(data)) return data
@@ -161,7 +330,17 @@ export function AdminDashboard() {
     setLoading(true)
     setError('')
     try {
-      setDashboard(await apiRequest('/admin/dashboard'))
+      let data = await apiRequest('/admin/dashboard')
+      const photoCount = Number(data?.stats?.galleryPhotos ?? data?.statistics?.galleryPhotos ?? 0)
+      if (photoCount === 0 && !window.localStorage.getItem('masha_gallery_seeded_v1')) {
+        window.localStorage.setItem('masha_gallery_seeded_v1', '1')
+        const createdEvents = await ensureGalleryDefaults('events-gallery').catch(() => 0)
+        const createdHome = await ensureGalleryDefaults('home-gallery').catch(() => 0)
+        if (createdEvents > 0 || createdHome > 0) {
+          data = await apiRequest('/admin/dashboard')
+        }
+      }
+      setDashboard(data)
     } catch (requestError) {
       setError(pageError(requestError))
     } finally {
@@ -221,7 +400,12 @@ const displayEnquiryStatus = (status) => {
   return match || enquiryStatuses[0]
 }
 
-export function AdminEnquiries() {
+export function AdminEnquiries({
+  sourceFilter = '',
+  pageEyebrow = 'BOOKING MANAGEMENT',
+  pageTitle = 'Event enquiries',
+  pageDescription = 'Review customer requests, update their status and keep private team notes.',
+} = {}) {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -239,6 +423,7 @@ export function AdminEnquiries() {
     setError('')
     const query = new URLSearchParams({ page: String(page), limit: '20' })
     if (search.trim()) query.set('search', search.trim())
+    if (sourceFilter) query.set('source', sourceFilter)
     Object.entries(filters).forEach(([key, value]) => { if (value) query.set(key, value) })
     try {
       const data = await apiRequest(`/admin/enquiries?${query}`)
@@ -249,7 +434,7 @@ export function AdminEnquiries() {
     } finally {
       setLoading(false)
     }
-  }, [page, search, filters])
+  }, [page, search, filters, sourceFilter])
 
   useEffect(() => { load() }, [load])
 
@@ -317,9 +502,9 @@ export function AdminEnquiries() {
   return (
     <>
       <PageIntro
-        eyebrow={selected ? 'CUSTOMER ENQUIRY DETAILS' : 'BOOKING MANAGEMENT'}
-        title={selected ? selected.name || 'Customer enquiry' : 'Event enquiries'}
-        description={selected ? '' : 'Review customer requests, update their status and keep private team notes.'}
+        eyebrow={selected ? 'CUSTOMER ENQUIRY DETAILS' : pageEyebrow}
+        title={selected ? selected.name || 'Customer enquiry' : pageTitle}
+        description={selected ? '' : pageDescription}
         actions={selected
           ? <button className="admin-secondary-button" type="button" onClick={() => { setSelected(null); setNotes(''); setSuccess('') }}>Back to enquiries</button>
           : <button className="admin-secondary-button" type="button" onClick={exportCsv} disabled={!items.length}><Download size={16} /> Export CSV</button>}
@@ -662,7 +847,11 @@ export function AdminReviews() {
                       {videoFile.name}{videoDuration !== null ? ` · ${formatDuration(videoDuration)}` : ''}
                     </p>
                   )}
-                  <small>MP4 or WebM · Maximum 100 MB</small>
+                  <small>
+                    MP4 or WebM · Maximum 100 MB
+                    <br />
+                    Note: Prefer 2:1 ratio for better video quality.
+                  </small>
                 </div>
                 <div className="admin-form-actions admin-field--wide">
                   <button className="admin-primary-button" type="submit" disabled={videoUploading || !videoFile}>
@@ -762,6 +951,8 @@ function AdminCrud({
   title,
   description,
   endpoint,
+  listEndpoint,
+  fixedPayload,
   fields,
   singular = 'item',
   plural,
@@ -769,6 +960,7 @@ function AdminCrud({
   startWithNew = false,
   modalForNew = false,
   recordActions,
+  extraActions,
   cardImageField,
   cardFallbackImages,
   cardLegacyImages,
@@ -776,6 +968,7 @@ function AdminCrud({
   cardStatus,
   cardOnlyWithImage = false,
 }) {
+  const fetchEndpoint = listEndpoint || endpoint
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -789,7 +982,7 @@ function AdminCrud({
     setLoading(true)
     setError('')
     try {
-      const records = getList(await apiRequest(endpoint))
+      const records = getList(await apiRequest(fetchEndpoint))
       setItems(records)
       if (cardImageField && cardFallbackImages) {
         for (const item of records) {
@@ -819,7 +1012,7 @@ function AdminCrud({
     } finally {
       setLoading(false)
     }
-  }, [cardFallbackImages, cardImageField, cardLegacyImages, endpoint])
+  }, [cardFallbackImages, cardImageField, cardLegacyImages, endpoint, fetchEndpoint])
 
   useEffect(() => { load() }, [load])
 
@@ -867,13 +1060,16 @@ function AdminCrud({
     setSaving(true)
     setError('')
     setSuccess('')
-    const payload = Object.fromEntries(fields.map((entry) => {
-      let value = form[entry.name]
-      if (entry.type === 'number') value = value === '' ? undefined : Number(value)
-      if (entry.type === 'checkbox') value = Boolean(value)
-      if (entry.type === 'list' || entry.type === 'media-list') value = String(value || '').split(',').map((part) => part.trim()).filter(Boolean)
-      return [entry.name, value]
-    }).filter(([, value]) => value !== undefined))
+    const payload = {
+      ...(fixedPayload || {}),
+      ...Object.fromEntries(fields.map((entry) => {
+        let value = form[entry.name]
+        if (entry.type === 'number') value = value === '' ? undefined : Number(value)
+        if (entry.type === 'checkbox') value = Boolean(value)
+        if (entry.type === 'list' || entry.type === 'media-list') value = String(value || '').split(',').map((part) => part.trim()).filter(Boolean)
+        return [entry.name, value]
+      }).filter(([, value]) => value !== undefined)),
+    }
     if (!editing && (payload.name || payload.title)) {
       payload.slug = makeUniqueSlug(payload.name || payload.title, items)
     }
@@ -1020,7 +1216,19 @@ function AdminCrud({
 
   return (
     <section className="admin-crud">
-      <PageIntro eyebrow="CONTENT MANAGEMENT" title={title} description={description} actions={<button className="admin-primary-button" type="button" onClick={startNew}><Plus size={17} /> {addLabel || `Add ${singular}`}</button>} />
+      <PageIntro
+        eyebrow="CONTENT MANAGEMENT"
+        title={title}
+        description={description}
+        actions={
+          <>
+            {extraActions?.({ items, reload: load, setError, setSuccess })}
+            <button className="admin-primary-button" type="button" onClick={startNew}>
+              <Plus size={17} /> {addLabel || `Add ${singular}`}
+            </button>
+          </>
+        }
+      />
       <Notice error={Object.keys(form).length ? '' : error} success={success} />
       <div className={`admin-crud-layout${cardImageField ? ' admin-crud-layout--image-cards' : ''}`}>
         <section className="admin-panel">
@@ -1071,7 +1279,6 @@ function AdminCrud({
 
 const menuItemFields = [
   field('name', 'Item name', 'text', { required: true }),
-  field('description', 'Description', 'textarea', { wide: true, maxLength: 1000 }),
   field('categoryId', 'Category', 'select', { required: true, options: [] }),
   field('foodType', 'Food type', 'select', { required: true, defaultValue: 'other', options: [
     { value: 'veg', label: 'Veg' },
@@ -1079,6 +1286,9 @@ const menuItemFields = [
     { value: 'vegan', label: 'Vegan' },
     { value: 'other', label: 'Other' },
   ] }),
+  field('price', 'Price (INR)', 'number', { min: 0 }),
+  field('unit', 'Price unit (e.g. plate, guest)', 'text'),
+  field('priceLabel', 'Custom price label (optional)', 'text'),
   field('image', 'Image', 'media', { required: true, wide: true }),
   field('isPublished', 'Published', 'checkbox', { defaultValue: true }),
 ]
@@ -1132,7 +1342,11 @@ export function AdminMenu() {
           cardImageField="image"
           cardSecondary={(item) => {
             const category = categories.find((entry) => getRecordId(entry) === String(item.categoryId))
-            return [category?.name || item.categoryName, item.foodType].filter(Boolean).join(' · ')
+            const priceText = item.priceLabel
+              || (item.price !== undefined && item.price !== null && item.price !== ''
+                ? `₹${Number(item.price).toLocaleString('en-IN')}${item.unit ? ` / ${item.unit}` : ''}`
+                : '')
+            return [category?.name || item.categoryName, item.foodType, priceText].filter(Boolean).join(' · ')
           }}
           cardStatus={(item) => item.isPublished ? 'Published' : 'Unpublished'}
         />
@@ -1481,8 +1695,10 @@ export function AdminEvents() {
 }
 
 export function AdminMedia() {
+  const [tab, setTab] = useState(new URLSearchParams(window.location.search).get('tab') || 'events-gallery')
   const [file, setFile] = useState(null)
   const [uploading, setUploading] = useState(false)
+  const [seeding, setSeeding] = useState(false)
   const [images, setImages] = useState([])
   const [imagesLoading, setImagesLoading] = useState(true)
   const [editingImage, setEditingImage] = useState(null)
@@ -1495,21 +1711,43 @@ export function AdminMedia() {
   const [success, setSuccess] = useState('')
   const fileInputRef = useRef(null)
   const replacementInputRef = useRef(null)
+  const autoSeededTabsRef = useRef(new Set())
+
+  const listUrlForTab = (activeTab) => {
+    if (activeTab === 'events-gallery') return '/admin/media/events-gallery'
+    if (activeTab === 'home-gallery') return '/admin/media?placement=home-gallery&limit=100'
+    return '/admin/media?limit=100'
+  }
 
   const loadImages = useCallback(async (showLoading = true) => {
     if (showLoading) setImagesLoading(true)
     try {
-      const data = await apiRequest('/admin/media/events-gallery')
-      setImages(getList(data))
+      let list = getList(await apiRequest(listUrlForTab(tab)))
+      if (
+        list.length === 0
+        && (tab === 'events-gallery' || tab === 'home-gallery')
+        && !autoSeededTabsRef.current.has(tab)
+      ) {
+        autoSeededTabsRef.current.add(tab)
+        const created = await ensureGalleryDefaults(tab).catch(() => 0)
+        if (created > 0) {
+          list = getList(await apiRequest(listUrlForTab(tab)))
+        }
+      }
+      setImages(list)
       setError('')
     } catch (requestError) {
       setError(pageError(requestError))
     } finally {
       if (showLoading) setImagesLoading(false)
     }
-  }, [])
+  }, [tab])
 
   useEffect(() => {
+    setFile(null)
+    if (fileInputRef.current) fileInputRef.current.value = ''
+    setError('')
+    setSuccess('')
     loadImages()
   }, [loadImages])
 
@@ -1517,6 +1755,28 @@ export function AdminMedia() {
     if (!replacementPreview.startsWith('blob:')) return undefined
     return () => URL.revokeObjectURL(replacementPreview)
   }, [replacementPreview])
+
+  const loadDefaultPhotos = async () => {
+    setSeeding(true)
+    setError('')
+    setSuccess('')
+    try {
+      const targetPlacement = tab === 'home-gallery' ? 'home-gallery' : 'events-gallery'
+      const created = await ensureGalleryDefaults(targetPlacement)
+      if (tab === 'all') {
+        const extraHome = await ensureGalleryDefaults('home-gallery')
+        const total = created + extraHome
+        setSuccess(total > 0 ? `Loaded ${total} default gallery photos.` : 'All default gallery photos are already loaded.')
+      } else {
+        setSuccess(created > 0 ? `Loaded ${created} default gallery photos.` : 'All default gallery photos are already loaded.')
+      }
+      await loadImages(false)
+    } catch (requestError) {
+      setError(pageError(requestError))
+    } finally {
+      setSeeding(false)
+    }
+  }
 
   const upload = async (event) => {
     event.preventDefault()
@@ -1530,15 +1790,61 @@ export function AdminMedia() {
     setError('')
     setSuccess('')
     try {
-      await apiRequest('/admin/media/upload/events-gallery', { method: 'POST', body: formData })
+      if (tab === 'events-gallery') {
+        await apiRequest('/admin/media/upload/events-gallery', { method: 'POST', body: formData })
+        setSuccess('Image uploaded successfully to Events Gallery.')
+      } else if (tab === 'home-gallery') {
+        formData.append('galleryPlacement', 'home-gallery')
+        await apiRequest('/admin/media/upload', { method: 'POST', body: formData })
+        setSuccess('Image uploaded successfully to Homepage Gallery.')
+      } else {
+        await apiRequest('/admin/media/upload', { method: 'POST', body: formData })
+        setSuccess('Image uploaded successfully to Media Library.')
+      }
       setFile(null)
       if (fileInputRef.current) fileInputRef.current.value = ''
-      setSuccess('Image uploaded successfully to Events Gallery.')
       await loadImages(false)
     } catch (requestError) {
       setError(pageError(requestError))
     } finally {
       setUploading(false)
+    }
+  }
+
+  const togglePublish = async (image) => {
+    const id = getRecordId(image)
+    const nextPublished = !image.isPublished
+    setError('')
+    setSuccess('')
+    try {
+      await apiRequest(`/admin/media/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: { isPublished: nextPublished },
+      })
+      setSuccess(`Image ${nextPublished ? 'published' : 'unpublished'}.`)
+      await loadImages(false)
+    } catch (requestError) {
+      setError(pageError(requestError))
+    }
+  }
+
+  const togglePlacement = async (image, placement) => {
+    const id = getRecordId(image)
+    const current = Array.isArray(image.galleryPlacements) ? image.galleryPlacements : []
+    const nextPlacements = current.includes(placement)
+      ? current.filter((p) => p !== placement)
+      : [...current, placement]
+    setError('')
+    setSuccess('')
+    try {
+      await apiRequest(`/admin/media/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: { galleryPlacements: nextPlacements, isPublished: nextPlacements.length > 0 ? true : image.isPublished },
+      })
+      setSuccess('Gallery placement updated.')
+      await loadImages(false)
+    } catch (requestError) {
+      setError(pageError(requestError))
     }
   }
 
@@ -1567,19 +1873,31 @@ export function AdminMedia() {
     setError('')
     setSuccess('')
     try {
-      const updated = await apiRequest(`/admin/media/events-gallery/${encodeURIComponent(id)}`, {
-        method: 'PUT',
-        body: formData,
-      })
-      setImages((current) => current.map((image) => (
-        getRecordId(image) === id ? { ...image, ...updated } : image
-      )))
+      if (tab === 'events-gallery' && (editingImage.galleryPlacements || []).includes('events-gallery')) {
+        const updated = await apiRequest(`/admin/media/events-gallery/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          body: formData,
+        })
+        setImages((current) => current.map((image) => (
+          getRecordId(image) === id ? { ...image, ...updated } : image
+        )))
+        setSuccess(updated.warnings?.length
+          ? `Image updated successfully. ${updated.warnings.join(' ')}`
+          : 'Image updated successfully.')
+      } else {
+        const uploaded = await apiRequest('/admin/media/upload', { method: 'POST', body: formData })
+        await apiRequest(`/admin/media/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: { url: uploaded.url, filename: uploaded.filename, mimeType: uploaded.mimeType, size: uploaded.size },
+        })
+        if (uploaded.id && uploaded.id !== id) {
+          await apiRequest(`/admin/media/${encodeURIComponent(uploaded.id)}`, { method: 'DELETE' }).catch(() => null)
+        }
+        setSuccess('Image updated successfully.')
+      }
       setEditingImage(null)
       setReplacementFile(null)
       setReplacementPreview('')
-      setSuccess(updated.warnings?.length
-        ? `Image updated successfully. ${updated.warnings.join(' ')}`
-        : 'Image updated successfully.')
       await loadImages(false)
     } catch (requestError) {
       setError(pageError(requestError))
@@ -1595,12 +1913,13 @@ export function AdminMedia() {
     setError('')
     setSuccess('')
     try {
-      const result = await apiRequest(`/admin/media/events-gallery/${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-      })
+      const deleteUrl = tab === 'events-gallery' && (deleteTarget.galleryPlacements || []).includes('events-gallery')
+        ? `/admin/media/events-gallery/${encodeURIComponent(id)}`
+        : `/admin/media/${encodeURIComponent(id)}`
+      const result = await apiRequest(deleteUrl, { method: 'DELETE' })
       setImages((current) => current.filter((image) => getRecordId(image) !== id))
       setDeleteTarget(null)
-      setSuccess(result.warnings?.length
+      setSuccess(result?.warnings?.length
         ? `Image deleted successfully. ${result.warnings.join(' ')}`
         : 'Image deleted successfully.')
       await loadImages(false)
@@ -1611,9 +1930,35 @@ export function AdminMedia() {
     }
   }
 
+  const pageTitle = tab === 'home-gallery'
+    ? 'Homepage Gallery'
+    : tab === 'all'
+      ? 'All Uploaded Media'
+      : 'Events Gallery'
+
   return (
-    <>
-      <PageIntro title="Upload Event Images" />
+    <div className="admin-page">
+      <div className="admin-tabs" role="tablist" aria-label="Gallery management">
+        <button type="button" role="tab" aria-selected={tab === 'events-gallery'} onClick={() => setTab('events-gallery')}>Events Gallery</button>
+        <button type="button" role="tab" aria-selected={tab === 'home-gallery'} onClick={() => setTab('home-gallery')}>Homepage Gallery</button>
+        <button type="button" role="tab" aria-selected={tab === 'all'} onClick={() => setTab('all')}>All Media</button>
+      </div>
+      <PageIntro
+        eyebrow="GALLERY & MEDIA"
+        title={pageTitle}
+        description={
+          tab === 'home-gallery'
+            ? 'Manage the 5 featured photographs shown in the Our Gallery section on the homepage.'
+            : tab === 'all'
+              ? 'View all uploaded images and assign them to the Homepage Gallery or Events Gallery.'
+              : 'Manage the photographs displayed in the Events Gallery carousel on the Our Works page.'
+        }
+        actions={
+          <button type="button" className="admin-secondary-button" onClick={loadDefaultPhotos} disabled={seeding}>
+            {seeding ? 'Loading defaults…' : 'Load defaults'}
+          </button>
+        }
+      />
       <Notice error={error} success={success} />
       <section className="admin-event-upload">
         <form onSubmit={upload}>
@@ -1646,13 +1991,14 @@ export function AdminMedia() {
         </form>
       </section>
       <section className="admin-gallery-management" aria-labelledby="admin-gallery-heading">
-        <h2 id="admin-gallery-heading">Uploaded Images</h2>
+        <h2 id="admin-gallery-heading">{pageTitle} ({images.length})</h2>
         {imagesLoading ? (
           <LoadingLine />
         ) : images.length ? (
           <ul className="admin-gallery-grid">
             {images.map((image) => {
               const id = getRecordId(image)
+              const placements = Array.isArray(image.galleryPlacements) ? image.galleryPlacements : []
               return (
                 <li className="admin-gallery-card" key={id}>
                   <div className="admin-gallery-preview">
@@ -1660,12 +2006,47 @@ export function AdminMedia() {
                     <img
                       key={image.url}
                       src={resolveMediaUrl(image.url)}
-                      alt="Uploaded Events Gallery image"
+                      alt={image.altText || image.title || 'Uploaded gallery image'}
                       loading="lazy"
                       onError={(event) => { event.currentTarget.style.display = 'none' }}
                     />
                   </div>
+                  {(image.title || tab === 'all') && (
+                    <div style={{ padding: '10px 12px 0', fontSize: '13px' }}>
+                      <strong style={{ display: 'block', color: 'var(--masha-color-primary)' }}>
+                        {image.title || image.filename || 'Gallery Photo'}
+                      </strong>
+                      {tab === 'all' && (
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px', fontSize: '12px' }}>
+                          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+                            <input
+                              type="checkbox"
+                              checked={placements.includes('events-gallery')}
+                              onChange={() => togglePlacement(image, 'events-gallery')}
+                            />
+                            Events
+                          </label>
+                          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+                            <input
+                              type="checkbox"
+                              checked={placements.includes('home-gallery')}
+                              onChange={() => togglePlacement(image, 'home-gallery')}
+                            />
+                            Home
+                          </label>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div className="admin-gallery-actions">
+                    <button
+                      className="admin-secondary-button"
+                      type="button"
+                      onClick={() => togglePublish(image)}
+                    >
+                      {image.isPublished ? <EyeOff size={15} /> : <Eye size={15} />}
+                      {image.isPublished ? 'Unpublish' : 'Publish'}
+                    </button>
                     <button className="admin-secondary-button" type="button" onClick={() => editImage(image)}>
                       <Pencil size={15} /> Edit
                     </button>
@@ -1682,7 +2063,7 @@ export function AdminMedia() {
             })}
           </ul>
         ) : (
-          <p className="admin-muted">No Events Gallery images have been uploaded yet.</p>
+          <p className="admin-muted">No images in this gallery view yet.</p>
         )}
       </section>
       {editingImage && (
@@ -1764,7 +2145,320 @@ export function AdminMedia() {
           </div>
         </AdminModal>
       )}
-    </>
+    </div>
   )
 }
 
+
+const customizationEventTypeFields = [
+  field('name', 'Event type name', 'text', { required: true }),
+  field('description', 'Short description', 'textarea', { wide: true, maxLength: 500 }),
+  field('image', 'Image', 'media', { wide: true }),
+  field('displayOrder', 'Display order', 'number', { min: 0, defaultValue: 0 }),
+  field('isAvailable', 'Available', 'checkbox', { defaultValue: true }),
+  field('isPublished', 'Published', 'checkbox', { defaultValue: true }),
+]
+
+const customizationPricingOptions = [
+  { value: 'per-person', label: 'Per guest / person' },
+  { value: 'per-unit', label: 'Per unit' },
+  { value: 'fixed', label: 'Fixed event price' },
+  { value: 'per-hour', label: 'Per hour' },
+  { value: 'quote', label: 'Price on request (Quote)' },
+]
+
+const customizationFoodFields = [
+  field('name', 'Dish name', 'text', { required: true }),
+  field('description', 'Short description', 'textarea', { wide: true, maxLength: 500 }),
+  field('category', 'Dish category', 'select', {
+    required: true,
+    defaultValue: 'starters',
+    options: defaultFoodCategories.filter((c) => c.id !== 'all').map((c) => ({ value: c.id, label: c.name })),
+  }),
+  field('dietary', 'Dietary type', 'select', {
+    required: true,
+    defaultValue: 'vegetarian',
+    options: [
+      { value: 'vegetarian', label: 'Vegetarian' },
+      { value: 'non-vegetarian', label: 'Non-vegetarian' },
+      { value: 'all', label: 'All menus' },
+    ],
+  }),
+  field('pricingType', 'Pricing model', 'select', { required: true, defaultValue: 'per-person', options: customizationPricingOptions }),
+  field('price', 'Price (INR)', 'number', { min: 0, defaultValue: 0 }),
+  field('unitLabel', 'Unit label (e.g. guest, plate)', 'text', { defaultValue: 'guest' }),
+  field('image', 'Image', 'media', { wide: true }),
+  field('displayOrder', 'Display order', 'number', { min: 0, defaultValue: 0 }),
+  field('isAvailable', 'Available', 'checkbox', { defaultValue: true }),
+  field('isPublished', 'Published', 'checkbox', { defaultValue: true }),
+]
+
+const customizationServiceFields = [
+  field('name', 'Option name', 'text', { required: true }),
+  field('description', 'Short description', 'textarea', { wide: true, maxLength: 500 }),
+  field('pricingType', 'Pricing model', 'select', { required: true, defaultValue: 'fixed', options: customizationPricingOptions }),
+  field('price', 'Price (INR)', 'number', { min: 0, defaultValue: 0 }),
+  field('unitLabel', 'Unit label (e.g. event, guest, hour)', 'text', { defaultValue: 'event' }),
+  field('defaultQuantity', 'Default quantity / staff', 'number', { min: 1, defaultValue: 1 }),
+  field('defaultHours', 'Default hours (if hourly)', 'number', { min: 1, defaultValue: 1 }),
+  field('image', 'Image', 'media', { wide: true }),
+  field('displayOrder', 'Display order', 'number', { min: 0, defaultValue: 0 }),
+  field('isAvailable', 'Available', 'checkbox', { defaultValue: true }),
+  field('isPublished', 'Published', 'checkbox', { defaultValue: true }),
+]
+
+const CUSTOMIZATION_DEFAULTS_BY_SECTION = {
+  'event-type': defaultEventTypes.map((item, index) => ({
+    section: 'event-type',
+    name: item.name,
+    slug: item.id,
+    description: item.description,
+    image: item.image || '',
+    isAvailable: true,
+    isPublished: true,
+    displayOrder: index,
+  })),
+  food: defaultFoodItems.map((item, index) => ({
+    section: 'food',
+    name: item.name,
+    slug: item.id,
+    description: item.description,
+    category: item.category,
+    dietary: item.dietary,
+    pricingType: item.pricingType,
+    price: item.price ?? 0,
+    unitLabel: item.unitLabel || 'guest',
+    image: typeof item.image === 'string' ? item.image : '',
+    isAvailable: item.isAvailable !== false,
+    isPublished: true,
+    displayOrder: index,
+  })),
+  catering: defaultCateringOptions.map((item, index) => ({
+    section: 'catering',
+    name: item.name,
+    slug: item.id,
+    description: item.description,
+    pricingType: item.pricingType,
+    price: item.price ?? 0,
+    unitLabel: item.unitLabel || 'event',
+    defaultQuantity: item.defaultQuantity ?? 1,
+    defaultHours: item.defaultHours ?? 1,
+    image: typeof item.image === 'string' ? item.image : '',
+    isAvailable: item.isAvailable !== false,
+    isPublished: true,
+    displayOrder: index,
+  })),
+  additional: defaultAdditionalServices.map((item, index) => ({
+    section: 'additional',
+    name: item.name,
+    slug: item.id,
+    description: item.description,
+    pricingType: item.pricingType,
+    price: item.price ?? 0,
+    unitLabel: item.unitLabel || 'event',
+    defaultQuantity: item.defaultQuantity ?? 1,
+    defaultHours: item.defaultHours ?? 1,
+    image: typeof item.image === 'string' ? item.image : '',
+    isAvailable: item.isAvailable !== false,
+    isPublished: true,
+    displayOrder: index,
+  })),
+}
+
+export function AdminCustomization() {
+  const [tab, setTab] = useState(new URLSearchParams(window.location.search).get('tab') || 'event-type')
+  const [importing, setImporting] = useState(false)
+  const [seedVersion, setSeedVersion] = useState(0)
+  const autoSeededRef = useRef(false)
+
+  useEffect(() => {
+    if (autoSeededRef.current) return
+    autoSeededRef.current = true
+    let active = true
+    const sections = ['event-type', 'food', 'catering', 'additional']
+    Promise.all(
+      sections.map(async (section) => {
+        const res = await apiRequest(`/admin/customization-options?section=${section}&limit=1`)
+        return { section, empty: getList(res).length === 0 }
+      }),
+    )
+      .then(async (statuses) => {
+        if (!active) return
+        const emptySections = statuses.filter((s) => s.empty).map((s) => s.section)
+        if (!emptySections.length) return
+        setImporting(true)
+        let createdAny = false
+        for (const section of emptySections) {
+          for (const entry of CUSTOMIZATION_DEFAULTS_BY_SECTION[section] || []) {
+            if (!active) break
+            try {
+              await apiRequest('/admin/customization-options', { method: 'POST', body: entry })
+              createdAny = true
+            } catch {
+              // Skip individual item errors and continue seeding remaining items
+            }
+          }
+        }
+        if (active && createdAny) setSeedVersion((v) => v + 1)
+      })
+      .catch(() => null)
+      .finally(() => {
+        if (active) setImporting(false)
+      })
+    return () => { active = false }
+  }, [])
+
+  const importDefaultsForSection = async (section, { items, reload, setError, setSuccess }) => {
+    const defaults = CUSTOMIZATION_DEFAULTS_BY_SECTION[section] || []
+    const existingSlugs = new Set(items.map((entry) => entry.slug))
+    const missing = defaults.filter((entry) => !existingSlugs.has(entry.slug))
+    if (!missing.length) {
+      setSuccess('All default options for this section are already imported.')
+      return
+    }
+    setImporting(true)
+    setError('')
+    setSuccess('')
+    let createdCount = 0
+    let lastError = null
+    try {
+      for (const entry of missing) {
+        try {
+          await apiRequest('/admin/customization-options', { method: 'POST', body: entry })
+          createdCount += 1
+        } catch (itemError) {
+          if (itemError?.status !== 409) lastError = itemError
+        }
+      }
+      if (createdCount > 0) {
+        setSuccess(`Imported ${createdCount} default ${createdCount === 1 ? 'option' : 'options'}.`)
+        await reload()
+      } else if (lastError) {
+        setError(pageError(lastError))
+      } else {
+        setSuccess('All default options for this section are already imported.')
+      }
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  const formatOptionSecondary = (item) => {
+    const parts = []
+    if (item.category) {
+      const cat = defaultFoodCategories.find((c) => c.id === item.category)
+      parts.push(cat?.name || item.category)
+    }
+    if (item.dietary && item.section === 'food') parts.push(item.dietary)
+    if (item.pricingType === 'quote') parts.push('Price on request')
+    else if (item.price !== undefined && item.price !== null) {
+      parts.push(`₹${Number(item.price).toLocaleString('en-IN')}${item.unitLabel ? ` / ${item.unitLabel}` : ''}`)
+    }
+    return parts.join(' · ')
+  }
+
+  const renderImportAction = (section) => ({ items, reload, setError, setSuccess }) => (
+    <button
+      type="button"
+      className="admin-secondary-button"
+      disabled={importing}
+      onClick={() => importDefaultsForSection(section, { items, reload, setError, setSuccess })}
+    >
+      {importing ? 'Importing…' : 'Load defaults'}
+    </button>
+  )
+
+  return (
+    <div className="admin-page">
+      <div className="admin-tabs" role="tablist" aria-label="Customization management">
+        <button type="button" role="tab" aria-selected={tab === 'event-type'} onClick={() => setTab('event-type')}>Event Types</button>
+        <button type="button" role="tab" aria-selected={tab === 'food'} onClick={() => setTab('food')}>Menu Dishes</button>
+        <button type="button" role="tab" aria-selected={tab === 'catering'} onClick={() => setTab('catering')}>Catering Services</button>
+        <button type="button" role="tab" aria-selected={tab === 'additional'} onClick={() => setTab('additional')}>Add-ons</button>
+        <button type="button" role="tab" aria-selected={tab === 'enquiries'} onClick={() => setTab('enquiries')}>Customization Enquiries</button>
+      </div>
+
+      {tab === 'event-type' && (
+        <AdminCrud
+          key={`custom-event-type-${seedVersion}`}
+          title="Customization event types"
+          description="Add, edit, publish, or remove event occasions shown in Step 1 of the Customization builder."
+          endpoint="/admin/customization-options"
+          listEndpoint="/admin/customization-options?section=event-type&limit=100"
+          fixedPayload={{ section: 'event-type' }}
+          fields={customizationEventTypeFields}
+          singular="event type"
+          modalForNew
+          cardImageField="image"
+          cardSecondary={(item) => item.description || ''}
+          cardStatus={(item) => item.isPublished ? 'Published' : 'Unpublished'}
+          extraActions={renderImportAction('event-type')}
+        />
+      )}
+
+      {tab === 'food' && (
+        <AdminCrud
+          key={`custom-food-${seedVersion}`}
+          title="Customization menu dishes"
+          description="Manage customizable dishes, dietary tags, and per-guest pricing shown in Step 3."
+          endpoint="/admin/customization-options"
+          listEndpoint="/admin/customization-options?section=food&limit=100"
+          fixedPayload={{ section: 'food' }}
+          fields={customizationFoodFields}
+          singular="menu dish"
+          plural="menu dishes"
+          modalForNew
+          cardImageField="image"
+          cardSecondary={formatOptionSecondary}
+          cardStatus={(item) => item.isPublished ? 'Published' : 'Unpublished'}
+          extraActions={renderImportAction('food')}
+        />
+      )}
+
+      {tab === 'catering' && (
+        <AdminCrud
+          key={`custom-catering-${seedVersion}`}
+          title="Customization catering services"
+          description="Manage catering service options and pricing models shown in Step 4."
+          endpoint="/admin/customization-options"
+          listEndpoint="/admin/customization-options?section=catering&limit=100"
+          fixedPayload={{ section: 'catering' }}
+          fields={customizationServiceFields}
+          singular="catering option"
+          modalForNew
+          cardImageField="image"
+          cardSecondary={formatOptionSecondary}
+          cardStatus={(item) => item.isPublished ? 'Published' : 'Unpublished'}
+          extraActions={renderImportAction('catering')}
+        />
+      )}
+
+      {tab === 'additional' && (
+        <AdminCrud
+          key={`custom-additional-${seedVersion}`}
+          title="Customization add-ons"
+          description="Manage optional finishing touches and add-on pricing shown in Step 5."
+          endpoint="/admin/customization-options"
+          listEndpoint="/admin/customization-options?section=additional&limit=100"
+          fixedPayload={{ section: 'additional' }}
+          fields={customizationServiceFields}
+          singular="add-on option"
+          modalForNew
+          cardImageField="image"
+          cardSecondary={formatOptionSecondary}
+          cardStatus={(item) => item.isPublished ? 'Published' : 'Unpublished'}
+          extraActions={renderImportAction('additional')}
+        />
+      )}
+
+      {tab === 'enquiries' && (
+        <AdminEnquiries
+          sourceFilter="customization"
+          pageEyebrow="CUSTOMIZATION ENQUIRIES"
+          pageTitle="Customization enquiries"
+          pageDescription="View, track, and manage custom event plans submitted from the Customization page."
+        />
+      )}
+    </div>
+  )
+}

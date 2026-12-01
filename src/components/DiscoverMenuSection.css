@@ -2,8 +2,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 96px 40px 48px;
-  background-color: #F8F4E9;
+  padding: var(--masha-section-space-desktop) 40px 48px;
+  background-color: var(--masha-color-cream);
 }
 
 .discover-menu-container {
@@ -19,7 +19,7 @@
 
 .discover-menu-content {
   min-width: 0;
-  color: #005B50;
+  color: var(--masha-color-secondary);
   opacity: 0;
   transform: translateX(-30px);
   transition: opacity 600ms ease-out, transform 600ms ease-out;
@@ -34,15 +34,15 @@
   display: flex;
   flex-direction: column;
   margin: 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(52px, 4vw, 58px);
+  font-family: var(--masha-font-heading);
+  font-size: var(--masha-type-section-display);
   font-weight: 400;
   letter-spacing: -1.2px;
   line-height: 0.94;
 }
 
 .discover-menu-title span:last-child {
-  color: #B98524;
+  color: var(--masha-color-gold);
 }
 
 .discover-menu-rule {
@@ -50,14 +50,14 @@
   width: 74px;
   height: 3px;
   margin-top: 16px;
-  background-color: #B98524;
+  background-color: var(--masha-color-gold);
 }
 
 .discover-menu-description {
   max-width: 570px;
   margin: 12px 0 22px;
-  color: #005B50;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--masha-color-secondary);
+  font-family: var(--masha-font-heading);
   font-size: 18px;
   font-style: italic;
   font-weight: 500;
@@ -84,11 +84,11 @@
   min-width: 0;
   padding: 10px 8px;
   border: 1px solid #E8DDC9;
-  border-radius: 999px;
+  border-radius: var(--masha-button-radius);
   background-color: rgba(255, 253, 248, 0.65);
-  color: #005B50;
+  color: var(--masha-color-secondary);
   cursor: pointer;
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--masha-font-body);
   font-size: clamp(13px, 1.1vw, 15px);
   font-weight: 600;
   line-height: 1.2;
@@ -97,8 +97,8 @@
 }
 
 .discover-menu-tab.is-active {
-  border-color: #005B50;
-  background-color: #005B50;
+  border-color: var(--masha-color-secondary);
+  background-color: var(--masha-color-secondary);
   color: #fff;
 }
 
@@ -146,7 +146,7 @@
 
 .discover-menu-thumbnail.is-selected {
   padding: 2px;
-  border: 3px solid #B98524;
+  border: 3px solid var(--masha-color-gold);
   background-color: #FFF9ED;
   box-shadow: 0 6px 14px rgba(185, 133, 36, 0.2);
   transform: scale(1.03);
@@ -170,9 +170,9 @@
   gap: 12px;
   margin-top: 24px;
   padding-bottom: 6px;
-  border-bottom: 1px solid #B98524;
-  color: #005B50;
-  font-family: Inter, Arial, sans-serif;
+  border-bottom: 1px solid var(--masha-color-gold);
+  color: var(--masha-color-secondary);
+  font-family: var(--masha-font-body);
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 2.5px;
@@ -209,7 +209,7 @@
   margin: 0;
   border: 2px solid #D9AA52;
   border-radius: 26px;
-  background-color: #F8F4E9;
+  background-color: var(--masha-color-cream);
   box-shadow: 0 14px 26px rgba(81, 61, 31, 0.16);
   overflow: hidden;
   opacity: 0;
@@ -256,7 +256,7 @@
 
 @media (max-width: 960px) {
   .discover-menu-section {
-    padding: 80px 32px 48px;
+    padding: var(--masha-section-space-desktop) 32px 48px;
   }
 
   .discover-menu-container {
@@ -281,7 +281,7 @@
 
 @media (max-width: 600px) {
   .discover-menu-section {
-    padding: 72px 20px 40px;
+    padding: var(--masha-section-space-mobile) 20px 40px;
   }
 
   .discover-menu-section::before,

@@ -9,12 +9,15 @@ import {
   LogOut,
   Menu,
   MessageSquareText,
+  SlidersHorizontal,
   Utensils,
   WalletCards,
   X,
 } from 'lucide-react'
 import { apiRequest, clearCsrfToken } from '../services/api.js'
+import logo from '../assets/masha-logo.png'
 import {
+  AdminCustomization,
   AdminDashboard,
   AdminEnquiries,
   AdminEvents,
@@ -31,6 +34,7 @@ const navigation = [
   { to: '/admin/events', label: 'Events & Categories', icon: CalendarDays },
   { to: '/admin/menu', label: 'Menu Management', icon: Utensils },
   { to: '/admin/services', label: 'Services & Pricing', icon: WalletCards },
+  { to: '/admin/customization', label: 'Customization', icon: SlidersHorizontal },
   { to: '/admin/media', label: 'Gallery & Media', icon: Images },
   { to: '/admin/reviews', label: 'Customer Reviews', icon: MessageSquareText },
 ]
@@ -68,7 +72,8 @@ function AdminLogin({ onLogin }) {
   return (
     <main className="admin-login-page">
       <section className="admin-login-panel" aria-labelledby="admin-login-heading">
-        <p className="admin-eyebrow">MASHA CATERING &amp; EVENTS</p>
+        <img className="admin-login-logo" src={logo} alt="Masha Catering & Events" />
+        <p className="admin-eyebrow">ADMINISTRATION</p>
         <h1 id="admin-login-heading">Admin <em>Login</em></h1>
         <p className="admin-login-intro">Sign in to manage enquiries and website content.</p>
         <form className="admin-form" onSubmit={submit}>
@@ -148,8 +153,10 @@ function AdminShell({ admin, onLogout, children }) {
       )}
       <aside className={`admin-sidebar${drawerOpen ? ' is-open' : ''}`}>
         <div className="admin-brand">
-          <span className="admin-brand-mark">M</span>
-          <span><strong>Masha</strong><small>ADMINISTRATION</small></span>
+          <div className="admin-brand-identity">
+            <img className="admin-brand-logo" src={logo} alt="Masha Catering & Events" />
+            <small>ADMINISTRATION</small>
+          </div>
           <button
             type="button"
             className="admin-icon-button admin-sidebar-close"
@@ -290,6 +297,9 @@ export default function AdminApp() {
       break
     case 'services':
       page = <AdminServices />
+      break
+    case 'customization':
+      page = <AdminCustomization />
       break
     case 'media':
       page = <AdminMedia />

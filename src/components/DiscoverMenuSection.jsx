@@ -11,10 +11,10 @@ import raitaStarter from '../assets/gallery/pexels-kunal-lakhotia-781256899-2968
 import lentilDalStarter from '../assets/gallery/pexels-nosh-caterers-2148640437-30203314.jpg'
 import chickenCurry from '../assets/gallery/pexels-jackie-jabson-4621053-5894767.jpg'
 import meatCurry from '../assets/gallery/pexels-kunal-lakhotia-781256899-28674565.jpg'
-import riceMeatPlatter from '../assets/gallery/pexels-ali-dashti-506667798-17650172.jpg'
+import riceMeatPlatter from '../assets/gallery/pexels-ali-dashti-506667798-17650172.webp'
 import chocolateDessert from '../assets/gallery/chocolate-dessert-pastry-cake-5k-yw.jpg'
 import raspberryDessert from '../assets/gallery/raspberry-good-fruit-plant-4k-um.jpg'
-import chocolateRaspberryCake from '../assets/gallery/cake-fruit-pastry-raspberry-kj.jpg'
+import chocolateRaspberryCake from '../assets/gallery/cake-fruit-pastry-raspberry-kj.webp'
 import './DiscoverMenuSection.css'
 
 const menuCategories = [

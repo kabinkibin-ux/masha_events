@@ -1,11 +1,65 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Download } from 'lucide-react'
 import { apiRequest } from '../services/api.js'
+import { downloadMenuPdf } from '../services/menuPdf.js'
 import paneerTikka from '../assets/menu-paneer-tikka.png'
-import menuHeroFood from '../assets/menu-hero-food.png'
+import menuHeroFood from '../assets/menu-hero-food.webp'
 import mainCourse from '../assets/gallery/pexels-jackie-jabson-4621053-5894767.jpg'
 import './MenuPage.css'
 import { resolveMediaUrl } from '../services/mediaUrl.js'
+
+const DEFAULT_DISH_PRICES = {
+  'paneer-tikka': { price: 220, unit: 'plate' },
+  'vegetable-biryani': { price: 220, unit: 'plate' },
+  'garden-fresh-salad': { price: 110, unit: 'plate' },
+  'chicken-biryani': { price: 320, unit: 'plate' },
+  'pepper-chicken-curry': { price: 280, unit: 'plate' },
+  'grilled-chicken-platter': { price: 340, unit: 'plate' },
+  'welcome-canapes': { price: 160, unit: 'guest' },
+  'celebration-buffet': { price: 650, unit: 'guest' },
+  'chocolate-celebration-cake': { price: 1200, unit: 'kg' },
+  'fresh-fruit-pastry-selection': { price: 180, unit: 'plate' },
+}
+
+function formatDishPrice(item) {
+  if (item?.priceLabel && String(item.priceLabel).trim()) {
+    return String(item.priceLabel).trim()
+  }
+  const fallback = DEFAULT_DISH_PRICES[item?.slug]
+  const rawPrice = item?.price !== null && item?.price !== undefined && item?.price !== ''
+    ? item.price
+    : fallback?.price
+  const numericPrice = rawPrice !== null && rawPrice !== undefined && rawPrice !== ''
+    ? Number(rawPrice)
+    : NaN
+  if (Number.isFinite(numericPrice) && numericPrice >= 0) {
+    const formatted = new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0,
+    }).format(numericPrice)
+    const unit = (item?.unit ? String(item.unit).trim() : '') || fallback?.unit || ''
+    return unit ? `${formatted} / ${unit}` : formatted
+  }
+  return ''
+}
+
+function MenuDishImage({ src, alt }) {
+  const [imageSource, setImageSource] = useState(src)
+
+  return (
+    <img
+      src={imageSource}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onError={() => setImageSource((currentSource) => (
+        currentSource === mainCourse ? currentSource : mainCourse
+      ))}
+    />
+  )
+}
 
 export default function MenuPage() {
   const [activeCategory, setActiveCategory] = useState('All Menu')
@@ -34,7 +88,9 @@ export default function MenuPage() {
     'All Menu',
     ...publicCategories
       .map((category) => category.name)
-      .filter((name, index, names) => name && names.indexOf(name) === index),
+      .filter((name, index, names) => (
+        name && name !== 'All Menu' && names.indexOf(name) === index
+      )),
   ]
   const selectedCategory = publicCategories.find((category) => category.name === activeCategory)
   const publishedItems = menuData?.items.filter((item) => (
@@ -60,6 +116,14 @@ export default function MenuPage() {
     })
   }
 
+  const handleDownloadPdf = () => {
+    if (publishedItems.length === 0) return
+    downloadMenuPdf({
+      categories: publicCategories,
+      items: publishedItems,
+    })
+  }
+
   return (
     <div className="menu-page">
       <section className="menu-hero" aria-labelledby="menu-hero-heading">
@@ -74,9 +138,20 @@ export default function MenuPage() {
             <p className="menu-hero-description">
               Curated dishes made with fresh ingredients, rich flavours, and a passion for great food.
             </p>
-            <button type="button" className="menu-hero-button" onClick={scrollToMenuItems}>
-              Explore Menu <span aria-hidden="true">→</span>
-            </button>
+            <div className="menu-hero-actions">
+              <button type="button" className="menu-hero-button" onClick={scrollToMenuItems}>
+                Explore Menu <span aria-hidden="true">→</span>
+              </button>
+              <button
+                type="button"
+                className="menu-pdf-button"
+                onClick={handleDownloadPdf}
+                disabled={publishedItems.length === 0}
+              >
+                <Download size={16} aria-hidden="true" />
+                <span>Download Menu PDF</span>
+              </button>
+            </div>
           </div>
           <div className="menu-hero-image">
             <img
@@ -122,24 +197,22 @@ export default function MenuPage() {
         >
           {visibleItems.length > 0 ? (
             <div className="menu-dish-list" aria-live="polite">
-              {visibleItems.map((item, index) => {
+              {visibleItems.map((item) => {
                 const image = typeof item.image === 'string' ? item.image : item.image?.url
+                const imageSource = resolveMediaUrl(image) || mainCourse
                 return (
                   <article
-                    className={`menu-dish-row${index % 2 === 1 ? ' menu-dish-row--reverse' : ''}`}
+                    className="menu-dish-row"
                     key={item.id || item._id || item.slug}
                   >
                     <figure className="menu-dish-media">
-                      <img
-                        src={resolveMediaUrl(image) || mainCourse}
-                        alt={item.altText || item.name}
-                        loading="lazy"
-                        decoding="async"
-                      />
+                      <MenuDishImage key={imageSource} src={imageSource} alt={item.altText || item.name} />
                     </figure>
                     <div className="menu-dish-copy">
                       <h2>{item.name}</h2>
-                      {item.description && <p>{item.description}</p>}
+                      {formatDishPrice(item) && (
+                        <p className="menu-dish-price">{formatDishPrice(item)}</p>
+                      )}
                     </div>
                   </article>
                 )

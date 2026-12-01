@@ -10,7 +10,7 @@ const reviewSectionDefaults = {
   'home.reviews.description': 'Real experiences from the people who celebrated with Masha.',
 }
 
-function ReviewModal({ onClose, triggerButtonRef, onPublished }) {
+function ReviewModal({ onClose, triggerButtonRef, onSubmitted }) {
   const [rating, setRating] = useState(0)
   const [hoveredRating, setHoveredRating] = useState(0)
   const [message, setMessage] = useState('')
@@ -100,9 +100,9 @@ function ReviewModal({ onClose, triggerButtonRef, onPublished }) {
       form.reset()
       setRating(0)
       setHoveredRating(0)
-      setMessage('Thank you! Your review is now live.')
+      setMessage('Thank you! Your review has been submitted for approval.')
       setMessageType('success')
-      await onPublished()
+      await onSubmitted()
     } catch (error) {
       setMessage(error.message)
       setMessageType('error')
@@ -513,7 +513,7 @@ export default function TestimonialsSection() {
         <ReviewModal
           onClose={closeReview}
           triggerButtonRef={reviewButtonRef}
-          onPublished={loadPublishedReviews}
+          onSubmitted={loadPublishedReviews}
         />
       )}
     </section>

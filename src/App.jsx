@@ -1,18 +1,23 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Navbar from './components/Navbar.jsx'
 import Footer from './components/Footer.jsx'
+import WhatsAppButton from './components/WhatsAppButton.jsx'
 import HomePage from './pages/HomePage.jsx'
-import AboutUsPage from './pages/AboutUsPage.jsx'
-import BookEventPage from './pages/BookEventPage.jsx'
-import EventCategoryPage from './pages/EventCategoryPage.jsx'
-import EventDetailsPage from './pages/EventDetailsPage.jsx'
-import EventsPage from './pages/EventsPage.jsx'
-import ServicesPage from './pages/ServicesPage.jsx'
-import MenuPage from './pages/MenuPage.jsx'
-import PlaceholderPage from './pages/PlaceholderPage.jsx'
 import logo from './assets/masha-logo.png'
-import AdminApp from './admin/AdminApp.jsx'
+import { applyPageMetadata } from './seo.js'
+
+const AboutUsPage = lazy(() => import('./pages/AboutUsPage.jsx'))
+const BookEventPage = lazy(() => import('./pages/BookEventPage.jsx'))
+const EventCategoryPage = lazy(() => import('./pages/EventCategoryPage.jsx'))
+const EventDetailsPage = lazy(() => import('./pages/EventDetailsPage.jsx'))
+const EventsPage = lazy(() => import('./pages/EventsPage.jsx'))
+const ServicesPage = lazy(() => import('./pages/ServicesPage.jsx'))
+const PackagesPage = lazy(() => import('./pages/PackagesPage.jsx'))
+const CustomizationPage = lazy(() => import('./pages/CustomizationPage.jsx'))
+const MenuPage = lazy(() => import('./pages/MenuPage.jsx'))
+const PlaceholderPage = lazy(() => import('./pages/PlaceholderPage.jsx'))
+const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
 
 const LOGO_TRANSITION_DURATION_MS = 1000
 
@@ -73,13 +78,7 @@ export default function App() {
   }, [pathname])
 
   useEffect(() => {
-    if (pathname !== '/events') return undefined
-
-    const previousTitle = document.title
-    document.title = 'Events | Masha Catering & Events'
-    return () => {
-      document.title = previousTitle
-    }
+    applyPageMetadata(pathname)
   }, [pathname])
 
   const clearTransitionWork = useCallback(() => {
@@ -359,7 +358,7 @@ export default function App() {
           cancelLogoTransition()
           return
         }
-        const section = document.getElementById('who-we-are-section')
+        const section = document.getElementById('home-story-section')
         if (!section) {
           transitionHomeAutoScroll(sequence, 'cancelled')
           return
@@ -410,7 +409,9 @@ export default function App() {
   return (
     <>
       {isAdminRoute ? (
-        <AdminApp />
+        <Suspense fallback={null}>
+          <AdminApp />
+        </Suspense>
       ) : (
         <>
           <Navbar
@@ -445,29 +446,34 @@ export default function App() {
             />
           )}
           <main>
-            <Routes>
-              <Route
-                path="/"
-                element={
-                  <HomePage
-                    heroLogoRef={heroLogoRef}
-                    logoTransitionStarted={Boolean(logoTransition) || homeLogoFallbackVisible}
-                  />
-                }
-              />
-              <Route path="/about" element={<AboutUsPage />} />
-              <Route path="/services" element={<ServicesPage />} />
-              <Route path="/events/:categorySlug/:eventSlug" element={<EventDetailsPage />} />
-              <Route path="/events/:categorySlug" element={<EventCategoryPage />} />
-              <Route path="/menu" element={<MenuPage />} />
-              <Route path="/events" element={<EventsPage />} />
-              <Route path="/gallery" element={<Navigate to="/events" replace />} />
-              <Route path="/contact" element={<PlaceholderPage title="Contact Us" />} />
-              <Route path="/book-event" element={<BookEventPage />} />
-              <Route path="*" element={<PlaceholderPage title="Page not found" />} />
-            </Routes>
+            <Suspense fallback={null}>
+              <Routes>
+                <Route
+                  path="/"
+                  element={
+                    <HomePage
+                      heroLogoRef={heroLogoRef}
+                      logoTransitionStarted={Boolean(logoTransition) || homeLogoFallbackVisible}
+                    />
+                  }
+                />
+                <Route path="/about" element={<AboutUsPage />} />
+                <Route path="/services" element={<ServicesPage />} />
+                <Route path="/packages" element={<PackagesPage />} />
+                <Route path="/customization" element={<CustomizationPage />} />
+                <Route path="/events/:categorySlug/:eventSlug" element={<EventDetailsPage />} />
+                <Route path="/events/:categorySlug" element={<EventCategoryPage />} />
+                <Route path="/menu" element={<MenuPage />} />
+                <Route path="/events" element={<EventsPage />} />
+                <Route path="/gallery" element={<Navigate to="/events" replace />} />
+                <Route path="/contact" element={<PlaceholderPage title="Contact Us" />} />
+                <Route path="/book-event" element={<BookEventPage />} />
+                <Route path="*" element={<PlaceholderPage title="Page not found" />} />
+              </Routes>
+            </Suspense>
           </main>
           <Footer />
+          <WhatsAppButton />
         </>
       )}
     </>

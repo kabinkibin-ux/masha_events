@@ -2,8 +2,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 104px 40px 72px;
-  background: #F8F4E9;
+  padding: var(--masha-section-space-desktop) 40px;
+  background: var(--masha-color-cream);
 }
 
 .testimonials-container {
@@ -22,8 +22,8 @@
   justify-content: center;
   gap: 14px;
   margin: 0;
-  color: #B98524;
-  font-family: Arial, sans-serif;
+  color: var(--masha-color-gold);
+  font-family: var(--masha-font-body);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 3px;
@@ -35,23 +35,23 @@
 .testimonials-eyebrow::after {
   width: 48px;
   height: 1px;
-  background: #B98524;
+  background: var(--masha-color-gold);
   content: '';
 }
 
 .testimonials-heading h2 {
   margin: 14px 0 0;
-  color: #063D32;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(40px, 4.3vw, 58px);
+  color: var(--masha-color-primary);
+  font-family: var(--masha-font-heading);
+  font-size: var(--masha-type-section-title);
   font-weight: 500;
   line-height: 1.05;
 }
 
 .testimonials-subtitle {
   margin: 12px 0 0;
-  color: #3D2A16;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--masha-color-body);
+  font-family: var(--masha-font-heading);
   font-size: clamp(18px, 2vw, 23px);
   font-style: italic;
   line-height: 1.3;
@@ -109,7 +109,7 @@
   border-radius: 14px;
   background: #FFFEFC;
   box-shadow: 0 12px 30px rgba(58, 45, 28, 0.08);
-  color: #063D32;
+  color: var(--masha-color-primary);
   text-align: center;
 }
 
@@ -121,7 +121,7 @@
   display: block;
   height: 49px;
   margin-bottom: 5px;
-  color: #B98524;
+  color: var(--masha-color-gold);
   font-family: Georgia, serif;
   font-size: 76px;
   font-weight: 700;
@@ -144,7 +144,7 @@
   min-width: 0;
   margin: 0;
   color: #24463D;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--masha-font-heading);
   font-size: 23px;
   font-weight: 600;
   line-height: 1.35;
@@ -172,8 +172,8 @@
   background: transparent;
   color: #8A6423;
   cursor: pointer;
-  font-family: Arial, sans-serif;
-  font-size: 12px;
+  font-family: var(--masha-font-body);
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.4;
   text-decoration: underline;
@@ -212,8 +212,8 @@
   border: 1px solid rgba(185, 133, 36, 0.5);
   border-radius: 50%;
   background: #F4EAD4;
-  color: #063D32;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--masha-color-primary);
+  font-family: var(--masha-font-heading);
   font-size: 18px;
   font-weight: 600;
 }
@@ -223,8 +223,8 @@
 }
 
 .testimonial-name {
-  color: #063D32;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--masha-color-primary);
+  font-family: var(--masha-font-heading);
   font-size: 23px;
   font-weight: 600;
   line-height: 1.05;
@@ -233,7 +233,7 @@
 .testimonial-event {
   margin-top: 5px !important;
   color: #8A6423;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--masha-font-heading);
   font-size: 17px;
   font-style: italic;
   line-height: 1.2;
@@ -242,8 +242,8 @@
 .testimonials-empty {
   margin: 0;
   padding: 50px 20px;
-  color: #3D2A16;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--masha-color-body);
+  font-family: var(--masha-font-heading);
   font-size: 22px;
   text-align: center;
 }
@@ -257,15 +257,15 @@
 .testimonials-retry {
   padding: 10px 18px;
   border: 1px solid rgba(185, 133, 36, 0.72);
-  border-radius: 999px;
+  border-radius: var(--masha-button-radius);
   background: transparent;
-  color: #3D2A16;
+  color: var(--masha-color-body);
   cursor: pointer;
   font: inherit;
 }
 
 .testimonials-retry:focus-visible {
-  outline: 3px solid #B98524;
+  outline: 2px solid var(--masha-focus-ring);
   outline-offset: 3px;
 }
 
@@ -279,7 +279,7 @@
   border: 1px solid rgba(185, 133, 36, 0.72);
   border-radius: 50%;
   background: transparent;
-  color: #B98524;
+  color: var(--masha-color-gold);
   font-family: Georgia, serif;
   font-size: 36px;
   line-height: 1;
@@ -288,8 +288,8 @@
 }
 
 .testimonials-arrow:not(:disabled):hover {
-  background: #B98524;
-  color: #F8F4E9;
+  background: var(--masha-color-gold);
+  color: var(--masha-color-cream);
 }
 
 .testimonials-arrow:disabled {
@@ -316,13 +316,13 @@
 }
 
 .testimonials-dot.is-active {
-  background: #063D32;
+  background: var(--masha-color-primary);
 }
 
 .testimonials-arrow:focus-visible,
 .testimonials-dot:focus-visible,
 .testimonials-section:focus-visible {
-  outline: 2px solid #B98524;
+  outline: 2px solid var(--masha-focus-ring);
   outline-offset: 4px;
 }
 
@@ -333,7 +333,7 @@
 
 @media (max-width: 1023px) {
   .testimonials-section {
-    padding: 100px 30px 60px;
+    padding: var(--masha-section-space) 30px;
   }
 
   .testimonials-heading {
@@ -365,7 +365,7 @@
 
 @media (max-width: 680px) {
   .testimonials-section {
-    padding: 100px 18px 48px;
+    padding: var(--masha-section-space-mobile) 18px;
   }
 
   .testimonials-heading {
@@ -474,34 +474,34 @@
 
 .testimonials-write-review {
   display: inline-flex;
-  min-height: 56px;
+  min-height: var(--masha-button-min-height);
   width: min(300px, 100%);
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: var(--masha-button-icon-gap);
   margin-top: 30px;
-  padding: 0 24px;
+  padding: 0 var(--masha-button-padding-inline);
   border: 1px solid rgba(185, 133, 36, 0.8);
-  border-radius: 12px;
+  border-radius: var(--masha-button-radius);
   background: transparent;
-  color: #063D32;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 19px;
+  color: var(--masha-color-primary);
+  font-family: var(--masha-font-body);
+  font-size: 16px;
   font-weight: 600;
   transition: background-color 180ms ease-out, color 180ms ease-out;
   cursor: pointer;
 }
 
 .testimonials-write-review:hover {
-  background: #B98524;
-  color: #F8F4E9;
+  background: var(--masha-color-gold);
+  color: var(--masha-color-cream);
 }
 
 .testimonials-write-review:focus-visible,
 .review-modal-close:focus-visible,
 .review-star:focus-visible,
 .review-submit:focus-visible {
-  outline: 2px solid #B98524;
+  outline: 2px solid var(--masha-focus-ring);
   outline-offset: 3px;
 }
 
@@ -523,13 +523,13 @@
   max-height: 90vh;
   overflow: auto;
   padding: 42px 60px 32px;
-  border: 1px solid #B98524;
+  border: 1px solid var(--masha-color-gold);
   border-radius: 16px;
-  background: #F8F4E9;
+  background: var(--masha-color-cream);
   box-shadow: 0 22px 70px rgba(19, 26, 22, 0.28);
   color: #1d211f;
   animation: review-modal-appear 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
-  scrollbar-color: #B98524 #F8F4E9;
+  scrollbar-color: var(--masha-color-gold) var(--masha-color-cream);
 }
 
 .review-modal-close {
@@ -560,11 +560,11 @@
   height: 62px;
   place-items: center;
   margin: -20px auto 13px;
-  border: 5px solid #F8F4E9;
+  border: 5px solid var(--masha-color-cream);
   border-radius: 50%;
-  background: #005B50;
+  background: var(--masha-color-secondary);
   box-shadow: 0 0 0 1px rgba(185, 133, 36, 0.2);
-  color: #B98524;
+  color: var(--masha-color-gold);
   font-family: Georgia, serif;
   font-size: 48px;
   font-weight: 700;
@@ -573,8 +573,8 @@
 
 .review-modal-header h2 {
   margin: 0;
-  color: #063D32;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--masha-color-primary);
+  font-family: var(--masha-font-heading);
   font-size: clamp(42px, 5vw, 50px);
   font-weight: 500;
   line-height: 1.08;
@@ -582,14 +582,14 @@
 
 .review-modal-header h2 span {
   text-decoration: underline;
-  text-decoration-color: #B98524;
+  text-decoration-color: var(--masha-color-gold);
   text-decoration-thickness: 1px;
   text-underline-offset: 7px;
 }
 
 .review-modal-header p {
   margin: 15px 0 25px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--masha-font-heading);
   font-size: 19px;
   line-height: 1.35;
 }
@@ -611,8 +611,8 @@
   flex-direction: column;
   gap: 7px;
   color: #171a18;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 19px;
+  font-family: var(--masha-font-body);
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -630,8 +630,8 @@
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.47);
   color: #222;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 17px;
+  font-family: var(--masha-font-body);
+  font-size: 15px;
   font-weight: 400;
 }
 
@@ -651,8 +651,8 @@
 .review-form-field input:focus,
 .review-form-field select:focus,
 .review-form-field textarea:focus {
-  border-color: #B98524;
-  outline: 2px solid rgba(185, 133, 36, 0.22);
+  border-color: var(--masha-color-gold);
+  outline: 2px solid var(--masha-focus-ring);
 }
 
 .review-form-field input::placeholder,
@@ -667,8 +667,8 @@
   padding: 0;
   border: 0;
   color: #171a18;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 19px;
+  font-family: var(--masha-font-body);
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -683,7 +683,7 @@
   padding: 0 2px;
   border: 0;
   background: transparent;
-  color: #B98524;
+  color: var(--masha-color-gold);
   font-family: Georgia, serif;
   font-size: 38px;
   line-height: 1;
@@ -704,7 +704,7 @@
   display: block;
   margin-top: 4px;
   color: #a6221d;
-  font-family: Arial, sans-serif;
+  font-family: var(--masha-font-body);
   font-size: 13px;
   font-weight: 400;
 }
@@ -716,7 +716,7 @@
 .review-form-message {
   margin: 10px 0 0;
   color: #8e2c22;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--masha-font-body);
   font-size: 16px;
   text-align: center;
 }
@@ -728,18 +728,18 @@
 .review-submit {
   display: flex;
   width: min(300px, 100%);
-  min-height: 58px;
+  min-height: var(--masha-button-min-height);
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: var(--masha-button-icon-gap);
   margin: 21px auto 0;
-  padding: 10px 20px;
+  padding: 0 var(--masha-button-padding-inline);
   border: 0;
-  border-radius: 12px;
-  background: #063D32;
-  color: #F8F4E9;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 20px;
+  border-radius: var(--masha-button-radius);
+  background: var(--masha-button-primary-background);
+  color: var(--masha-button-primary-foreground);
+  font-family: var(--masha-font-body);
+  font-size: 16px;
   font-weight: 600;
   transition: background-color 180ms ease-out, transform 180ms ease-out;
   cursor: pointer;
@@ -747,7 +747,7 @@
 
 .review-submit:hover {
   transform: translateY(-1px);
-  background: #005B50;
+  background: var(--masha-button-primary-hover);
 }
 
 .review-submit:disabled {
@@ -814,7 +814,7 @@
   }
 
   .review-submit {
-    min-height: 54px;
+    min-height: var(--masha-button-min-height);
     margin-top: 16px;
   }
 

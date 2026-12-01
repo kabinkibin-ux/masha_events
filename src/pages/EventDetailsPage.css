@@ -1,7 +1,7 @@
 .event-detail-page {
   overflow: hidden;
-  background: #F8F4E9;
-  color: #3D2A16;
+  background: var(--masha-color-cream);
+  color: var(--masha-color-body);
 }
 
 .event-detail-hero {
@@ -22,16 +22,16 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #063D32;
-  font-family: Inter, Arial, sans-serif;
+  color: var(--masha-color-primary);
+  font-family: var(--masha-font-body);
   font-size: 13px;
   text-decoration: none;
 }
 
 .event-detail-eyebrow {
   margin: 34px 0 12px;
-  color: #B98524;
-  font-family: Inter, Arial, sans-serif;
+  color: var(--masha-color-gold);
+  font-family: var(--masha-font-body);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 2.5px;
@@ -42,8 +42,8 @@
 .event-detail-copy h1,
 .event-detail-gallery h2 {
   margin: 0;
-  color: #063D32;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--masha-color-primary);
+  font-family: var(--masha-font-heading);
   font-size: clamp(44px, 5vw, 70px);
   font-weight: 500;
   line-height: 1;
@@ -54,14 +54,14 @@
   width: 52px;
   height: 1px;
   margin: 22px 0 17px;
-  background: #B98524;
+  background: var(--masha-color-gold);
 }
 
 .event-detail-summary {
   max-width: 500px;
   margin: 0;
-  color: #3D2A16;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--masha-color-body);
+  font-family: var(--masha-font-heading);
   font-size: 22px;
   line-height: 1.4;
 }
@@ -72,7 +72,7 @@
   gap: 12px 22px;
   margin-top: 20px;
   color: #625844;
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--masha-font-body);
   font-size: 13px;
 }
 
@@ -83,35 +83,35 @@
 }
 
 .event-detail-meta svg {
-  color: #B98524;
+  color: var(--masha-color-gold);
 }
 
 .event-detail-book {
   display: inline-flex;
-  min-height: 44px;
+  min-height: var(--masha-button-min-height);
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: var(--masha-button-icon-gap);
   margin-top: 24px;
-  padding: 10px 20px;
+  padding: 0 var(--masha-button-padding-inline);
   border: 0;
-  border-radius: 3px;
-  background: #063D32;
+  border-radius: var(--masha-button-radius);
+  background: var(--masha-button-primary-background);
   color: #FFFDF8;
-  font-family: Inter, Arial, sans-serif;
-  font-size: 13px;
+  font-family: var(--masha-font-body);
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
   transition: background-color 160ms ease-out;
 }
 
 .event-detail-book:hover {
-  background: #0A5144;
+  background: var(--masha-button-primary-hover);
 }
 
 .event-detail-back:focus-visible,
 .event-detail-book:focus-visible {
-  outline: 2px solid #B98524;
+  outline: 2px solid var(--masha-focus-ring);
   outline-offset: 4px;
 }
 
@@ -129,7 +129,7 @@
 }
 
 .event-detail-description {
-  padding: 44px 32px 52px;
+  padding: var(--masha-section-space-desktop) 32px;
   background: #FBF8F0;
 }
 
@@ -140,8 +140,8 @@
 
 .event-detail-description p {
   margin: 0;
-  color: #3D2A16;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--masha-color-body);
+  font-family: var(--masha-font-heading);
   font-size: 21px;
   line-height: 1.55;
   white-space: pre-line;
@@ -178,7 +178,7 @@
 .event-detail-bottom-cta {
   display: flex;
   justify-content: center;
-  padding: 8px 24px 60px;
+  padding: 8px 24px var(--masha-section-space);
 }
 
 .event-detail-bottom-cta .event-detail-book {
@@ -191,9 +191,9 @@
   place-content: center;
   gap: 14px;
   padding: 120px 24px 48px;
-  background: #F8F4E9;
-  color: #3D2A16;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  background: var(--masha-color-cream);
+  color: var(--masha-color-body);
+  font-family: var(--masha-font-heading);
   font-size: 22px;
   text-align: center;
 }
@@ -207,8 +207,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #063D32;
-  font-family: Inter, Arial, sans-serif;
+  color: var(--masha-color-primary);
+  font-family: var(--masha-font-body);
   font-size: 13px;
   text-decoration: none;
 }
@@ -233,7 +233,7 @@
   }
 
   .event-detail-description {
-    padding: 38px 24px 44px;
+    padding: var(--masha-section-space-mobile) 24px;
   }
 
   .event-detail-gallery {

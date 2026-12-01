@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom'
 import buffet from '../assets/gallery/buffet.jpg'
-import chefHeroImage from '../assets/about-hero-chef.png'
 import servingPlate from '../assets/gallery/pexels-ann-hannes-45017-36318467.jpg'
-import weddingDining from '../assets/gallery/gallery-left-landscape.png'
+import weddingDining from '../assets/gallery/gallery-left-landscape.webp'
 import privateDining from '../assets/gallery/pexels-jackie-jabson-4621053-5894767.jpg'
-import chefPortrait from '../assets/contact-portrait.png'
+import chefPortrait from '../assets/contact-portrait.webp'
 import FounderSection from '../components/FounderSection.jsx'
 import { usePublicContent } from '../services/publicData.js'
 import { resolveMediaUrl } from '../services/mediaUrl.js'
@@ -29,35 +28,7 @@ export default function AboutUsPage() {
 
   return (
     <div className="about-page">
-      <section className="about-hero" aria-labelledby="about-hero-heading">
-        <svg
-          className="about-hero-wave about-hero-wave--lower"
-          viewBox="0 0 800 90"
-          fill="none"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            className="about-hero-wave-main"
-            d="M0 40C85 12 169 0 260 0c87 0 137 65 241 65 83 0 141-59 219-65 36-2 60 8 80 20"
-          />
-          <path
-            className="about-hero-wave-secondary"
-            d="M0 48C85 20 169 8 260 8c87 0 137 65 241 65 83 0 141-59 219-65 36-2 60 8 80 20"
-          />
-        </svg>
-        <div className="about-hero-copy">
-          <p className="about-hero-label">ABOUT US</p>
-          <h1 className="about-hero-heading" id="about-hero-heading">
-            <span>Our Story of</span>
-            <em>Culinary Excellence.</em>
-          </h1>
-          <span className="about-hero-divider" aria-hidden="true" />
-        </div>
-        <div className="about-hero-visual" aria-hidden="true">
-          <img src={chefHeroImage} alt="" loading="eager" />
-        </div>
-      </section>
+      <FounderSection content={content} />
 
       <section className="about-feature" aria-labelledby="about-feature-heading">
         <figure className="about-feature-image">
@@ -77,8 +48,6 @@ export default function AboutUsPage() {
           </Link>
         </div>
       </section>
-
-      <FounderSection content={content} />
 
       <section
         className="about-passion"

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import heroVideo1 from '../assets/videos/hero-video-1.mp4'
+import heroPoster from '../assets/hero-poster.webp'
 import logo from '../assets/masha-logo.png'
 
 export default function Hero({ logoRef, logoTransitionStarted }) {
   const videoRef = useRef(null)
   const [videoPlaying, setVideoPlaying] = useState(false)
-  const activeVideo = heroVideo1
 
   useEffect(() => {
     const video = videoRef.current
@@ -26,30 +26,27 @@ export default function Hero({ logoRef, logoTransitionStarted }) {
   }, [])
 
   return (
-    <section data-home-hero className="relative isolate h-[100dvh] min-h-[100vh] overflow-hidden bg-[#000000]">
-      <video
-        src={activeVideo}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
+    <section data-home-hero className="relative isolate h-[100dvh] min-h-[100svh] overflow-hidden bg-[#000000]">
+      <img
+        src={heroPoster}
+        alt=""
         aria-hidden="true"
-        className={`absolute inset-0 z-0 h-full w-full scale-[1.06] object-cover object-center blur-md transition-opacity duration-1000 ${
-          videoPlaying ? 'opacity-40' : 'opacity-0'
+        fetchPriority="high"
+        className={`absolute inset-0 z-0 h-full w-full scale-[1.06] object-cover object-center transition-opacity duration-700 ${
+          videoPlaying ? 'opacity-0' : 'opacity-100'
         }`}
       />
       <video
         ref={videoRef}
-        src={activeVideo}
+        src={heroVideo1}
         autoPlay
         muted
         loop
         playsInline
-        preload="auto"
+        preload="metadata"
         aria-hidden="true"
-        className={`absolute inset-0 z-10 h-full w-full scale-[1.06] object-cover object-center transition-opacity duration-1000 ${
-          videoPlaying ? 'opacity-90' : 'opacity-0'
+        className={`absolute inset-0 z-10 h-full w-full scale-[1.06] object-cover object-center transition-opacity duration-700 ${
+          videoPlaying ? 'opacity-100' : 'opacity-0'
         }`}
       />
       <div
@@ -57,7 +54,7 @@ export default function Hero({ logoRef, logoTransitionStarted }) {
         className="pointer-events-none absolute inset-0 z-20"
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 32%, rgba(0, 0, 0, 0.16) 62%, rgba(0, 0, 0, 0.32) 82%, rgba(0, 0, 0, 0.48) 100%)',
+            'radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 36%, rgba(0, 0, 0, 0.08) 62%, rgba(0, 0, 0, 0.18) 82%, rgba(0, 0, 0, 0.3) 100%)',
         }}
       />
       <div aria-hidden="true" className="hero-top-vignette absolute inset-0 z-[24] pointer-events-none" />

@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import '@fontsource/cormorant-garamond/latin-400.css'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-600.css'
-import '@fontsource/cormorant-garamond/400-italic.css'
+import '@fontsource/cormorant-garamond/latin-400-italic.css'
 import { usePublicContent, usePublicList } from '../services/publicData.js'
 import { serviceImages } from '../services/defaultImageAssets.js'
 import { resolveMediaUrl } from '../services/mediaUrl.js'
@@ -114,57 +114,6 @@ const services = [
     image: serviceImages.housewarming,
     alt: 'Women decorating a home entrance with marigold garlands for a traditional Indian celebration',
     reverse: true,
-  },
-]
-
-const pricingPlans = [
-  {
-    name: 'ESSENTIAL',
-    description: 'Simple celebrations with delightful food.',
-    inclusions: [
-      'Standard menu',
-      'Welcome drink',
-      'Main course',
-      'Basic dessert',
-      'Buffet service',
-    ],
-    price: '₹299',
-  },
-  {
-    name: 'CLASSIC',
-    description: 'Traditional flavours and elegant dining.',
-    inclusions: [
-      'Customized menu',
-      'Welcome drinks',
-      'Starters & main course',
-      'Dessert selection',
-      'Professional service',
-    ],
-    price: '₹499',
-  },
-  {
-    name: 'PREMIUM',
-    description: 'An exceptional culinary experience.',
-    inclusions: [
-      'Premium menu',
-      'Multiple starters',
-      'Live food counter',
-      'Premium desserts',
-      'Elegant dining setup',
-    ],
-    price: '₹799',
-  },
-  {
-    name: 'LUXURY',
-    description: 'A complete premium celebration.',
-    inclusions: [
-      'Exclusive customized menu',
-      'Premium beverages',
-      'Multiple live food counters',
-      'Luxury dining setup',
-      'Dedicated service team',
-    ],
-    price: '₹1,199',
   },
 ]
 
@@ -318,58 +267,8 @@ function EventDetailsModal({
   )
 }
 
-function PricingPlansSection({ plans }) {
-  return (
-    <section className="pricing-plans" aria-labelledby="pricing-plans-title">
-      <div className="pricing-plans-inner">
-        <div className="pricing-plans-heading">
-          <div className="pricing-plans-eyebrow">
-            <span aria-hidden="true" />
-            <p>MASHA CATERING &amp; EVENTS</p>
-            <span aria-hidden="true" />
-          </div>
-          <h2 className="pricing-plans-title" id="pricing-plans-title">Pricing Plans</h2>
-          <div className="pricing-plans-decoration" aria-hidden="true">
-            <span />
-            <svg viewBox="0 0 48 32" focusable="false">
-              <path d="M17 20a7 7 0 0 1 14 0v3H17v-3Z" />
-              <path d="M14 24h20M17 27h14M24 13v-3" />
-              <circle cx="24" cy="8" r="1.5" />
-            </svg>
-            <span />
-          </div>
-        </div>
-        <div className="pricing-plans-grid">
-          {plans.map((plan) => (
-            <article className="pricing-plan" key={plan.name}>
-              <h3 className="pricing-plan-name">
-                {plan.name.toLowerCase().replace(/(^|\s)\S/g, (character) => character.toUpperCase())}
-              </h3>
-              <p className="pricing-plan-description">{plan.description}</p>
-              <ul className="pricing-plan-inclusions">
-                {plan.inclusions.map((inclusion) => (
-                  <li key={inclusion}>
-                    <span aria-hidden="true">✓</span>
-                    <span>{inclusion}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="pricing-plan-price">{plan.price}</p>
-              <p className="pricing-plan-per-person">Per person</p>
-              <Link className="pricing-plan-enquire" to="/book-event">
-                ENQUIRE <span aria-hidden="true">→</span>
-              </Link>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
 export default function ServicesPage() {
   const serviceData = usePublicList('/public/services', services)
-  const pricingData = usePublicList('/public/pricing', pricingPlans)
   const content = usePublicContent(servicesContentDefaults)
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [isClosing, setIsClosing] = useState(false)
@@ -396,21 +295,6 @@ export default function ServicesPage() {
       }
     })
     : services
-  const pricingRows = pricingData.available
-    ? pricingData.items.map((item) => ({
-      ...item,
-      name: item.name || item.title || 'Package',
-      description: item.description || '',
-      inclusions: Array.isArray(item.inclusions) ? item.inclusions : [],
-      price: typeof item.price === 'number'
-        ? new Intl.NumberFormat('en-IN', {
-          style: 'currency',
-          currency: item.currency || 'INR',
-          maximumFractionDigits: 0,
-        }).format(item.price)
-        : item.price || '',
-    }))
-    : pricingPlans
   const servicesIntroLines = content['services.intro'].split(/\r?\n/)
 
   const openEvent = (event, opener) => {
@@ -555,7 +439,6 @@ export default function ServicesPage() {
           <ServiceRow key={service.title} service={service} onSelect={openEvent} />
         ))}
       </section>
-      <PricingPlansSection plans={pricingRows} />
       {selectedEvent && (
         <EventDetailsModal
           event={selectedEvent}

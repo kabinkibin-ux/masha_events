@@ -7,6 +7,7 @@ import '@fontsource/cormorant-garamond/latin-400-italic.css'
 import buffetImage from '../assets/gallery/buffet.jpg'
 import { apiRequest } from '../services/api.js'
 import { resolveMediaUrl } from '../services/mediaUrl.js'
+import { applyPageMetadata } from '../seo.js'
 import './EventDetailsPage.css'
 
 function formattedDate(value) {
@@ -43,9 +44,11 @@ export default function EventDetailsPage() {
 
   useEffect(() => {
     if (!event) return undefined
-    const previousTitle = document.title
-    document.title = `${event.title} | Masha Catering & Events`
-    return () => { document.title = previousTitle }
+    applyPageMetadata(window.location.pathname, {
+      title: `${event.title} | Masha Catering & Events`,
+      description: event.shortDescription || undefined,
+    })
+    return undefined
   }, [event])
 
   if (loading) {

@@ -3,7 +3,7 @@
   overflow: hidden;
   scroll-margin-top: 112px;
   padding: 50px 40px 32px;
-  background-color: #F8F4E9;
+  background-color: var(--masha-color-cream);
 }
 
 .our-gallery-section::before {
@@ -24,7 +24,7 @@
 }
 
 .our-gallery-intro {
-  color: #005B50;
+  color: var(--masha-color-secondary);
 }
 
 .our-gallery-kicker {
@@ -43,7 +43,7 @@
 .our-gallery-kicker h2 {
   margin: 0;
   scroll-margin-top: 112px;
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--masha-font-body);
   font-size: 24px;
   font-weight: 600;
   letter-spacing: 8px;
@@ -52,7 +52,7 @@
 
 .our-gallery-subtitle {
   margin: 20px 0 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--masha-font-heading);
   font-size: 32px;
   font-style: italic;
   font-weight: 400;
@@ -154,9 +154,9 @@
   gap: 14px;
   margin-top: 24px;
   padding-bottom: 8px;
-  border-bottom: 1px solid #005B50;
-  color: #005B50;
-  font-family: Inter, Arial, sans-serif;
+  border-bottom: 1px solid var(--masha-color-secondary);
+  color: var(--masha-color-secondary);
+  font-family: var(--masha-font-body);
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 3px;

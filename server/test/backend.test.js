@@ -689,6 +689,25 @@ test('health is available without MongoDB and readiness clearly reports its fail
   assert.equal(ready.body.error.details.database, 'disconnected')
 })
 
+test('CSRF sessions fall back to memory in development and fail closed in production without MongoDB', async () => {
+  const unavailableMongoUri = 'mongodb://127.0.0.1:27018/masha_catering'
+  const developmentApp = createApp({ ...config, mongoUri: unavailableMongoUri }, {
+    logger: { error() {}, info() {} },
+  })
+  const tokenResponse = await request.agent(developmentApp).get('/api/auth/csrf').expect(200)
+  assert.equal(tokenResponse.body.data.token.length, 64)
+
+  const productionConfig = getConfig({
+    NODE_ENV: 'production',
+    SESSION_SECRET: 'test-session-secret-that-is-long-enough',
+    MONGODB_URI: unavailableMongoUri,
+    VIDEO_UPLOAD_DIR: path.resolve(os.tmpdir(), 'masha-production-videos'),
+  })
+  const productionApp = createApp(productionConfig, { logger: { error() {}, info() {} } })
+  const unavailable = await request(productionApp).get('/api/auth/csrf').expect(503)
+  assert.equal(unavailable.body.error.code, 'database_unavailable')
+})
+
 test('missing uploaded images return a not-found response without MongoDB', async () => {
   const response = await request(app).get(`/uploads/${crypto.randomUUID()}.webp`).expect(404)
   assert.equal(response.body.error.code, 'not_found')
@@ -1233,7 +1252,7 @@ test('approved public reviews never expose private admin notes', async () => {
   }
 })
 
-test('public review submissions are immediately published and returned publicly', async () => {
+test('public review submissions remain pending until admin approval', async () => {
   const originals = {
     findOne: Review.findOne,
     create: Review.create,
@@ -1242,6 +1261,7 @@ test('public review submissions are immediately published and returned publicly'
   const submittedReviews = []
   let duplicateRecord = null
   let publicFilter
+  let duplicateSaveCount = 0
   Review.findOne = (filter) => ({
     sort: async () => {
       assert.deepEqual(filter.status, { $in: ['approved', 'pending'] })
@@ -1249,8 +1269,13 @@ test('public review submissions are immediately published and returned publicly'
     },
   })
   Review.create = async (input) => {
-    assert.equal(input.status, 'approved')
-    const record = { ...input, _id: new mongoose.Types.ObjectId(), createdAt: new Date() }
+    assert.equal(input.status, 'pending')
+    const record = {
+      ...input,
+      _id: new mongoose.Types.ObjectId(),
+      createdAt: new Date(),
+      save: async () => { duplicateSaveCount += 1 },
+    }
     submittedReviews.push(record)
     return record
   }
@@ -1276,11 +1301,10 @@ test('public review submissions are immediately published and returned publicly'
         status: 'approved',
       })
       .expect(201)
-    assert.equal(response.body.data.status, 'approved')
+    assert.equal(response.body.data.status, 'pending')
 
     const publicReviews = await client.get('/api/public/reviews').expect(200)
-    assert.equal(publicReviews.body.data.length, 1)
-    assert.equal(publicReviews.body.data[0].review, 'A wonderful catering experience.')
+    assert.equal(publicReviews.body.data.length, 0)
     assert.deepEqual(publicFilter, { status: 'approved' })
 
     duplicateRecord = submittedReviews[0]
@@ -1293,7 +1317,9 @@ test('public review submissions are immediately published and returned publicly'
         review: 'A wonderful catering experience.',
       })
       .expect(200)
-    assert.equal(duplicate.body.data.status, 'approved')
+    assert.equal(duplicate.body.data.status, 'pending')
+    assert.equal(duplicateRecord.status, 'pending')
+    assert.equal(duplicateSaveCount, 0)
     assert.equal(submittedReviews.length, 1)
   } finally {
     Review.findOne = originals.findOne

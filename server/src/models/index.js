@@ -33,6 +33,9 @@ export const MenuItem = model('MenuItem', {
   description: strings(2000),
   categoryId: { type: Schema.Types.ObjectId, ref: 'Category', required: true, index: true },
   foodType: { type: String, enum: ['veg', 'non-veg', 'vegan', 'other'], lowercase: true, default: 'other' },
+  price: { type: Number, min: 0 },
+  priceLabel: strings(80),
+  unit: strings(80),
   image: strings(1000),
   isAvailable: { type: Boolean, default: true },
   ...publishedFields,
@@ -170,6 +173,32 @@ export const AuditLog = model('AuditLog', {
   changes: { type: Schema.Types.Mixed, default: {} },
 }, [{ createdAt: -1 }])
 
+export const CustomizationOption = model('CustomizationOption', {
+  section: {
+    type: String,
+    enum: ['event-type', 'food', 'catering', 'additional'],
+    required: true,
+    index: true,
+  },
+  name: { ...strings(140), required: true },
+  slug: { ...strings(160), required: true, unique: true, lowercase: true },
+  description: strings(1000),
+  category: strings(80),
+  dietary: { type: String, enum: ['all', 'vegetarian', 'non-vegetarian'], lowercase: true, default: 'all' },
+  pricingType: {
+    type: String,
+    enum: ['per-person', 'per-unit', 'fixed', 'per-hour', 'quote'],
+    default: 'per-person',
+  },
+  price: { type: Number, min: 0, default: 0 },
+  unitLabel: strings(60),
+  defaultQuantity: { type: Number, min: 1, default: 1 },
+  defaultHours: { type: Number, min: 1, default: 1 },
+  image: strings(1000),
+  isAvailable: { type: Boolean, default: true },
+  ...publishedFields,
+}, [{ section: 1, isPublished: 1, displayOrder: 1 }])
+
 export const modelsByResource = {
   categories: Category,
   menu: MenuItem,
@@ -177,6 +206,7 @@ export const modelsByResource = {
   pricing: PricingPlan,
   events: Event,
   'event-items': EventItem,
+  'customization-options': CustomizationOption,
   media: Media,
   content: Content,
   settings: Setting,

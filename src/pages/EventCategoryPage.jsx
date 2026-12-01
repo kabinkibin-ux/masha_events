@@ -6,53 +6,22 @@ import '@fontsource/cormorant-garamond/latin-500.css'
 import buffetImage from '../assets/gallery/buffet.jpg'
 import weddingEntranceImage from '../assets/gallery/wedding-entrance.jpg'
 import weddingStageImage from '../assets/gallery/wedding-stage.jpg'
-import banquetImage from '../assets/gallery/Opulent Gold-Toned Banquet Table-3.png'
+import banquetImage from '../assets/gallery/Opulent Gold-Toned Banquet Table-3.webp'
 import tablesImage from '../assets/gallery/tables.jpg'
-import gardenDiningImage from '../assets/gallery/garden-dining-setup.png'
+import gardenDiningImage from '../assets/gallery/garden-dining-setup.webp'
 import canapesImage from '../assets/gallery/canapes.jpg'
 import birthdayImage from '../assets/gallery/birthday-party.jpg'
-import birthdayCakeImage from '../assets/gallery/cake-fruit-pastry-raspberry-kj.jpg'
-import gardenReceptionImage from '../assets/gallery/gallery-night-catering-event.png'
+import birthdayCakeImage from '../assets/gallery/cake-fruit-pastry-raspberry-kj.webp'
+import gardenReceptionImage from '../assets/gallery/gallery-night-catering-event.webp'
 import celebrationImage from '../assets/gallery/event-celebration.jpg'
 import premiumBuffetImage from '../assets/gallery/pexels-nosh-caterers-2148640437-30203314.jpg'
 import platedMealImage from '../assets/gallery/pexels-ann-hannes-45017-36318467.jpg'
 import { apiRequest } from '../services/api.js'
+import { eventCategories } from '../services/eventCategories.js'
 import { EMPTY_PUBLIC_LIST, usePublicList } from '../services/publicData.js'
 import { resolveMediaUrl } from '../services/mediaUrl.js'
+import { applyPageMetadata } from '../seo.js'
 import './EventCategoryPage.css'
-
-const eventCategories = [
-  {
-    slug: 'weddings',
-    aliases: ['Weddings', 'Wedding Events'],
-    title: 'Weddings',
-  },
-  {
-    slug: 'corporate-events',
-    aliases: ['Corporate Events'],
-    title: 'Corporate Events',
-  },
-  {
-    slug: 'private-events',
-    aliases: ['Private Events', 'Private Celebrations'],
-    title: 'Private Events',
-  },
-  {
-    slug: 'birthday-parties',
-    aliases: ['Birthday Parties', 'Birthday Celebrations'],
-    title: 'Birthday Parties',
-  },
-  {
-    slug: 'social-events',
-    aliases: ['Social Events'],
-    title: 'Social Events',
-  },
-  {
-    slug: 'premium-catering',
-    aliases: ['Premium Catering'],
-    title: 'Premium Catering',
-  },
-]
 
 const engagementSampleEvents = [
   {
@@ -172,11 +141,6 @@ const sampleEventsByCategory = {
   ],
 }
 
-export function eventCategoryPath(title) {
-  const category = eventCategories.find((item) => item.aliases.includes(title))
-  return category ? `/events/${category.slug}` : '/events'
-}
-
 export default function EventCategoryPage() {
   const { categorySlug } = useParams()
   const eventData = usePublicList('/public/events', EMPTY_PUBLIC_LIST)
@@ -225,11 +189,10 @@ export default function EventCategoryPage() {
   useEffect(() => {
     if (!category) return undefined
 
-    const previousTitle = document.title
-    document.title = `${category.title} | Masha Catering & Events`
-    return () => {
-      document.title = previousTitle
-    }
+    applyPageMetadata(window.location.pathname, {
+      title: `${category.title} | Masha Catering & Events`,
+    })
+    return undefined
   }, [category])
 
   if (eventData.loading && !category) {

@@ -2,11 +2,73 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --masha-color-primary: #063D32;
+  --masha-color-primary-rgb: 6 61 50;
+  --masha-color-primary-deep: #063C32;
+  --masha-color-primary-deep-rgb: 6 60 50;
+  --masha-color-secondary: #005B50;
+  --masha-color-secondary-rgb: 0 91 80;
+  --masha-color-cream: #F8F4E9;
+  --masha-color-cream-rgb: 248 244 233;
+  --masha-color-gold: #B98524;
+  --masha-color-gold-rgb: 185 133 36;
+  --masha-color-gold-bright: #E5AD46;
+  --masha-color-gold-bright-rgb: 229 173 70;
+  --masha-color-heading: var(--masha-color-primary);
+  --masha-color-body: #3D2A16;
+  --masha-color-body-muted: #4F4941;
+  --masha-font-heading: 'Cormorant Garamond', Georgia, serif;
+  --masha-font-body: Inter, Arial, sans-serif;
+  --masha-type-page-title: clamp(48px, 5vw, 68px);
+  --masha-type-section-display: clamp(48px, 4.5vw, 64px);
+  --masha-type-section-title: clamp(36px, 4vw, 56px);
+  --masha-type-subsection-title: clamp(24px, 2.5vw, 32px);
+  --masha-type-body: 16px;
+  --masha-line-height-body: 1.6;
+  --masha-section-space: clamp(64px, 5vw, 80px);
+  --masha-section-space-desktop: clamp(64px, 5vw, 80px);
+  --masha-section-space-mobile: clamp(32px, 8vw, 40px);
+  --masha-container-width: 1220px;
+  --masha-container-gutter: clamp(20px, 4vw, 40px);
+  --masha-button-radius: 999px;
+  --masha-control-radius: 8px;
+  --masha-button-min-height: 48px;
+  --masha-button-padding-inline: 24px;
+  --masha-button-icon-gap: 12px;
+  --masha-button-primary-background: var(--masha-color-primary);
+  --masha-button-primary-foreground: #FFFFFF;
+  --masha-button-primary-hover: #0B5143;
+  --masha-button-secondary-background: transparent;
+  --masha-button-secondary-foreground: var(--masha-color-primary);
+  --masha-button-secondary-border: var(--masha-color-gold);
+  --masha-button-accent-background: var(--masha-color-gold);
+  --masha-button-accent-foreground: #FFFFFF;
+  --masha-button-accent-hover: #A87319;
+  --masha-button-on-dark-background: #F3D28B;
+  --masha-button-on-dark-hover: #FFF0C8;
+  --masha-focus-ring: var(--masha-color-gold-bright);
+}
+
+@media (max-width: 680px) {
+  :root {
+    --masha-section-space: var(--masha-section-space-mobile);
+  }
+}
+
 @layer base {
   html { scroll-behavior: smooth; }
-  body { @apply bg-cream font-sans text-deep antialiased overflow-x-hidden; }
-  h1, h2, h3 { @apply font-serif; }
-  :focus-visible { outline: 2px solid #E5AD46; outline-offset: 2px; }
+  body {
+    @apply bg-cream font-sans antialiased overflow-x-hidden;
+    color: var(--masha-color-body);
+    font-size: var(--masha-type-body);
+    line-height: var(--masha-line-height-body);
+  }
+  h1, h2, h3 {
+    @apply font-serif;
+    color: var(--masha-color-heading);
+  }
+  :focus-visible { outline: 2px solid var(--masha-focus-ring); outline-offset: 2px; }
 }
 
 @keyframes masha-logo-entrance {
@@ -47,8 +109,8 @@
 
 .hero-top-vignette {
   background:
-    radial-gradient(ellipse at top left, rgba(0, 0, 0, 0.25) 0%, transparent 45%),
-    radial-gradient(ellipse at top right, rgba(0, 0, 0, 0.25) 0%, transparent 45%);
+    radial-gradient(ellipse at top left, rgba(0, 0, 0, 0.15) 0%, transparent 45%),
+    radial-gradient(ellipse at top right, rgba(0, 0, 0, 0.15) 0%, transparent 45%);
 }
 
 .hero-fog {
@@ -57,21 +119,7 @@
     radial-gradient(ellipse 36% 76% at 100% 100%, rgba(250, 246, 236, 0.96) 0%, rgba(250, 246, 236, 0.68) 30%, rgba(250, 246, 236, 0.28) 64%, transparent 100%),
     radial-gradient(ellipse 25% 54% at 0% 90%, rgba(255, 253, 248, 0.76) 0%, rgba(255, 253, 248, 0.38) 38%, transparent 100%),
     radial-gradient(ellipse 25% 54% at 100% 90%, rgba(255, 253, 248, 0.76) 0%, rgba(255, 253, 248, 0.38) 38%, transparent 100%);
-  opacity: 0.48;
-  animation: hero-fog-drift 14s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-@keyframes hero-fog-drift {
-  0% {
-    transform: translate3d(-0.25%, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(0.25%, -0.25%, 0) scale(1.01);
-  }
-  100% {
-    transform: translate3d(0, 0.15%, 0) scale(1);
-  }
+  opacity: 0.22;
 }
 
 .nav-link {
@@ -103,10 +151,6 @@
     animation: none;
   }
 
-  .hero-fog {
-    animation: none;
-  }
-
   .nav-link::after {
     transition: none;
   }
@@ -114,9 +158,17 @@
 
 @layer components {
   .btn-gold {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gold-dark px-6 py-3 text-sm font-semibold text-cream transition-colors hover:bg-gold hover:text-deep;
+    @apply inline-flex items-center justify-center gap-2 bg-gold-dark py-3 text-sm font-semibold text-cream transition-colors hover:bg-gold hover:text-deep;
+    min-height: var(--masha-button-min-height);
+    padding-inline: var(--masha-button-padding-inline);
+    border-radius: var(--masha-button-radius);
+    font-family: var(--masha-font-body);
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center rounded-lg border-2 border-teal-masha px-6 py-3 text-sm font-semibold text-deep transition-colors hover:bg-teal-masha hover:text-cream;
+    @apply inline-flex items-center justify-center gap-2 border-2 border-teal-masha py-3 text-sm font-semibold text-deep transition-colors hover:bg-teal-masha hover:text-cream;
+    min-height: var(--masha-button-min-height);
+    padding-inline: var(--masha-button-padding-inline);
+    border-radius: var(--masha-button-radius);
+    font-family: var(--masha-font-body);
   }
 }

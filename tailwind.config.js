@@ -4,14 +4,17 @@ export default {
   theme: {
     extend: {
       colors: {
-        teal: { masha: '#005B50' },
-        deep: '#063C32',
-        gold: { DEFAULT: '#E5AD46', dark: '#B98524' },
-        cream: '#FAF6EC',
+        teal: { masha: 'rgb(var(--masha-color-secondary-rgb) / <alpha-value>)' },
+        deep: 'rgb(var(--masha-color-primary-deep-rgb) / <alpha-value>)',
+        gold: {
+          DEFAULT: 'rgb(var(--masha-color-gold-bright-rgb) / <alpha-value>)',
+          dark: 'rgb(var(--masha-color-gold-rgb) / <alpha-value>)',
+        },
+        cream: 'rgb(var(--masha-color-cream-rgb) / <alpha-value>)',
       },
       fontFamily: {
-        serif: ['"Playfair Display"', 'Georgia', 'serif'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        serif: ['var(--masha-font-heading)'],
+        sans: ['var(--masha-font-body)'],
       },
     },
   },

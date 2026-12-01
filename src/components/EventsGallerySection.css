@@ -1,7 +1,7 @@
 .events-page-gallery {
   overflow: hidden;
   padding: 112px 32px 68px;
-  background: #f8f4e9;
+  background: var(--masha-color-cream);
 }
 
 .events-page-gallery-inner {
@@ -41,8 +41,8 @@
 
 .events-page-gallery-heading h2 {
   margin: 12px 0 0;
-  color: #063d32;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--masha-color-primary);
+  font-family: var(--masha-font-heading);
   font-size: clamp(36px, 4vw, 48px);
   font-weight: 500;
   line-height: 1.05;
@@ -60,7 +60,7 @@
 }
 
 .events-page-gallery-carousel:focus-visible {
-  outline: 2px solid rgba(200, 148, 50, 0.6);
+  outline: 2px solid var(--masha-focus-ring);
   outline-offset: 8px;
 }
 
@@ -114,7 +114,7 @@
   border: 1px solid rgba(200, 148, 50, 0.4);
   border-radius: 50%;
   background: rgba(255, 253, 248, 0.96);
-  color: #063d32;
+  color: var(--masha-color-primary);
   cursor: pointer;
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
@@ -127,7 +127,7 @@
 
 .events-page-gallery-arrow:focus-visible,
 .events-page-gallery-pagination button:focus-visible {
-  outline: 2px solid #063d32;
+  outline: 2px solid var(--masha-focus-ring);
   outline-offset: 3px;
 }
 
@@ -166,7 +166,7 @@
 
 .events-page-gallery-pagination button.is-active {
   width: 22px;
-  border-radius: 8px;
+  border-radius: var(--masha-control-radius);
   background: #c89432;
 }
 

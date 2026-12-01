@@ -1,6 +1,6 @@
 import { ChevronRight, Globe, Mail, MapPin, PhoneCall } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { eventCategoryPath } from '../pages/EventCategoryPage.jsx'
+import { eventCategoryPath } from '../services/eventCategories.js'
 import { usePublicSettings } from '../services/publicData.js'
 import logo from '../assets/masha-logo.png'
 import './Footer.css'
@@ -117,7 +117,7 @@ export default function Footer() {
         <div className="masha-footer-grid">
           <div className="masha-footer-brand">
             <div className="masha-footer-logo-frame">
-              <img src={logo} alt="Masha Catering & Events" className="masha-footer-logo" />
+              <img src={logo} alt="Masha Catering & Events" loading="lazy" decoding="async" className="masha-footer-logo" />
             </div>
             <SocialIcons links={business.socialLinks} />
           </div>

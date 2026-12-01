@@ -1,13 +1,13 @@
 .event-category-page {
   overflow: hidden;
-  background: #F8F4E9;
-  color: #3D2A16;
+  background: var(--masha-color-cream);
+  color: var(--masha-color-body);
 }
 
 .event-category-details-eyebrow {
   margin: 0 0 8px;
-  color: #B98524;
-  font-family: Inter, Arial, sans-serif;
+  color: var(--masha-color-gold);
+  font-family: var(--masha-font-body);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 3px;
@@ -19,8 +19,8 @@
   align-items: center;
   gap: 14px;
   margin-top: 26px;
-  color: #B98524;
-  font-family: Inter, Arial, sans-serif;
+  color: var(--masha-color-gold);
+  font-family: var(--masha-font-body);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 2px;
@@ -29,11 +29,11 @@
 }
 
 .event-category-book:hover {
-  color: #063D32;
+  color: var(--masha-color-primary);
 }
 
 .event-category-book:focus-visible {
-  outline: 2px solid #B98524;
+  outline: 2px solid var(--masha-focus-ring);
   outline-offset: 4px;
 }
 
@@ -53,7 +53,7 @@
 }
 
 .event-category-details {
-  padding: 56px 32px 64px;
+  padding: var(--masha-section-space-desktop) 32px;
   background: #FBF8F0;
 }
 
@@ -64,14 +64,14 @@
 }
 
 .event-category-listing-inner {
-  width: min(100%, 1220px);
+  width: min(100%, var(--masha-container-width));
   margin: 0 auto;
 }
 
 .event-category-listing h1 {
   margin: 0;
-  color: #063D32;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--masha-color-primary);
+  font-family: var(--masha-font-heading);
   font-size: clamp(34px, 4vw, 48px);
   font-weight: 500;
   line-height: 1.05;
@@ -79,7 +79,7 @@
 
 .event-category-cards {
   display: grid;
-  gap: 48px;
+  gap: var(--masha-section-space-desktop);
   margin-top: 32px;
 }
 
@@ -108,8 +108,8 @@
 
 .event-category-card h2 {
   margin: 0;
-  color: #063D32;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--masha-color-primary);
+  font-family: var(--masha-font-heading);
   font-size: clamp(36px, 3.2vw, 50px);
   font-weight: 400;
   line-height: 1.08;
@@ -122,15 +122,15 @@
 
 .event-category-card h2 a:focus-visible,
 .event-category-card-media:focus-visible {
-  outline: 2px solid #B98524;
+  outline: 2px solid var(--masha-focus-ring);
   outline-offset: 4px;
 }
 
 .event-category-card-copy > p {
   max-width: 430px;
   margin: 16px 0 0;
-  color: #3D2A16;
-  font-family: Inter, Arial, sans-serif;
+  color: var(--masha-color-body);
+  font-family: var(--masha-font-body);
   font-size: 17px;
   line-height: 1.5;
 }
@@ -138,11 +138,15 @@
 .event-category-empty {
   margin: 24px 0 0;
   color: #645A48;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--masha-font-heading);
   font-size: 20px;
 }
 
 @media (max-width: 760px) {
+  .event-category-details {
+    padding: var(--masha-section-space-mobile) 24px;
+  }
+
   .event-category-listing {
     padding: 122px 24px 48px;
   }
@@ -152,7 +156,7 @@
   }
 
   .event-category-cards {
-    gap: 36px;
+    gap: var(--masha-section-space-mobile);
     margin-top: 24px;
   }
 

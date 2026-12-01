@@ -13,13 +13,14 @@ const filterFields = {
   categories: ['isPublished'],
   events: ['isPublished'],
   'event-items': ['categoryId', 'isPublished'],
+  'customization-options': ['section', 'category', 'dietary', 'isAvailable', 'isPublished'],
   menu: ['categoryId', 'foodType', 'isAvailable', 'isPublished'],
   services: ['isPublished'],
   pricing: ['isPublished'],
   media: ['isPublished'],
   content: ['isPublished'],
   settings: ['isPublic'],
-  enquiries: ['status', 'eventType'],
+  enquiries: ['status', 'eventType', 'source'],
   reviews: ['status', 'rating'],
 }
 
@@ -27,6 +28,7 @@ const searchableFields = {
   categories: ['name', 'slug'],
   events: ['title', 'name', 'slug', 'shortDescription', 'description'],
   'event-items': ['title', 'slug', 'shortDescription', 'description', 'location'],
+  'customization-options': ['name', 'slug', 'description', 'category'],
   menu: ['name', 'slug', 'description'],
   services: ['title', 'name', 'slug', 'description'],
   pricing: ['name', 'slug'],
@@ -41,6 +43,7 @@ const defaultSorts = {
   categories: { displayOrder: 1, name: 1 },
   events: { displayOrder: 1, title: 1 },
   'event-items': { displayOrder: 1, title: 1 },
+  'customization-options': { displayOrder: 1, name: 1 },
   menu: { displayOrder: 1, name: 1 },
   services: { displayOrder: 1, title: 1 },
   pricing: { displayOrder: 1, name: 1 },
@@ -65,6 +68,11 @@ function normalizeInput(resource, Model, input, partial = false) {
       .replace(/^-|-$/g, '')
     body.isPublished = true
     if (body.displayOrder === undefined) body.displayOrder = 0
+  }
+  if (resource === 'customization-options' && body.name !== undefined && !body.slug) {
+    body.slug = String(body.name).toLowerCase().trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
   }
   if (resource === 'services') {
     if (body.name !== undefined && body.title === undefined) body.title = body.name
@@ -365,6 +373,16 @@ resourceRoutes.post('/:resource', asyncHandler(async (req, res) => {
   if (resource === 'event-items') {
     const category = await Event.findById(validated.categoryId).select('_id')
     if (!category) throw new HttpError(422, 'The event category does not exist', 'validation_error', { categoryId: 'Unknown category' })
+  }
+  if (resource === 'customization-options' && validated.slug) {
+    const baseSlug = validated.slug
+    let candidate = baseSlug
+    let counter = 2
+    while (await Model.exists({ slug: candidate })) {
+      candidate = `${baseSlug}-${counter}`
+      counter += 1
+    }
+    validated.slug = candidate
   }
   const record = await Model.create(validated)
   await writeAudit(req, 'create', resource, record._id, { fields: Object.keys(input) })

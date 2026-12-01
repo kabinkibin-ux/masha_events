@@ -23,6 +23,15 @@ function formatDuration(value) {
     : `${minutes}:${String(remainder).padStart(2, '0')}`
 }
 
+function getPosterUrl(video) {
+  const posterUrl = video?.posterUrl ? resolveMediaUrl(video.posterUrl) : ''
+  if (posterUrl) return posterUrl
+
+  const videoUrl = resolveMediaUrl(video?.videoUrl)
+  if (!/^\/videos\/testimonials\/testimonial-0[1-4]\.mp4$/i.test(videoUrl)) return ''
+  return videoUrl.replace(/\.mp4$/i, '.webp')
+}
+
 function shouldAutoplay() {
   if (typeof window === 'undefined') return false
   const reducedMotion = Boolean(
@@ -74,6 +83,7 @@ export default function VideoTestimonialsSection() {
   const featured = videos[currentIndex]
   const pageCount = Math.ceil(videos.length / 4)
   const activePage = Math.floor(currentIndex / 4)
+  const featuredPoster = featured ? getPosterUrl(featured) : ''
   const thumbnails = featured
     ? Array.from({ length: Math.min(3, videos.length - 1) }, (_, offset) => (
       (currentIndex + offset + 1) % videos.length
@@ -266,6 +276,7 @@ export default function VideoTestimonialsSection() {
                 key={featured.id}
                 ref={playerRef}
                 src={featuredSourceEnabled ? resolveMediaUrl(featured.videoUrl) : undefined}
+                poster={featuredPoster || undefined}
                 preload="none"
                 playsInline
                 muted={isMuted}
@@ -331,6 +342,7 @@ export default function VideoTestimonialsSection() {
             <div className="video-testimonials-thumbnails" aria-label="More video testimonials">
               {thumbnails.map((index) => {
                 const video = videos[index]
+                const posterUrl = getPosterUrl(video)
                 return (
                   <button
                     type="button"
@@ -340,14 +352,17 @@ export default function VideoTestimonialsSection() {
                     aria-label={`Feature testimonial${video.customerName ? ` from ${video.customerName}` : ''}${video.eventType ? `, ${video.eventType}` : ''}`}
                   >
                     <span className="video-testimonials-thumbnail-image">
-                      <video
-                        src={resolveMediaUrl(video.videoUrl)}
-                        preload="metadata"
-                        muted
-                        playsInline
-                        tabIndex={-1}
-                        aria-hidden="true"
-                      />
+                      {posterUrl && (
+                        <img
+                          src={posterUrl}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          onError={(event) => {
+                            event.currentTarget.style.visibility = 'hidden'
+                          }}
+                        />
+                      )}
                       <span className="video-testimonials-thumbnail-play"><Play size={17} fill="currentColor" aria-hidden="true" /></span>
                     </span>
                     <span className="video-testimonials-thumbnail-caption">

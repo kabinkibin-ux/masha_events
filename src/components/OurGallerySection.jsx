@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom'
 import { usePublicContent, usePublicList } from '../services/publicData.js'
 import { resolveMediaUrl } from '../services/mediaUrl.js'
-import '@fontsource/cormorant-garamond/400-italic.css'
+import '@fontsource/cormorant-garamond/latin-400-italic.css'
 import './OurGallerySection.css'
-import galleryLeftPortrait from '../assets/gallery/gallery-left-portrait.png'
-import gardenDiningSetup from '../assets/gallery/garden-dining-setup.png'
-import galleryNightCateringEvent from '../assets/gallery/gallery-night-catering-event.png'
-import galleryRightLandscape from '../assets/gallery/gallery-right-landscape.png'
-import galleryRightPortrait from '../assets/gallery/gallery-right-portrait.png'
+import galleryLeftPortrait from '../assets/gallery/gallery-left-portrait.webp'
+import gardenDiningSetup from '../assets/gallery/garden-dining-setup.webp'
+import galleryNightCateringEvent from '../assets/gallery/gallery-night-catering-event.webp'
+import galleryRightLandscape from '../assets/gallery/gallery-right-landscape.webp'
+import galleryRightPortrait from '../assets/gallery/gallery-right-portrait.webp'
 
 const photos = [
   {
