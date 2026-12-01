@@ -79,15 +79,15 @@
 
 .event-category-cards {
   display: grid;
-  gap: var(--masha-section-space-desktop);
-  margin-top: 32px;
+  gap: clamp(36px, 3.5vw, 48px);
+  margin-top: 28px;
 }
 
 .event-category-card {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   align-items: center;
-  gap: clamp(32px, 5vw, 72px);
+  gap: clamp(24px, 3.5vw, 48px);
 }
 
 .event-category-card-media {
@@ -98,6 +98,7 @@
 .event-category-card-media img {
   display: block;
   width: 100%;
+  max-height: 290px;
   aspect-ratio: 1.94 / 1;
   object-fit: cover;
 }
@@ -110,9 +111,9 @@
   margin: 0;
   color: var(--masha-color-primary);
   font-family: var(--masha-font-heading);
-  font-size: clamp(36px, 3.2vw, 50px);
+  font-size: clamp(28px, 2.4vw, 36px);
   font-weight: 400;
-  line-height: 1.08;
+  line-height: 1.1;
 }
 
 .event-category-card h2 a {
@@ -128,10 +129,10 @@
 
 .event-category-card-copy > p {
   max-width: 430px;
-  margin: 16px 0 0;
+  margin: 12px 0 0;
   color: var(--masha-color-body);
   font-family: var(--masha-font-body);
-  font-size: 17px;
+  font-size: 15px;
   line-height: 1.5;
 }
 

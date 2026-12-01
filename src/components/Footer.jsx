@@ -72,8 +72,10 @@ function safeSocialUrl(value) {
   }
 }
 
+const instagramFallbackUrl = 'https://www.instagram.com/masha.events_?knvt=MTg1Yjcyd3l6bmI0Ng=='
+
 function SocialIcons({ links }) {
-  const instagramUrl = safeSocialUrl(links?.instagram)
+  const instagramUrl = safeSocialUrl(links?.instagram) || instagramFallbackUrl
   const facebookUrl = safeSocialUrl(links?.facebook)
   const whatsAppUrl = safeSocialUrl(links?.whatsapp) || whatsAppFallbackUrl
   const InstagramTag = instagramUrl ? 'a' : 'span'

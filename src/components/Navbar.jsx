@@ -72,9 +72,9 @@ export default function Navbar({ logoTargetRef, navbarRef, showHomeLogo }) {
 
         <NavLink
           to="/book-event"
-          className="hidden shrink-0 whitespace-nowrap items-center gap-2 rounded-full bg-[#063C32] px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-[#084b3e] lg:col-start-3 lg:row-start-1 lg:inline-flex lg:justify-self-end"
+          className="hidden shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-[#063C32] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#084b3e] lg:col-start-3 lg:row-start-1 lg:inline-flex lg:justify-self-end"
         >
-          <CalendarDays size={17} className="text-gold" aria-hidden="true" />
+          <CalendarDays size={15} className="text-gold" aria-hidden="true" />
           <span>Book an Event</span>
         </NavLink>
 

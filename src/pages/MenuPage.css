@@ -404,18 +404,18 @@
   margin: 0;
   color: var(--masha-color-primary);
   font-family: var(--masha-font-heading);
-  font-size: clamp(22px, 2.1vw, 30px);
+  font-size: clamp(18px, 1.55vw, 23px);
   font-weight: 500;
-  line-height: 1.12;
+  line-height: 1.15;
   overflow-wrap: anywhere;
 }
 
 .menu-dish-copy .menu-dish-price {
   max-width: 300px;
-  margin: 8px auto 0;
+  margin: 6px auto 0;
   color: var(--masha-color-gold);
   font-family: var(--masha-font-body);
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.4;
@@ -614,11 +614,12 @@
   }
 
   .menu-dish-copy h2 {
-    font-size: clamp(19px, 5.2vw, 24px);
+    font-size: clamp(16px, 4.4vw, 20px);
   }
 
-  .menu-dish-copy p {
-    font-size: 13px;
+  .menu-dish-copy p,
+  .menu-dish-copy .menu-dish-price {
+    font-size: 12.5px;
   }
 
 }
