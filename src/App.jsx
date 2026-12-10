@@ -377,7 +377,7 @@ export default function App() {
           finishAutoScroll()
           return
         }
-        const section = document.getElementById('home-story-section')
+        const section = document.getElementById('who-we-are-section')
         if (!section) {
           transitionHomeAutoScroll(sequence, 'cancelled')
           return
