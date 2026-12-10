@@ -100,9 +100,9 @@ function ReviewModal({ onClose, triggerButtonRef, onSubmitted }) {
       form.reset()
       setRating(0)
       setHoveredRating(0)
-      setMessage('Thank you! Your review has been submitted for approval.')
+      setMessage('Thank you! Your review is now published.')
       setMessageType('success')
-      await onSubmitted()
+      onSubmitted()
     } catch (error) {
       setMessage(error.message)
       setMessageType('error')
@@ -453,7 +453,7 @@ export default function TestimonialsSection() {
                 <p className="testimonials-empty">
                   {reviewsLoading
                     ? 'Loading published reviews…'
-                    : reviewsError || 'No approved client reviews yet. Submitted reviews appear after approval.'}
+                    : reviewsError || 'No client reviews yet.'}
                 </p>
                 {reviewsError && (
                   <button
@@ -513,7 +513,10 @@ export default function TestimonialsSection() {
         <ReviewModal
           onClose={closeReview}
           triggerButtonRef={reviewButtonRef}
-          onSubmitted={loadPublishedReviews}
+          onSubmitted={() => {
+            setActiveIndex(0)
+            loadPublishedReviews()
+          }}
         />
       )}
     </section>

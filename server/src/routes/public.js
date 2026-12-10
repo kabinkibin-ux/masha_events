@@ -305,15 +305,15 @@ publicRouter.post('/reviews', requireCsrf, asyncHandler(async (req, res) => {
     eventType: validated.eventType,
     rating: validated.rating,
     review: validated.review,
-    status: { $in: ['approved', 'pending'] },
+    status: 'approved',
     createdAt: { $gte: tenMinutesAgo },
   }).sort({ createdAt: -1 })
   if (existing) {
     return res.status(200).json({ data: { id: String(existing._id), status: existing.status } })
   }
-  const review = await Review.create({ ...validated, status: 'pending' })
+  const review = await Review.create({ ...validated, status: 'approved' })
   req.app.locals.notifier.notify(
-    'New website review submitted for moderation',
+    'New website review published',
     `A review was submitted by ${review.name} (${review.rating}/5).`,
   )
   return res.status(201).json({ data: { id: String(review._id), status: review.status } })
