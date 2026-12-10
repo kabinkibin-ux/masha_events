@@ -1,5 +1,9 @@
 import mongoose from 'mongoose'
 import { HttpError } from './errors.js'
+import { portfolioVideoSource } from './portfolioVideo.js'
+import { maxPricePaise, priceUnits, validPaise } from './eventPricing.js'
+import { demoGroupRates } from './demoPricing.js'
+import { optionGroups } from './customizationRules.js'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const phonePattern = /^\+?[0-9]{7,15}$/
@@ -55,12 +59,13 @@ export function validateResourceInput(modelName, input, partial = false) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new HttpError(422, 'Request body must be an object', 'validation_error')
   const allowedByModel = {
     Category: ['name', 'slug', 'displayOrder', 'isPublished'],
-    MenuItem: ['name', 'slug', 'description', 'categoryId', 'foodType', 'price', 'priceLabel', 'unit', 'image', 'isAvailable', 'isPublished', 'displayOrder'],
+    MenuItem: ['name', 'slug', 'description', 'categoryId', 'foodType', 'price', 'priceLabel', 'unit', 'eventPricePaise', 'image', 'isAvailable', 'isPublished', 'displayOrder'],
     Service: ['title', 'name', 'slug', 'description', 'action', 'modalDescription', 'details', 'image', 'alt', 'isPublished', 'displayOrder'],
-    PricingPlan: ['name', 'slug', 'description', 'inclusions', 'price', 'priceLabel', 'currency', 'unit', 'isPublished', 'displayOrder'],
+    PricingPlan: ['name', 'slug', 'description', 'inclusions', 'addOns', 'image', 'price', 'priceLabel', 'currency', 'unit', 'priceMethod', 'guestPaise', 'eventPaise', 'mealAllowancePaise', 'defaultBundleId', 'eligibleBundleIds', 'includedServiceIds', 'minimumGuests', 'allowDishExtras', 'isPublished', 'displayOrder'],
+    MealBundle: ['name', 'slug', 'description', 'image', 'dietary', 'dishIds', 'dishNames', 'pricePaise', 'minimumGuests', 'isAvailable', 'isPublished', 'displayOrder'],
     Event: ['title', 'name', 'slug', 'shortDescription', 'description', 'category', 'image', 'coverImage', 'galleryImages', 'alt', 'eventDate', 'isPublished', 'displayOrder'],
-    EventItem: ['title', 'slug', 'categoryId', 'shortDescription', 'description', 'coverImage', 'galleryImages', 'location', 'eventDate', 'displayOrder', 'isPublished'],
-    CustomizationOption: ['section', 'name', 'slug', 'description', 'category', 'dietary', 'pricingType', 'price', 'unitLabel', 'defaultQuantity', 'defaultHours', 'image', 'isAvailable', 'isPublished', 'displayOrder'],
+    EventItem: ['title', 'slug', 'categoryId', 'shortDescription', 'description', 'coverImage', 'galleryImages', 'galleryCaptions', 'videos', 'location', 'venue', 'eventDate', 'displayOrder', 'isPublished', 'status'],
+    CustomizationOption: ['section', 'name', 'slug', 'description', 'category', 'dietary', 'isUpgrade', 'menuScope', 'pricingType', 'price', 'unitLabel', 'defaultQuantity', 'defaultHours', 'eventPricePaise', 'eventPriceUnit', 'upgradePaise', 'image', 'isAvailable', 'isPublished', 'displayOrder'],
     Media: ['title', 'alt', 'description', 'altText', 'url', 'filename', 'mimeType', 'size', 'galleryPlacements', 'isPublished', 'displayOrder'],
     Content: ['key', 'title', 'value', 'image', 'altText', 'isPublished'],
     Setting: ['key', 'value', 'isPublic'],
@@ -89,6 +94,78 @@ export function validateResourceInput(modelName, input, partial = false) {
     }
   }
   if (output.categoryId && !mongoose.isValidObjectId(output.categoryId)) throw new HttpError(422, 'Invalid categoryId', 'validation_error', { categoryId: 'Invalid identifier' })
+  for (const field of ['eventPricePaise', 'guestPaise', 'eventPaise', 'mealAllowancePaise', 'upgradePaise', 'pricePaise']) {
+    if (Object.hasOwn(output, field) && output[field] !== null && !validPaise(output[field])) {
+      throw new HttpError(422, `Enter a price from 0 to ${maxPricePaise} paise.`, 'validation_error', { [field]: 'Invalid price' })
+    }
+  }
+  if (output.eventPriceUnit && !Object.hasOwn(priceUnits, output.eventPriceUnit)) throw new HttpError(422, 'Invalid price unit.', 'validation_error')
+  if (Object.hasOwn(output, 'minimumGuests') && !(output.minimumGuests === null && modelName === 'PricingPlan')
+      && (!Number.isInteger(output.minimumGuests) || output.minimumGuests < 1 || output.minimumGuests > 100000)) {
+    throw new HttpError(422, 'Minimum guests must be between 1 and 100,000.', 'validation_error')
+  }
+  if (modelName === 'MealBundle' && (!partial || Object.hasOwn(output, 'dishIds') || Object.hasOwn(output, 'dishNames'))) {
+    if (Object.hasOwn(output, 'dishNames')) {
+      if (!Array.isArray(output.dishNames) || output.dishNames.length > 30
+          || output.dishNames.some((name) => typeof name !== 'string' || !name.trim() || name.trim().length > 140)) {
+        throw new HttpError(422, 'Enter the included dishes for the meal bundle.', 'validation_error', { dishNames: 'Invalid dish list' })
+      }
+      output.dishNames = [...new Set(output.dishNames.map((name) => name.trim()))]
+    }
+    const dishNames = output.dishNames ?? []
+    if (Object.hasOwn(output, 'dishIds')) {
+      if (!Array.isArray(output.dishIds) || output.dishIds.some((id) => !mongoose.isValidObjectId(id))) {
+        throw new HttpError(422, 'Select existing dishes for the meal bundle.', 'validation_error')
+      }
+      output.dishIds = [...new Set(output.dishIds.map(String))]
+    }
+    if (!partial && !dishNames.length && !output.dishIds?.length) {
+      throw new HttpError(422, 'Select existing dishes for the meal bundle.', 'validation_error')
+    }
+    if (!dishNames.length && Object.hasOwn(output, 'dishIds') && !output.dishIds.length) {
+      throw new HttpError(422, 'Select existing dishes for the meal bundle.', 'validation_error')
+    }
+  }
+  if (Object.hasOwn(output, 'defaultBundleId')) {
+    if (typeof output.defaultBundleId !== 'string' || (output.defaultBundleId && !mongoose.isValidObjectId(output.defaultBundleId))) {
+      throw new HttpError(422, 'Select an existing default meal bundle.', 'validation_error')
+    }
+    output.defaultBundleId = output.defaultBundleId.toLowerCase()
+  }
+  if (Object.hasOwn(output, 'eligibleBundleIds')) {
+    if (!Array.isArray(output.eligibleBundleIds) || output.eligibleBundleIds.some((id) => typeof id !== 'string' || !mongoose.isValidObjectId(id))) {
+      throw new HttpError(422, 'Choose existing meal bundles for this package.', 'validation_error')
+    }
+    output.eligibleBundleIds = [...new Set(output.eligibleBundleIds.map((id) => id.toLowerCase()))]
+  }
+  if (Object.hasOwn(output, 'includedServiceIds')) {
+    if (!Array.isArray(output.includedServiceIds) || output.includedServiceIds.some((id) => !optionGroups.some((group) => group.id === id))) {
+      throw new HttpError(422, 'Choose valid included services and counters.', 'validation_error')
+    }
+    output.includedServiceIds = [...new Set(output.includedServiceIds)]
+  }
+  if (modelName === 'Setting' && output.key === 'quotation.charges') {
+    const { taxBasisPoints, feePaise, feeLabel, groupPrices } = output.value || {}
+    if (!Number.isInteger(taxBasisPoints) || taxBasisPoints < 0 || taxBasisPoints > 10000 || !validPaise(feePaise) || typeof feeLabel !== 'string' || feeLabel.length > 100) {
+      throw new HttpError(422, 'Enter a valid quotation tax and event charge.', 'validation_error')
+    }
+    output.value = { taxBasisPoints, feePaise, feeLabel: feeLabel.trim() }
+    if (groupPrices !== undefined) {
+      if (!groupPrices || typeof groupPrices !== 'object' || Array.isArray(groupPrices)
+        || Object.entries(groupPrices).some(([id, price]) => !Object.hasOwn(demoGroupRates, id) || !validPaise(price))) {
+        throw new HttpError(422, 'Enter valid customization base prices.', 'validation_error')
+      }
+      output.value.groupPrices = groupPrices
+    }
+    output.isPublic = false
+  }
+  if (modelName === 'PricingPlan' && Object.hasOwn(output, 'addOns')) {
+    if (!Array.isArray(output.addOns) || output.addOns.length > 20 ||
+        output.addOns.some((item) => typeof item !== 'string' || !item.trim() || item.trim().length > 60)) {
+      throw new HttpError(422, 'Use up to 20 add-ons of 60 characters or fewer', 'validation_error', { addOns: 'Invalid add-ons' })
+    }
+    output.addOns = [...new Set(output.addOns.map((item) => item.trim()))]
+  }
   if (modelName === 'EventItem') validateEventItem(output, partial)
   return output
 }
@@ -112,6 +189,33 @@ function validateEventItem(value, partial) {
   checkText('shortDescription', 'Short description', 500)
   checkText('description', 'Description', 6000)
   checkText('location', 'Location', 180)
+  checkText('venue', 'Venue', 180)
+  if (Object.hasOwn(value, 'status')) {
+    if (!['draft', 'published', 'unpublished', 'archived'].includes(value.status)) {
+      errors.status = 'Choose a valid publication status'
+    } else {
+      value.isPublished = value.status === 'published'
+    }
+  }
+  if (Object.hasOwn(value, 'galleryCaptions')) {
+    if (!Array.isArray(value.galleryCaptions) || value.galleryCaptions.length > 30 ||
+        value.galleryCaptions.some((caption) => typeof caption !== 'string' || caption.length > 300)) {
+      errors.galleryCaptions = 'Use up to 30 captions of 300 characters or fewer'
+    } else value.galleryCaptions = value.galleryCaptions.map((caption) => caption.trim())
+  }
+  if (Object.hasOwn(value, 'videos')) {
+    if (!Array.isArray(value.videos) || value.videos.length > 20 || value.videos.some((video) => (
+      typeof video?.url !== 'string' || video.url.length > 1000 || !portfolioVideoSource(video.url) ||
+      (video.title !== undefined && (typeof video.title !== 'string' || video.title.length > 180)) ||
+      (video.thumbnail && (typeof video.thumbnail !== 'string' || video.thumbnail.length > 1000 || !isImageUrl(video.thumbnail)))
+    ))) {
+      errors.videos = 'Use up to 20 MP4, WebM or supported YouTube links with valid thumbnails'
+    } else {
+      value.videos = value.videos.map(({ url, title, thumbnail }) => ({
+        url: url.trim(), title: title?.trim() || '', thumbnail: thumbnail?.trim() || '',
+      }))
+    }
+  }
 
   if (!Object.hasOwn(value, 'categoryId')) {
     if (!partial) errors.categoryId = 'Select an event category'

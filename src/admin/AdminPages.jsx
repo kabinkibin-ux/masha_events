@@ -1,23 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { CalendarDays, Download, Eye, EyeOff, LoaderCircle, Pencil, Play, Plus, RefreshCw, Search, Trash2, Upload, Video } from 'lucide-react'
 import { apiRequest } from '../services/api.js'
 import { resolveMediaUrl } from '../services/mediaUrl.js'
 import AdminMediaPicker, { AdminMediaMultiPicker } from './AdminMediaPicker.jsx'
 import AdminContentCard from './AdminContentCard.jsx'
+import AdminOurWorks, { loadPortfolioRecords } from './AdminOurWorks.jsx'
+import { foodPreferences, optionGroups, serviceGroups, counterGroups, resolveOptionGroup } from '../../server/src/lib/customizationRules.js'
+import { formatPaise, packagePriceParts, priceUnits, validPaise } from '../../server/src/lib/eventPricing.js'
+import { defaultPackages } from '../../server/src/lib/defaultPackages.js'
+import { demoGroupRates } from '../../server/src/lib/demoPricing.js'
+import EventQuoteSummary from '../components/EventQuoteSummary.jsx'
 import {
   eventCategoryImages,
-  legacyEventCategoryImages,
-  legacyServiceImages,
   serviceImages,
 } from '../services/defaultImageAssets.js'
-import {
-  additionalServices as defaultAdditionalServices,
-  cateringOptions as defaultCateringOptions,
-  eventTypes as defaultEventTypes,
-  foodCategories as defaultFoodCategories,
-  foodItems as defaultFoodItems,
-} from '../data/customizationData.js'
 import galleryLeftPortrait from '../assets/gallery/gallery-left-portrait.webp'
 import gardenDiningSetup from '../assets/gallery/garden-dining-setup.webp'
 import galleryNightCateringEvent from '../assets/gallery/gallery-night-catering-event.webp'
@@ -330,17 +327,7 @@ export function AdminDashboard() {
     setLoading(true)
     setError('')
     try {
-      let data = await apiRequest('/admin/dashboard')
-      const photoCount = Number(data?.stats?.galleryPhotos ?? data?.statistics?.galleryPhotos ?? 0)
-      if (photoCount === 0 && !window.localStorage.getItem('masha_gallery_seeded_v1')) {
-        window.localStorage.setItem('masha_gallery_seeded_v1', '1')
-        const createdEvents = await ensureGalleryDefaults('events-gallery').catch(() => 0)
-        const createdHome = await ensureGalleryDefaults('home-gallery').catch(() => 0)
-        if (createdEvents > 0 || createdHome > 0) {
-          data = await apiRequest('/admin/dashboard')
-        }
-      }
-      setDashboard(data)
+      setDashboard(await apiRequest('/admin/dashboard'))
     } catch (requestError) {
       setError(pageError(requestError))
     } finally {
@@ -353,9 +340,8 @@ export function AdminDashboard() {
   const stats = dashboard?.stats || dashboard?.statistics || {}
   const overviewCards = [
     { label: 'Gallery photos', count: stats.galleryPhotos, href: '/admin/media', action: 'Manage' },
-    { label: 'Menu items', count: stats.menuItems, href: '/admin/menu', action: 'Manage' },
     { label: 'Services', count: stats.services, href: '/admin/services', action: 'Manage' },
-    { label: 'Pricing packages', count: stats.pricingPackages, href: '/admin/services?tab=pricing', action: 'Manage' },
+    { label: 'Pricing packages', count: defaultPackages.length, href: '/admin/services?tab=pricing', action: 'Manage' },
     { label: 'Enquiries', count: stats.totalEnquiries ?? stats.totalBookings, href: '/admin/enquiries', action: 'View enquiries' },
     { label: 'Customer reviews', count: stats.reviewCount, href: '/admin/reviews', action: 'Manage reviews' },
   ]
@@ -384,9 +370,8 @@ export function AdminDashboard() {
         <section className="admin-quick-actions" aria-label="Quick actions">
           <strong>Quick Actions:</strong>
           <Link to="/admin/media">+ Gallery Photo</Link>
-          <Link to="/admin/menu?new=1">+ Menu Dish</Link>
           <Link to="/admin/services?new=1">+ Service</Link>
-          <Link to="/admin/services?tab=pricing&new=1">+ Pricing Package</Link>
+          <Link to="/admin/services?tab=pricing">Manage Package Pricing</Link>
         </section>
       )}
     </>
@@ -394,13 +379,67 @@ export function AdminDashboard() {
 }
 
 const enquiryStatuses = ['New', 'Contacted', 'Quoted', 'Confirmed', 'Completed', 'Cancelled']
+
+function CustomizationEnquiryDetails({ plan }) {
+  const meals = plan.meals || (plan.meal ? [plan.meal] : [])
+  const includedDishIds = new Set(meals.flatMap(({ dishes }) => dishes.map(({ id }) => id)))
+  const serviceText = (services) => services.map(({ name, level, items }) => [
+    name,
+    level && level !== 'Included' ? `(${level})` : '',
+    items.length ? `· ${items.map((item) => item.name).join(', ')}` : '',
+  ].filter(Boolean).join(' '))
+  const groups = [
+    ['Contact preference', [plan.contactMethod]],
+    ['Venue and serving time', [plan.location, plan.servingTime]],
+    ['Selected package', [plan.packageName]],
+    ['Food menu', [foodPreferences[plan.foodPreference], ...meals.flatMap(({ name, dishes }) => [name, ...dishes.map((dish) => dish.name)]),
+      ...(plan.dishes || []).filter(({ id }) => !includedDishIds.has(id)).map(({ name }) => name), plan.foodNotes]],
+    ['Included services', serviceText(plan.included.filter(({ id }) => !id.endsWith('-counter')))],
+    ['Optional add-ons', serviceText(plan.addOns.filter(({ id }) => !id.endsWith('-counter')))],
+    ['Service upgrades', serviceText(plan.upgrades)],
+    ['Counter preferences', serviceText(plan.counters.map((counter) => ({
+      ...counter, level: counter.included ? 'In package' : 'Optional add-on',
+    })))],
+    ['Special requirements', [plan.eventNotes, plan.staffNotes, plan.serviceNotes, plan.counterNotes, plan.instructions]],
+  ]
+
+  return groups.map(([title, entries]) => (
+    <section className="admin-enquiry-message" key={title}>
+      <h3>{title}</h3>
+      {entries.some(Boolean) ? <ul>{entries.filter(Boolean).map((entry, index) => <li key={index}>{entry}</li>)}</ul> : <p>None</p>}
+    </section>
+  ))
+}
+
 const displayEnquiryStatus = (status) => {
   const value = String(status || 'new').toLowerCase()
   const match = enquiryStatuses.find((item) => item.toLowerCase() === value)
   return match || enquiryStatuses[0]
 }
 
-export function AdminEnquiries({
+function AdminCustomizationEnquiries() {
+  return <AdminEnquiries sourceFilter="customization" pageEyebrow="CUSTOMIZATION ENQUIRIES"
+    pageTitle="Customization enquiries" pageDescription="Review custom event plans and manage their status." />
+}
+
+export function AdminEventEnquiries() {
+  const [query, setQuery] = useSearchParams()
+  const customization = query.get('tab') === 'customization'
+
+  return (
+    <div className="admin-page">
+      <div className="admin-tabs" role="tablist" aria-label="Enquiry views">
+        <button type="button" role="tab" aria-selected={!customization} onClick={() => setQuery({})}>All Enquiries</button>
+        <button type="button" role="tab" aria-selected={customization} onClick={() => setQuery({ tab: 'customization' })}>
+          Customization Enquiries
+        </button>
+      </div>
+      {customization ? <AdminCustomizationEnquiries /> : <AdminEnquiries />}
+    </div>
+  )
+}
+
+function AdminEnquiries({
   sourceFilter = '',
   pageEyebrow = 'BOOKING MANAGEMENT',
   pageTitle = 'Event enquiries',
@@ -417,24 +456,38 @@ export function AdminEnquiries({
   const [selected, setSelected] = useState(null)
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const [downloadingId, setDownloadingId] = useState(null)
+  const listRequest = useRef(0)
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError('')
-    const query = new URLSearchParams({ page: String(page), limit: '20' })
+  const enquiryQuery = useCallback(() => {
+    const query = new URLSearchParams()
     if (search.trim()) query.set('search', search.trim())
     if (sourceFilter) query.set('source', sourceFilter)
     Object.entries(filters).forEach(([key, value]) => { if (value) query.set(key, value) })
+    return query
+  }, [search, filters, sourceFilter])
+
+  const load = useCallback(async () => {
+    const request = ++listRequest.current
+    setLoading(true)
+    setError('')
+    const query = enquiryQuery()
+    query.set('page', String(page))
+    query.set('limit', '20')
     try {
       const data = await apiRequest(`/admin/enquiries?${query}`)
+      if (request !== listRequest.current) return
+      const pages = Math.max(1, Number(data?.pages || data?.totalPages) || 1)
+      if (page > pages) setPage(pages)
       setItems(getList(data))
-      setTotalPages(Math.max(1, Number(data?.pages || data?.totalPages) || 1))
+      setTotalPages(pages)
     } catch (requestError) {
-      setError(pageError(requestError))
+      if (request === listRequest.current) setError(pageError(requestError))
     } finally {
-      setLoading(false)
+      if (request === listRequest.current) setLoading(false)
     }
-  }, [page, search, filters, sourceFilter])
+  }, [page, enquiryQuery])
 
   useEffect(() => { load() }, [load])
 
@@ -486,17 +539,48 @@ export function AdminEnquiries({
     }
   }
 
-  const exportCsv = () => {
-    const columns = ['name', 'phone', 'email', 'eventType', 'eventDate', 'guestCount', 'status', 'createdAt', 'requirements']
-    const quote = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`
-    const csv = [columns.join(','), ...items.map((item) => columns.map((key) => quote(item[key])).join(','))].join('\r\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'event-enquiries.csv'
-    link.click()
-    URL.revokeObjectURL(url)
+  const downloadPdf = async (item) => {
+    const id = getRecordId(item)
+    setDownloadingId(id)
+    setError('')
+    try {
+      const pdf = await apiRequest(`/admin/enquiries/${encodeURIComponent(id)}/pdf`, { responseType: 'pdf' })
+      const url = URL.createObjectURL(pdf)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `event-enquiry-${id}.pdf`
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (requestError) {
+      setError(pageError(requestError))
+    } finally {
+      setDownloadingId(null)
+    }
+  }
+
+  const exportCsv = async () => {
+    setExporting(true)
+    setError('')
+    try {
+      const records = await loadPricingRecords(`/admin/enquiries?${enquiryQuery()}`)
+      const columns = ['name', 'phone', 'email', 'eventType', 'eventDate', 'guestCount', 'status', 'createdAt', 'requirements']
+      const quote = (value) => {
+        const text = String(value ?? '')
+        const safe = /^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(text) ? `'${text}` : text
+        return `"${safe.replaceAll('"', '""')}"`
+      }
+      const csv = [columns.join(','), ...records.map((item) => columns.map((key) => quote(item[key])).join(','))].join('\r\n')
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'event-enquiries.csv'
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (requestError) {
+      setError(pageError(requestError))
+    } finally {
+      setExporting(false)
+    }
   }
 
   return (
@@ -507,7 +591,7 @@ export function AdminEnquiries({
         description={selected ? '' : pageDescription}
         actions={selected
           ? <button className="admin-secondary-button" type="button" onClick={() => { setSelected(null); setNotes(''); setSuccess('') }}>Back to enquiries</button>
-          : <button className="admin-secondary-button" type="button" onClick={exportCsv} disabled={!items.length}><Download size={16} /> Export CSV</button>}
+          : <button className="admin-secondary-button" type="button" onClick={exportCsv} disabled={!items.length || exporting}><Download size={16} /> {exporting ? 'Exporting…' : 'Export CSV'}</button>}
       />
       <Notice error={error} success={success} />
       {selected ? (
@@ -549,10 +633,17 @@ export function AdminEnquiries({
             </label>
           </section>
 
-          <section className="admin-enquiry-message">
-            <h3>Original customer message:</h3>
-            <p>{selected.requirements || 'No additional message was provided.'}</p>
-          </section>
+          {selected.customization ? (
+            <>
+              <CustomizationEnquiryDetails plan={selected.customization} />
+              <EventQuoteSummary quotation={selected.customization.quotation} itemized />
+            </>
+          ) : (
+            <section className="admin-enquiry-message">
+              <h3>Original customer message:</h3>
+              <p>{selected.requirements || 'No additional message was provided.'}</p>
+            </section>
+          )}
 
           <form className="admin-enquiry-notes" onSubmit={updateEnquiry}>
             <label htmlFor="enquiry-private-notes">
@@ -576,7 +667,7 @@ export function AdminEnquiries({
       ) : (
         <section className="admin-panel">
           <form className="admin-filter-bar" onSubmit={(event) => { event.preventDefault(); setPage(1); load() }}>
-            <label className="admin-field admin-filter-search"><span>Search enquiries</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, phone, email…" /></label>
+            <label className="admin-field admin-filter-search"><span>Search enquiries</span><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} placeholder="Name, phone, email…" /></label>
             <label className="admin-field"><span>Status</span><select value={filters.status} onChange={(event) => { setFilters({ ...filters, status: event.target.value }); setPage(1) }}><option value="">All statuses</option>{enquiryStatuses.map((status) => <option key={status}>{status}</option>)}</select></label>
             <label className="admin-field"><span>Event type</span><input value={filters.eventType} onChange={(event) => { setFilters({ ...filters, eventType: event.target.value }); setPage(1) }} placeholder="Any event" /></label>
             <label className="admin-field"><span>Event date</span><input type="date" value={filters.eventDate} onChange={(event) => { setFilters({ ...filters, eventDate: event.target.value }); setPage(1) }} /></label>
@@ -601,6 +692,10 @@ export function AdminEnquiries({
                       <td><span className={`admin-status admin-enquiry-status--${status.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{status}</span></td>
                       <td className="admin-row-actions">
                         <button className="admin-view-notes-button" type="button" onClick={() => openDetails(item)}>View &amp; Notes</button>
+                        <button type="button" disabled={downloadingId !== null} onClick={() => downloadPdf(item)}
+                          aria-label={`Download PDF for ${item.name || item.customerName || 'this enquiry'}`}>
+                          <Download size={16} aria-hidden="true" /> {downloadingId === getRecordId(item) ? 'Downloading…' : 'PDF'}
+                        </button>
                         <button className="admin-delete-enquiry-button" type="button" aria-label={`Delete enquiry from ${item.name || 'customer'}`} onClick={() => deleteEnquiry(item)}><Trash2 size={16} /></button>
                       </td>
                     </tr>
@@ -639,17 +734,20 @@ export function AdminReviews() {
   const [videoPlaybackError, setVideoPlaybackError] = useState('')
   const videoFileInput = useRef(null)
   const videoSelection = useRef(0)
+  const reviewRequest = useRef(0)
 
   const load = useCallback(async () => {
+    const request = ++reviewRequest.current
     setLoading(true)
     setError('')
     try {
-      const data = await apiRequest(`/admin/reviews?status=${encodeURIComponent(status)}`)
-      setItems(getList(data))
+      const query = status ? `?status=${encodeURIComponent(status)}` : ''
+      const records = await loadPricingRecords(`/admin/reviews${query}`)
+      if (request === reviewRequest.current) setItems(records)
     } catch (requestError) {
-      setError(pageError(requestError))
+      if (request === reviewRequest.current) setError(pageError(requestError))
     } finally {
-      setLoading(false)
+      if (request === reviewRequest.current) setLoading(false)
     }
   }, [status])
 
@@ -782,7 +880,7 @@ export function AdminReviews() {
 
   return (
     <>
-      <PageIntro eyebrow="CUSTOMER FEEDBACK" title="Customer reviews" description="New reviews appear on the homepage as soon as they are submitted. Use Hide to remove a review from public view." />
+      <PageIntro eyebrow="CUSTOMER FEEDBACK" title="Customer reviews" description="New text reviews appear here as Pending. Publish them to show them on the homepage, or use Hide to remove them from public view." />
       <div className="admin-tabs" role="tablist" aria-label="Customer review type">
         <button type="button" role="tab" aria-selected={activeTab === 'text'} onClick={() => setActiveTab('text')}>Text Reviews</button>
         <button type="button" role="tab" aria-selected={activeTab === 'videos'} onClick={() => setActiveTab('videos')}>Video Reviews</button>
@@ -804,7 +902,7 @@ export function AdminReviews() {
                     <button type="button" className="admin-danger-link" onClick={() => remove(item)}><Trash2 size={15} /> Delete</button>
                   </div>
                 </article>
-              )) : <p className="admin-empty-state">No reviews found for this status.</p>}
+              )) : !error && <p className="admin-empty-state">{status ? 'No reviews found for this status.' : 'No customer reviews have been submitted yet.'}</p>}
             </div>
           </section>
         </>
@@ -960,13 +1058,13 @@ function AdminCrud({
   startWithNew = false,
   modalForNew = false,
   recordActions,
-  extraActions,
   cardImageField,
   cardFallbackImages,
-  cardLegacyImages,
   cardSecondary,
   cardStatus,
   cardOnlyWithImage = false,
+  fixedRecords = false,
+  optionGroupsFilter,
 }) {
   const fetchEndpoint = listEndpoint || endpoint
   const [items, setItems] = useState([])
@@ -976,43 +1074,25 @@ function AdminCrud({
   const [success, setSuccess] = useState('')
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState({})
-  const imageReconciliationRequests = useRef(new Map())
-
   const load = useCallback(async () => {
     setLoading(true)
     setError('')
     try {
-      const records = getList(await apiRequest(fetchEndpoint))
-      setItems(records)
-      if (cardImageField && cardFallbackImages) {
-        for (const item of records) {
-          const fallbackImage = cardFallbackImages[item.slug]
-          const savedImage = item[cardImageField] || (cardImageField === 'coverImage' ? item.image : '')
-          const legacyImage = cardLegacyImages?.[item.slug]
-          const id = getRecordId(item)
-          if (!fallbackImage || (savedImage && savedImage !== legacyImage) || !id) continue
-
-          let request = imageReconciliationRequests.current.get(id)
-          if (!request) {
-            const body = cardImageField === 'coverImage'
-              ? { coverImage: fallbackImage, image: fallbackImage }
-              : { [cardImageField]: fallbackImage }
-            request = apiRequest(`${endpoint}/${id}`, { method: 'PATCH', body })
-              .finally(() => imageReconciliationRequests.current.delete(id))
-            imageReconciliationRequests.current.set(id, request)
-          }
-          const updated = await request
-          setItems((current) => current.map((record) => (
-            getRecordId(record) === id ? { ...record, ...updated } : record
-          )))
-        }
+      if (optionGroupsFilter) {
+        const lists = await Promise.all(['catering', 'additional'].map((section) => (
+          loadPricingRecords(`/admin/customization-options?section=${section}`)
+        )))
+        setItems(lists.flat().map((item) => ({ ...item, category: resolveOptionGroup(item) }))
+          .filter((item) => optionGroupsFilter.some(({ id }) => id === item.category)))
+      } else {
+        setItems(fixedRecords ? getList(await apiRequest(fetchEndpoint)) : await loadPricingRecords(fetchEndpoint))
       }
     } catch (requestError) {
       setError(pageError(requestError))
     } finally {
       setLoading(false)
     }
-  }, [cardFallbackImages, cardImageField, cardLegacyImages, endpoint, fetchEndpoint])
+  }, [fetchEndpoint, fixedRecords, optionGroupsFilter])
 
   useEffect(() => { load() }, [load])
 
@@ -1040,6 +1120,8 @@ function AdminCrud({
       if (entry.name === 'image' && !value) value = item.coverImage || item.imageUrl || item.url || ''
       if (entry.type === 'checkbox') return [entry.name, Boolean(value)]
       if (entry.type === 'number') return [entry.name, value ?? '']
+      if (entry.type === 'money') return [entry.name, value == null ? '' : value / 100]
+      if (entry.type === 'multi') return [entry.name, value ?? []]
       if (entry.type === 'list' || entry.type === 'media-list') return [entry.name, Array.isArray(value) ? value.join(', ') : value || '']
       if (entry.type === 'select') {
         const option = entry.options?.find((choice) => choice.value === value || choice.label === value)
@@ -1052,7 +1134,8 @@ function AdminCrud({
   }
 
   const handleFieldChange = (fieldName, value) => {
-    setForm((current) => ({ ...current, [fieldName]: value }))
+    const entry = fields.find(({ name }) => name === fieldName)
+    setForm((current) => ({ ...current, [fieldName]: value, ...entry?.dependentValues?.(current, value) }))
   }
 
   const save = async (event) => {
@@ -1064,7 +1147,9 @@ function AdminCrud({
       ...(fixedPayload || {}),
       ...Object.fromEntries(fields.map((entry) => {
         let value = form[entry.name]
-        if (entry.type === 'number') value = value === '' ? undefined : Number(value)
+        if (entry.type === 'number') value = value === '' ? (entry.nullable ? null : undefined) : Number(value)
+        if (entry.type === 'money') value = value === '' || value === undefined ? null : Math.round(Number(value) * 100)
+        if (entry.type === 'multi') value = Array.isArray(value) ? value : []
         if (entry.type === 'checkbox') value = Boolean(value)
         if (entry.type === 'list' || entry.type === 'media-list') value = String(value || '').split(',').map((part) => part.trim()).filter(Boolean)
         return [entry.name, value]
@@ -1123,7 +1208,7 @@ function AdminCrud({
   }
 
   const displayName = (item) => item.name || item.title || item.label || item.key || item.slug || getRecordId(item)
-  const secondary = (item) => item.description || item.eventType || item.category || item.status || ''
+  const secondary = (item) => cardSecondary?.(item) ?? (item.description || item.eventType || item.category || item.status || '')
   const imageRecords = cardOnlyWithImage
     ? items.filter((item) => item[cardImageField])
     : items
@@ -1138,7 +1223,7 @@ function AdminCrud({
           <div><strong>{displayName(item)}</strong><span>{secondary(item)}</span></div>
           <div className="admin-record-actions">
             {recordActions?.(item)}
-            {fields.some((f) => f.name === 'isPublished') && (
+            {!fixedRecords && fields.some((f) => f.name === 'isPublished') && (
               <button
                 type="button"
                 aria-label={`${item.isPublished ? 'Unpublish' : 'Publish'} ${displayName(item)}`}
@@ -1149,7 +1234,7 @@ function AdminCrud({
               </button>
             )}
             <button type="button" aria-label={`Edit ${displayName(item)}`} onClick={() => startEdit(item)}><Pencil size={15} /></button>
-            <button type="button" aria-label={`Delete ${displayName(item)}`} onClick={() => remove(item)}><Trash2 size={15} /></button>
+            {!fixedRecords && <button type="button" aria-label={`Delete ${displayName(item)}`} onClick={() => remove(item)}><Trash2 size={15} /></button>}
           </div>
         </li>
       ))}
@@ -1165,16 +1250,17 @@ function AdminCrud({
   const editorIsModal = Boolean(editing || modalForNew)
   const editorPanel = (
     <section className="admin-panel">
-      <div className="admin-panel-heading"><div><p className="admin-eyebrow">{editing ? 'EDIT RECORD' : 'NEW RECORD'}</p><h3 id="admin-crud-editor-heading">{editing ? `Edit ${singular}` : `Add ${singular}`}</h3></div><button className="admin-text-button" data-admin-modal-close={editorIsModal ? 'true' : undefined} type="button" onClick={closeEditor}>{editorIsModal ? 'Close' : 'Cancel'}</button></div>
+      <div className="admin-panel-heading"><div><p className="admin-eyebrow">{editing ? 'EDIT RECORD' : 'NEW RECORD'}</p><h3 id="admin-crud-editor-heading">{editing ? `Edit ${fixedRecords ? displayName(editing) : singular}` : `Add ${singular}`}</h3></div><button className="admin-text-button" data-admin-modal-close={editorIsModal ? 'true' : undefined} type="button" onClick={closeEditor}>{editorIsModal ? 'Close' : 'Cancel'}</button></div>
       <Notice error={error} />
       <form className="admin-form" onSubmit={save}>
-        {fields.map((entry) => (
+        {fields.filter((entry) => (editing || !entry.editOnly) && (!entry.when || entry.when(form))).map((entry) => (
           entry.type === 'checkbox' ? (
             <label className="admin-check-field" key={entry.name}><input type="checkbox" checked={Boolean(form[entry.name])} onChange={(event) => handleFieldChange(entry.name, event.target.checked)} /><span>{entry.label}</span></label>
           ) : entry.type === 'media' ? (
             <div className={`admin-field${entry.wide ? ' admin-field--wide' : ''}`} key={entry.name}>
               <AdminMediaPicker
                 label={entry.label || 'Select Image'}
+                uploadEndpoint={entry.uploadEndpoint}
                 value={form[entry.name] ?? ''}
                 onChange={(value) => handleFieldChange(entry.name, value)}
                 required={entry.required}
@@ -1201,10 +1287,15 @@ function AdminCrud({
               <span>{entry.label}</span>
               {entry.type === 'textarea' || entry.type === 'list' ? (
                 <textarea rows={entry.rows || 3} maxLength={entry.maxLength} required={entry.required} placeholder={entry.placeholder || (entry.type === 'list' ? 'Separate values with commas' : '')} value={form[entry.name] ?? ''} onChange={(event) => handleFieldChange(entry.name, event.target.value)} />
+              ) : entry.type === 'multi' ? (
+                <select multiple size={8} value={form[entry.name] || []} required={entry.required}
+                  onChange={(event) => handleFieldChange(entry.name, Array.from(event.target.selectedOptions, (option) => option.value))}>
+                  {entry.options.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                </select>
               ) : entry.type === 'select' ? (
-                <select value={form[entry.name] ?? ''} required={entry.required} onChange={(event) => handleFieldChange(entry.name, event.target.value)}><option value="">Select…</option>{entry.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
+                <select value={form[entry.name] ?? ''} required={entry.required} onChange={(event) => handleFieldChange(entry.name, event.target.value)}><option value="">Select…</option>{(entry.optionsFor?.(form) ?? entry.options)?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
               ) : (
-                <input type={entry.type === 'number' ? 'number' : 'text'} min={entry.min} max={entry.max} maxLength={entry.maxLength} required={entry.required} placeholder={entry.placeholder || ''} value={form[entry.name] ?? ''} onChange={(event) => handleFieldChange(entry.name, event.target.value)} />
+                <input type={['number', 'money'].includes(entry.type) ? 'number' : 'text'} step={entry.type === 'money' ? '0.01' : undefined} min={entry.type === 'money' ? 0 : entry.min} max={entry.type === 'money' ? 10000000 : entry.max} maxLength={entry.maxLength} required={entry.required} placeholder={entry.placeholder || ''} value={form[entry.name] ?? ''} onChange={(event) => handleFieldChange(entry.name, event.target.value)} />
               )}
             </label>
           )
@@ -1220,14 +1311,11 @@ function AdminCrud({
         eyebrow="CONTENT MANAGEMENT"
         title={title}
         description={description}
-        actions={
-          <>
-            {extraActions?.({ items, reload: load, setError, setSuccess })}
-            <button className="admin-primary-button" type="button" onClick={startNew}>
-              <Plus size={17} /> {addLabel || `Add ${singular}`}
-            </button>
-          </>
-        }
+        actions={!fixedRecords && (
+          <button className="admin-primary-button" type="button" onClick={startNew}>
+            <Plus size={17} /> {addLabel || `Add ${singular}`}
+          </button>
+        )}
       />
       <Notice error={Object.keys(form).length ? '' : error} success={success} />
       <div className={`admin-crud-layout${cardImageField ? ' admin-crud-layout--image-cards' : ''}`}>
@@ -1247,7 +1335,7 @@ function AdminCrud({
                       status={cardStatus?.(item)}
                     >
                       {recordActions?.(item)}
-                      {fields.some((f) => f.name === 'isPublished') && (
+                      {!fixedRecords && fields.some((f) => f.name === 'isPublished') && (
                         <button
                           type="button"
                           aria-label={`${item.isPublished ? 'Unpublish' : 'Publish'} ${displayName(item)}`}
@@ -1258,7 +1346,7 @@ function AdminCrud({
                         </button>
                       )}
                       <button type="button" aria-label={`Edit ${displayName(item)}`} onClick={() => startEdit(item)}><Pencil size={15} /><span>Edit</span></button>
-                      <button type="button" aria-label={`Delete ${displayName(item)}`} onClick={() => remove(item)}><Trash2 size={15} /><span>Delete</span></button>
+                      {!fixedRecords && <button type="button" aria-label={`Delete ${displayName(item)}`} onClick={() => remove(item)}><Trash2 size={15} /><span>Delete</span></button>}
                     </AdminContentCard>
                   ))}
                 </ul>
@@ -1277,84 +1365,6 @@ function AdminCrud({
   )
 }
 
-const menuItemFields = [
-  field('name', 'Item name', 'text', { required: true }),
-  field('categoryId', 'Category', 'select', { required: true, options: [] }),
-  field('foodType', 'Food type', 'select', { required: true, defaultValue: 'other', options: [
-    { value: 'veg', label: 'Veg' },
-    { value: 'non-veg', label: 'Non-Veg' },
-    { value: 'vegan', label: 'Vegan' },
-    { value: 'other', label: 'Other' },
-  ] }),
-  field('price', 'Price (INR)', 'number', { min: 0 }),
-  field('unit', 'Price unit (e.g. plate, guest)', 'text'),
-  field('priceLabel', 'Custom price label (optional)', 'text'),
-  field('image', 'Image', 'media', { required: true, wide: true }),
-  field('isPublished', 'Published', 'checkbox', { defaultValue: true }),
-]
-
-const categoryFields = [
-  field('name', 'Category name', 'text', { required: true }),
-]
-
-export function AdminMenu() {
-  const [tab, setTab] = useState(new URLSearchParams(window.location.search).get('tab') || 'items')
-  const startWithNew = new URLSearchParams(window.location.search).get('new') === '1'
-  const [categories, setCategories] = useState([])
-  const [categoryError, setCategoryError] = useState('')
-
-  useEffect(() => {
-    apiRequest('/admin/categories')
-      .then((data) => setCategories(getList(data)))
-      .catch((requestError) => setCategoryError(pageError(requestError)))
-  }, [])
-
-  const itemFields = menuItemFields.map((entry) => (
-    entry.name === 'categoryId'
-      ? {
-        ...entry,
-        options: categories.map((category) => ({
-          value: category._id || category.id || category.slug,
-          label: category.name,
-        })),
-      }
-      : entry
-  ))
-
-  return (
-    <div className="admin-page">
-      <div className="admin-tabs" role="tablist" aria-label="Menu management">
-        <button type="button" role="tab" aria-selected={tab === 'items'} onClick={() => setTab('items')}>Menu items</button>
-        <button type="button" role="tab" aria-selected={tab === 'categories'} onClick={() => setTab('categories')}>Categories</button>
-      </div>
-      {tab === 'items' && <Notice error={categoryError} />}
-      {tab === 'categories' ? (
-        <AdminCrud title="Menu categories" description="Maintain the existing menu category structure." endpoint="/admin/categories" fields={categoryFields} singular="category" />
-      ) : (
-        <AdminCrud
-          title="Menu items"
-          description="Manage published dishes and select existing or uploaded photographs."
-          endpoint="/admin/menu"
-          fields={itemFields}
-          singular="menu item"
-          startWithNew={startWithNew}
-          modalForNew
-          cardImageField="image"
-          cardSecondary={(item) => {
-            const category = categories.find((entry) => getRecordId(entry) === String(item.categoryId))
-            const priceText = item.priceLabel
-              || (item.price !== undefined && item.price !== null && item.price !== ''
-                ? `₹${Number(item.price).toLocaleString('en-IN')}${item.unit ? ` / ${item.unit}` : ''}`
-                : '')
-            return [category?.name || item.categoryName, item.foodType, priceText].filter(Boolean).join(' · ')
-          }}
-          cardStatus={(item) => item.isPublished ? 'Published' : 'Unpublished'}
-        />
-      )}
-    </div>
-  )
-}
-
 const serviceFields = [
   field('name', 'Service name', 'text', { required: true }),
   field('description', 'Description', 'textarea', { wide: true, maxLength: 1500 }),
@@ -1364,28 +1374,173 @@ const serviceFields = [
 ]
 
 const pricingFields = [
-  field('name', 'Package name', 'text', { required: true }),
-  field('price', 'Price (INR)', 'number', { min: 0, required: true }),
-  field('currency', 'Currency code', 'text', { required: true }),
-  field('unit', 'Pricing unit', 'text'),
-  field('description', 'Description', 'textarea', { wide: true, maxLength: 1000 }),
-  field('inclusions', 'Included services (comma-separated)', 'list', { wide: true }),
-  field('isPublished', 'Published', 'checkbox', { defaultValue: true }),
+  field('image', 'Package photograph', 'media', { wide: true }),
+  field('priceMethod', 'Pricing method', 'select', { options: [
+    { value: 'per-guest', label: 'Per guest' }, { value: 'per-event', label: 'Fixed event price' },
+    { value: 'combined', label: 'Per guest plus fixed event charges' },
+  ] }),
+  field('guestPaise', 'Starting price per guest (₹)', 'money', {
+    required: true,
+    when: ({ priceMethod }) => ['per-guest', 'combined'].includes(priceMethod),
+  }),
+  field('eventPaise', 'Fixed event charge (₹)', 'money', {
+    required: true,
+    when: ({ priceMethod }) => ['per-event', 'combined'].includes(priceMethod),
+  }),
+  field('mealAllowancePaise', 'Included meal allowance per guest (₹)', 'money', { placeholder: 'Defaults to the included bundle rate' }),
+  field('minimumGuests', 'Minimum guests', 'number', { min: 1, max: 100000, nullable: true }),
+  field('isPublished', 'Available for customization', 'checkbox', { defaultValue: true }),
 ]
 
+async function loadPricingRecords(endpoint) {
+  const records = []
+  for (let page = 1; ; page += 1) {
+    const [path, search] = endpoint.split('?')
+    const query = new URLSearchParams(search)
+    query.set('limit', '100')
+    query.set('page', String(page))
+    const batch = getList(await apiRequest(`${path}?${query}`))
+    records.push(...batch)
+    if (batch.length < 100) return records
+  }
+}
+
+function CataloguePricingPanel({ kind }) {
+  const [records, setRecords] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    setError('')
+    loadPricingRecords(kind === 'packages' ? '/admin/meal-bundles' : '/admin/menu')
+      .then((items) => { if (active) setRecords(items) })
+      .catch((failure) => { if (active) setError(pageError(failure)) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [kind])
+
+  if (loading) return <LoadingLine />
+  if (error) return <Notice error={error} />
+
+  const options = records.map((item) => ({ value: getRecordId(item), label: item.foodType ? `${item.name} (${item.foodType})` : item.name }))
+  const fields = kind === 'packages'
+    ? [
+      ...pricingFields,
+      field('includedServiceIds', 'Included services and counters', 'multi', {
+        wide: true, options: optionGroups.map(({ id, name }) => ({ value: id, label: name })),
+      }),
+      field('eligibleBundleIds', 'Eligible meal bundles', 'multi', {
+        wide: true, options,
+        dependentValues: (current, ids) => ({ defaultBundleId: ids.includes(current.defaultBundleId) ? current.defaultBundleId : '' }),
+      }),
+      field('defaultBundleId', 'Default meal bundle', 'select', {
+        optionsFor: ({ eligibleBundleIds }) => options.filter(({ value }) => eligibleBundleIds?.includes(value)),
+      }),
+    ]
+    : [
+      field('name', 'Bundle name', 'text', { required: true }),
+      field('description', 'Short description', 'textarea', { wide: true, maxLength: 500, required: true }),
+      field('image', 'Meal photograph', 'media', { wide: true }),
+      field('dietary', 'Meal classification', 'select', { required: true, options: [
+        { value: 'vegetarian', label: 'Vegetarian' }, { value: 'non-vegetarian', label: 'Non-Vegetarian' },
+      ] }),
+      field('dishIds', 'Referenced existing dishes (optional)', 'multi', { wide: true, options }),
+      field('dishNames', 'Included dishes (comma-separated)', 'list', { wide: true, placeholder: 'Steamed rice, Sambar, Rasam' }),
+      field('pricePaise', 'Price per guest (₹)', 'money', { placeholder: 'Set a price to enable priced selection' }),
+      field('minimumGuests', 'Minimum guests', 'number', { min: 1, max: 100000, defaultValue: 1 }),
+      field('displayOrder', 'Display order', 'number'),
+      field('isAvailable', 'Available', 'checkbox', { defaultValue: true }),
+      field('isPublished', 'Published', 'checkbox', { defaultValue: true }),
+    ]
+  return kind === 'packages' ? (
+    <AdminCrud title="Package Pricing" description="Set starting prices, included meal allowances and guest requirements."
+      endpoint="/admin/official-packages" fields={fields} singular="package" fixedRecords
+      cardSecondary={(record) => record.isPublished ? packagePriceParts(record).join(' + ') || 'Price on request' : 'Unavailable for customization'} />
+  ) : (
+    <AdminCrud title="Meal Bundles" description="Group existing dishes into published meal selections."
+      endpoint="/admin/meal-bundles" fields={fields} singular="meal bundle" cardImageField="image"
+      cardSecondary={(item) => item.pricePaise != null ? `${formatPaise(item.pricePaise)} per guest` : 'Price on request'} />
+  )
+}
+
+function QuotationCharges() {
+  const [values, setValues] = useState(null)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    apiRequest('/admin/quotation-charges')
+      .then((data) => {
+        if (active) setValues({ tax: data.taxBasisPoints / 100, fee: data.feePaise / 100, label: data.feeLabel,
+          groupPrices: Object.fromEntries(Object.entries(data.groupPrices || {}).map(([id, price]) => [id, price / 100])),
+        })
+      })
+      .catch((failure) => { if (active) setError(pageError(failure)) })
+    return () => { active = false }
+  }, [])
+
+  async function save(event) {
+    event.preventDefault()
+    setSaving(true)
+    setError('')
+    setSuccess('')
+    try {
+      await apiRequest('/admin/quotation-charges', {
+        method: 'PATCH', body: { taxBasisPoints: Math.round(values.tax * 100), feePaise: Math.round(values.fee * 100), feeLabel: values.label,
+          groupPrices: Object.fromEntries(Object.entries(values.groupPrices).filter(([, amount]) => amount !== '')
+            .map(([id, amount]) => [id, Math.round(amount * 100)])),
+        },
+      })
+      setSuccess('Quotation charges saved.')
+    } catch (failure) { setError(pageError(failure)) }
+    finally { setSaving(false) }
+  }
+
+  return (
+    <section className="admin-panel">
+      <PageIntro eyebrow="EVENT QUOTATIONS" title="Quotation Charges" description="Set taxes and additional event charges for estimates." />
+      <Notice error={error} success={success} />
+      {values && <form className="admin-form" onSubmit={save}>
+        <label className="admin-field"><span>Tax (%)</span><input type="number" min="0" max="100" step="0.01" required value={values.tax}
+          onChange={(event) => setValues({ ...values, tax: event.target.value })} /></label>
+        <label className="admin-field"><span>Additional fixed event charge (₹)</span><input type="number" min="0" max="10000000" step="0.01" required value={values.fee}
+          onChange={(event) => setValues({ ...values, fee: event.target.value })} /></label>
+        <label className="admin-field"><span>Charge label</span><input maxLength={100} value={values.label}
+          onChange={(event) => setValues({ ...values, label: event.target.value })} /></label>
+        {optionGroups.map(({ id, name }) => (
+          <label className="admin-field" key={id}>
+            <span>{name} base rate (₹ {priceUnits[demoGroupRates[id].unit]})</span>
+            <input type="number" min="0" max="10000000" step="0.01" value={values.groupPrices[id] ?? ''}
+              placeholder={`Demo rate ${formatPaise(demoGroupRates[id].pricePaise)}`}
+              onChange={(event) => setValues({ ...values, groupPrices: { ...values.groupPrices, [id]: event.target.value } })} />
+          </label>
+        ))}
+        <button type="submit" className="admin-primary-button" disabled={saving}>Save charges</button>
+      </form>}
+    </section>
+  )
+}
+
+const movedPricingTabs = new Set(['meals', 'charges'])
+
 export function AdminServices() {
-  const query = new URLSearchParams(window.location.search)
-  const [tab, setTab] = useState(query.get('tab') || 'services')
+  const [query, setQuery] = useSearchParams()
+  const requestedTab = query.get('tab')
+  if (movedPricingTabs.has(requestedTab)) return <Navigate to={`/admin/customization?tab=${requestedTab}`} replace />
+  if (requestedTab === 'dish-pricing') return <Navigate to="/admin/services?tab=pricing" replace />
+
+  const tab = requestedTab === 'pricing' ? 'pricing' : 'services'
   const startWithNew = query.get('new') === '1'
   return (
     <div className="admin-page">
       <div className="admin-tabs" role="tablist" aria-label="Services and pricing">
-        <button type="button" role="tab" aria-selected={tab === 'services'} onClick={() => setTab('services')}>Services</button>
-        <button type="button" role="tab" aria-selected={tab === 'pricing'} onClick={() => setTab('pricing')}>Pricing</button>
+        <button type="button" role="tab" aria-selected={tab === 'services'} onClick={() => setQuery({})}>Services</button>
+        <button type="button" role="tab" aria-selected={tab === 'pricing'} onClick={() => setQuery({ tab: 'pricing' })}>Package Pricing</button>
       </div>
-      {tab === 'pricing' ? (
-        <AdminCrud title="Services & pricing" description="Update pricing packages and their published status." endpoint="/admin/pricing" fields={pricingFields} singular="pricing package" startWithNew={startWithNew} />
-      ) : (
+      {tab === 'pricing' ? <CataloguePricingPanel kind="packages" /> : (
         <AdminCrud
           title="Services"
           description="Manage service descriptions and existing visual assets."
@@ -1396,7 +1551,6 @@ export function AdminServices() {
           modalForNew
           cardImageField="image"
           cardFallbackImages={serviceImages}
-          cardLegacyImages={legacyServiceImages}
           cardSecondary={(item) => item.description}
           cardStatus={(item) => item.isPublished ? 'Published' : 'Unpublished'}
         />
@@ -1408,242 +1562,25 @@ export function AdminServices() {
 const eventFields = [
   field('title', 'Category title', 'text', { required: true, placeholder: 'e.g. Weddings, Corporate Events' }),
   field('shortDescription', 'Short description', 'textarea', { wide: true, maxLength: 500, placeholder: 'Brief summary of this category' }),
-  field('coverImage', 'Category cover image', 'media', { required: true, wide: true }),
+  field('coverImage', 'Category cover image', 'media', { required: true, wide: true, uploadEndpoint: '/admin/media/event-photo' }),
+  field('displayOrder', 'Display order', 'number', { defaultValue: 0 }),
   field('isPublished', 'Published', 'checkbox', { defaultValue: true }),
 ]
 
-function EventItemsManager({ categories, initialCategoryId = '' }) {
-  const [items, setItems] = useState([])
-  const [categoryId, setCategoryId] = useState(initialCategoryId)
-  const [publishedFilter, setPublishedFilter] = useState('')
-  const [search, setSearch] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
-  const [form, setForm] = useState({})
-  const [editingId, setEditingId] = useState('')
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError('')
-    const query = new URLSearchParams({ page: '1', limit: '100' })
-    if (categoryId) query.set('categoryId', categoryId)
-    if (publishedFilter) query.set('isPublished', publishedFilter)
-    if (search.trim()) query.set('search', search.trim())
-    try {
-      setItems(getList(await apiRequest(`/admin/event-items?${query}`)))
-    } catch (requestError) {
-      setError(pageError(requestError))
-    } finally {
-      setLoading(false)
-    }
-  }, [categoryId, publishedFilter, search])
-
-  useEffect(() => { load() }, [load])
-  useEffect(() => { setCategoryId(initialCategoryId) }, [initialCategoryId])
-
-  const startNew = () => {
-    setForm({
-      title: '',
-      categoryId: categoryId || '',
-      shortDescription: '',
-      description: '',
-      coverImage: '',
-      isPublished: true,
-    })
-    setEditingId('')
-    setError('')
-    setSuccess('')
-  }
-
-  const edit = async (item) => {
-    setError('')
-    setSuccess('')
-    try {
-      const record = await apiRequest(`/admin/event-items/${getRecordId(item)}`)
-      setForm({
-        title: record.title || '',
-        categoryId: record.categoryId || '',
-        shortDescription: record.shortDescription || '',
-        description: record.description || '',
-        coverImage: record.coverImage || '',
-        isPublished: Boolean(record.isPublished),
-      })
-      setEditingId(getRecordId(item))
-    } catch (requestError) {
-      setError(pageError(requestError))
-    }
-  }
-
-  const save = async (event) => {
-    event.preventDefault()
-    if (saving) return
-    setSaving(true)
-    setError('')
-    setSuccess('')
-    const payload = {
-      ...form,
-      title: String(form.title || '').trim(),
-      shortDescription: String(form.shortDescription || '').trim(),
-      description: String(form.description || '').trim(),
-    }
-    if (!editingId) {
-      payload.slug = makeUniqueSlug(form.title, items.filter((item) => String(item.categoryId) === String(form.categoryId)))
-    }
-    try {
-      if (editingId) {
-        await apiRequest(`/admin/event-items/${editingId}`, { method: 'PATCH', body: payload })
-        setSuccess('Event updated.')
-      } else {
-        await apiRequest('/admin/event-items', { method: 'POST', body: payload })
-        setSuccess('Event created.')
-      }
-      setForm({})
-      setEditingId('')
-      await load()
-    } catch (requestError) {
-      setError(pageError(requestError))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const remove = async (item) => {
-    if (!window.confirm(`Delete “${item.title}”? This cannot be undone.`)) return
-    setError('')
-    setSuccess('')
-    try {
-      await apiRequest(`/admin/event-items/${getRecordId(item)}`, { method: 'DELETE' })
-      setSuccess('Event deleted.')
-      if (editingId === getRecordId(item)) {
-        setForm({})
-        setEditingId('')
-      }
-      await load()
-    } catch (requestError) {
-      setError(pageError(requestError))
-    }
-  }
-
-  const togglePublish = async (item) => {
-    setError('')
-    setSuccess('')
-    const nextPublished = !item.isPublished
-    try {
-      await apiRequest(`/admin/event-items/${getRecordId(item)}`, {
-        method: 'PATCH',
-        body: { isPublished: nextPublished },
-      })
-      setSuccess(`“${item.title}” ${nextPublished ? 'published' : 'unpublished'}.`)
-      await load()
-    } catch (requestError) {
-      setError(pageError(requestError))
-    }
-  }
-
-  const selectedCategory = categories.find((category) => getRecordId(category) === categoryId)
-  const categoryName = (id) => categories.find((category) => getRecordId(category) === String(id))?.name ||
-    categories.find((category) => getRecordId(category) === String(id))?.title || '—'
-  const closeEditor = () => {
-    setForm({})
-    setEditingId('')
-    setError('')
-  }
-
-  const eventEditorPanel = (
-    <section className="admin-panel admin-event-form-panel">
-      <div className="admin-panel-heading">
-        <div><p className="admin-eyebrow">{editingId ? 'EDIT EVENT' : 'NEW EVENT'}</p><h3 id="admin-event-editor-heading">{editingId ? 'Edit Event' : 'Add New Event'}</h3></div>
-          <button type="button" className="admin-text-button" data-admin-modal-close="true" onClick={closeEditor}>Close</button>
-      </div>
-      <Notice error={error} />
-      <form className="admin-form admin-form-grid" onSubmit={save}>
-        <label className="admin-field"><span>Event Title *</span><input required maxLength={180} value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} /></label>
-        <label className="admin-field"><span>Event Category *</span><select required value={form.categoryId} onChange={(event) => setForm((current) => ({ ...current, categoryId: event.target.value }))}><option value="">Select a category…</option>{categories.map((category) => <option key={getRecordId(category)} value={getRecordId(category)}>{category.name || category.title}</option>)}</select></label>
-        <label className="admin-field admin-field--wide"><span>Short Description</span><textarea rows={2} maxLength={500} value={form.shortDescription} onChange={(event) => setForm((current) => ({ ...current, shortDescription: event.target.value }))} /></label>
-        <label className="admin-field admin-field--wide"><span>Full Description</span><textarea rows={5} maxLength={6000} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} /></label>
-        <div className="admin-field admin-field--wide">
-          <AdminMediaPicker label="Event Image" value={form.coverImage || form.image} onChange={(value) => setForm((current) => ({ ...current, coverImage: value, image: value }))} required onError={setError} />
-        </div>
-        <label className="admin-check-field"><input type="checkbox" checked={Boolean(form.isPublished)} onChange={(event) => setForm((current) => ({ ...current, isPublished: event.target.checked }))} /><span>Published</span></label>
-        <div className="admin-form-actions admin-field--wide">
-          <button className="admin-secondary-button" type="button" onClick={closeEditor}>Cancel</button>
-          <button className="admin-primary-button" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save Event'}</button>
-        </div>
-      </form>
-    </section>
-  )
-
-  return (
-    <section className="admin-crud">
-      <PageIntro
-        eyebrow="CONTENT MANAGEMENT"
-        title={selectedCategory ? `Events in ${selectedCategory.name || selectedCategory.title}` : 'Individual Events'}
-        description="Add and manage event experiences under the existing event categories."
-        actions={<button className="admin-primary-button" type="button" onClick={startNew}><Plus size={17} /> Add New Event</button>}
-      />
-      <Notice error={Object.keys(form).length ? '' : error} success={success} />
-      <section className="admin-panel">
-        <form className="admin-filter-bar event-item-filters" onSubmit={(event) => event.preventDefault()}>
-          <label className="admin-field admin-filter-search">
-            <span>Search events</span>
-            <span className="admin-search-input"><Search size={16} aria-hidden="true" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Title or description" /></span>
-          </label>
-          <label className="admin-field"><span>Category</span><select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}><option value="">All categories</option>{categories.map((category) => <option key={getRecordId(category)} value={getRecordId(category)}>{category.name || category.title}</option>)}</select></label>
-          <label className="admin-field"><span>Published status</span><select value={publishedFilter} onChange={(event) => setPublishedFilter(event.target.value)}><option value="">All statuses</option><option value="true">Published</option><option value="false">Unpublished</option></select></label>
-        </form>
-        {loading ? (
-          <p className="admin-muted" role="status">Loading events…</p>
-        ) : items.length ? (
-          <ul className="admin-content-card-grid">
-            {items.map((item) => (
-              <AdminContentCard
-                key={getRecordId(item)}
-                image={item.coverImage || item.image || item.imageUrl || item.url || (Array.isArray(item.galleryImages) && item.galleryImages[0])}
-                fallbackImage={eventCategoryImages?.weddings}
-                title={item.title}
-                secondary={[categoryName(item.categoryId), item.shortDescription].filter((value) => value && value !== '—').join(' · ')}
-                status={item.isPublished ? 'Published' : 'Unpublished'}
-              >
-                <button
-                  type="button"
-                  aria-label={`${item.isPublished ? 'Unpublish' : 'Publish'} ${item.title}`}
-                  onClick={() => togglePublish(item)}
-                >
-                  {item.isPublished ? <EyeOff size={15} /> : <Eye size={15} />}
-                  <span>{item.isPublished ? 'Unpublish' : 'Publish'}</span>
-                </button>
-                <button type="button" aria-label={`Edit ${item.title}`} onClick={() => edit(item)}><Pencil size={15} /><span>Edit</span></button>
-                <button type="button" aria-label={`Delete ${item.title}`} onClick={() => remove(item)}><Trash2 size={15} /><span>Delete</span></button>
-              </AdminContentCard>
-            ))}
-          </ul>
-        ) : (
-          <p className="admin-empty-state">No individual events match these filters.</p>
-        )}
-      </section>
-
-      {Object.keys(form).length > 0 && (
-        <AdminModal labelledBy="admin-event-editor-heading" onClose={closeEditor}>{eventEditorPanel}</AdminModal>
-      )}
-    </section>
-  )
-}
-
 export function AdminEvents() {
   const query = new URLSearchParams(window.location.search)
-  const [tab, setTab] = useState(query.get('tab') === 'events' ? 'events' : 'categories')
+  const [tab, setTab] = useState(query.get('tab') === 'categories' || query.get('new') === '1' ? 'categories' : 'events')
   const startWithNew = query.get('new') === '1'
   const [categories, setCategories] = useState([])
   const [selectedCategoryId, setSelectedCategoryId] = useState('')
   const [categoryError, setCategoryError] = useState('')
+  const [editingEvent, setEditingEvent] = useState(false)
 
   useEffect(() => {
     if (tab !== 'events') return undefined
     let active = true
     setCategoryError('')
-    apiRequest('/admin/events?limit=100')
+    loadPortfolioRecords('events')
       .then((data) => {
         if (active) setCategories(getList(data))
       })
@@ -1660,14 +1597,14 @@ export function AdminEvents() {
 
   return (
     <div className="admin-page">
-      <div className="admin-tabs" role="tablist" aria-label="Events management">
+      {!editingEvent && <div className="admin-tabs" role="tablist" aria-label="Events management">
         <button type="button" role="tab" aria-selected={tab === 'categories'} onClick={() => setTab('categories')}>Event Categories</button>
         <button type="button" role="tab" aria-selected={tab === 'events'} onClick={() => { setSelectedCategoryId(''); setTab('events') }}>Individual Events</button>
-      </div>
+      </div>}
       {tab === 'categories' ? (
         <AdminCrud
           title="Event Categories"
-          description="Manage existing event categories and preserve their current public routes."
+          description="Manage covers, visibility and display order. To delete a category with events, first move each event using its Category field."
           endpoint="/admin/events"
           fields={eventFields}
           singular="event category"
@@ -1676,7 +1613,6 @@ export function AdminEvents() {
           modalForNew
           cardImageField="coverImage"
           cardFallbackImages={eventCategoryImages}
-          cardLegacyImages={legacyEventCategoryImages}
           cardStatus={(category) => category.isPublished ? 'Published' : 'Unpublished'}
           recordActions={(category) => (
             <button type="button" aria-label={`Manage events in ${category.name || category.title}`} onClick={() => manageCategory(category)}>
@@ -1687,7 +1623,7 @@ export function AdminEvents() {
       ) : (
         <>
           <Notice error={categoryError} />
-          <EventItemsManager categories={categories} initialCategoryId={selectedCategoryId} />
+          <AdminOurWorks categories={categories} initialCategory={selectedCategoryId} onEditingChange={setEditingEvent} />
         </>
       )}
     </div>
@@ -1711,7 +1647,9 @@ export function AdminMedia() {
   const [success, setSuccess] = useState('')
   const fileInputRef = useRef(null)
   const replacementInputRef = useRef(null)
-  const autoSeededTabsRef = useRef(new Set())
+  const mediaRequest = useRef(0)
+  const activeTab = useRef(tab)
+  activeTab.current = tab
 
   const listUrlForTab = (activeTab) => {
     if (activeTab === 'events-gallery') return '/admin/media/events-gallery'
@@ -1720,31 +1658,26 @@ export function AdminMedia() {
   }
 
   const loadImages = useCallback(async (showLoading = true) => {
+    if (tab !== activeTab.current) return
+    const request = ++mediaRequest.current
     if (showLoading) setImagesLoading(true)
     try {
-      let list = getList(await apiRequest(listUrlForTab(tab)))
-      if (
-        list.length === 0
-        && (tab === 'events-gallery' || tab === 'home-gallery')
-        && !autoSeededTabsRef.current.has(tab)
-      ) {
-        autoSeededTabsRef.current.add(tab)
-        const created = await ensureGalleryDefaults(tab).catch(() => 0)
-        if (created > 0) {
-          list = getList(await apiRequest(listUrlForTab(tab)))
-        }
-      }
+      const endpoint = listUrlForTab(tab)
+      const list = tab === 'events-gallery' ? getList(await apiRequest(endpoint)) : await loadPricingRecords(endpoint)
+      if (request !== mediaRequest.current || tab !== activeTab.current) return
       setImages(list)
       setError('')
     } catch (requestError) {
-      setError(pageError(requestError))
+      if (request === mediaRequest.current && tab === activeTab.current) setError(pageError(requestError))
     } finally {
-      if (showLoading) setImagesLoading(false)
+      if (request === mediaRequest.current && tab === activeTab.current) setImagesLoading(false)
     }
   }, [tab])
 
   useEffect(() => {
     setFile(null)
+    setEditingImage(null)
+    setDeleteTarget(null)
     if (fileInputRef.current) fileInputRef.current.value = ''
     setError('')
     setSuccess('')
@@ -1839,7 +1772,7 @@ export function AdminMedia() {
     try {
       await apiRequest(`/admin/media/${encodeURIComponent(id)}`, {
         method: 'PATCH',
-        body: { galleryPlacements: nextPlacements, isPublished: nextPlacements.length > 0 ? true : image.isPublished },
+        body: { galleryPlacements: nextPlacements },
       })
       setSuccess('Gallery placement updated.')
       await loadImages(false)
@@ -2150,313 +2083,71 @@ export function AdminMedia() {
 }
 
 
-const customizationEventTypeFields = [
-  field('name', 'Event type name', 'text', { required: true }),
-  field('description', 'Short description', 'textarea', { wide: true, maxLength: 500 }),
-  field('image', 'Image', 'media', { wide: true }),
-  field('displayOrder', 'Display order', 'number', { min: 0, defaultValue: 0 }),
-  field('isAvailable', 'Available', 'checkbox', { defaultValue: true }),
-  field('isPublished', 'Published', 'checkbox', { defaultValue: true }),
-]
-
-const customizationPricingOptions = [
-  { value: 'per-person', label: 'Per guest / person' },
-  { value: 'per-unit', label: 'Per unit' },
-  { value: 'fixed', label: 'Fixed event price' },
-  { value: 'per-hour', label: 'Per hour' },
-  { value: 'quote', label: 'Price on request (Quote)' },
-]
-
-const customizationFoodFields = [
-  field('name', 'Dish name', 'text', { required: true }),
-  field('description', 'Short description', 'textarea', { wide: true, maxLength: 500 }),
-  field('category', 'Dish category', 'select', {
-    required: true,
-    defaultValue: 'starters',
-    options: defaultFoodCategories.filter((c) => c.id !== 'all').map((c) => ({ value: c.id, label: c.name })),
-  }),
-  field('dietary', 'Dietary type', 'select', {
-    required: true,
-    defaultValue: 'vegetarian',
-    options: [
-      { value: 'vegetarian', label: 'Vegetarian' },
-      { value: 'non-vegetarian', label: 'Non-vegetarian' },
-      { value: 'all', label: 'All menus' },
-    ],
-  }),
-  field('pricingType', 'Pricing model', 'select', { required: true, defaultValue: 'per-person', options: customizationPricingOptions }),
-  field('price', 'Price (INR)', 'number', { min: 0, defaultValue: 0 }),
-  field('unitLabel', 'Unit label (e.g. guest, plate)', 'text', { defaultValue: 'guest' }),
-  field('image', 'Image', 'media', { wide: true }),
-  field('displayOrder', 'Display order', 'number', { min: 0, defaultValue: 0 }),
-  field('isAvailable', 'Available', 'checkbox', { defaultValue: true }),
-  field('isPublished', 'Published', 'checkbox', { defaultValue: true }),
-]
-
-const customizationServiceFields = [
+const customizationServiceFields = (groups) => [
   field('name', 'Option name', 'text', { required: true }),
+  field('category', 'Service or counter', 'select', { required: true, options:
+    groups.map(({ id, name }) => ({ value: id, label: name })) }),
+  field('isUpgrade', 'Upgrade to an included service', 'checkbox', { defaultValue: false }),
+  field('eventPricePaise', 'Quotation price (₹)', 'money'),
+  field('upgradePaise', 'Upgrade difference only (₹)', 'money'),
+  field('eventPriceUnit', 'Quotation pricing unit', 'select', { defaultValue: 'per-event', options:
+    Object.entries(priceUnits).map(([value, label]) => ({ value, label })) }),
   field('description', 'Short description', 'textarea', { wide: true, maxLength: 500 }),
-  field('pricingType', 'Pricing model', 'select', { required: true, defaultValue: 'fixed', options: customizationPricingOptions }),
-  field('price', 'Price (INR)', 'number', { min: 0, defaultValue: 0 }),
-  field('unitLabel', 'Unit label (e.g. event, guest, hour)', 'text', { defaultValue: 'event' }),
-  field('defaultQuantity', 'Default quantity / staff', 'number', { min: 1, defaultValue: 1 }),
-  field('defaultHours', 'Default hours (if hourly)', 'number', { min: 1, defaultValue: 1 }),
   field('image', 'Image', 'media', { wide: true }),
   field('displayOrder', 'Display order', 'number', { min: 0, defaultValue: 0 }),
   field('isAvailable', 'Available', 'checkbox', { defaultValue: true }),
   field('isPublished', 'Published', 'checkbox', { defaultValue: true }),
 ]
 
-const CUSTOMIZATION_DEFAULTS_BY_SECTION = {
-  'event-type': defaultEventTypes.map((item, index) => ({
-    section: 'event-type',
-    name: item.name,
-    slug: item.id,
-    description: item.description,
-    image: item.image || '',
-    isAvailable: true,
-    isPublished: true,
-    displayOrder: index,
-  })),
-  food: defaultFoodItems.map((item, index) => ({
-    section: 'food',
-    name: item.name,
-    slug: item.id,
-    description: item.description,
-    category: item.category,
-    dietary: item.dietary,
-    pricingType: item.pricingType,
-    price: item.price ?? 0,
-    unitLabel: item.unitLabel || 'guest',
-    image: typeof item.image === 'string' ? item.image : '',
-    isAvailable: item.isAvailable !== false,
-    isPublished: true,
-    displayOrder: index,
-  })),
-  catering: defaultCateringOptions.map((item, index) => ({
-    section: 'catering',
-    name: item.name,
-    slug: item.id,
-    description: item.description,
-    pricingType: item.pricingType,
-    price: item.price ?? 0,
-    unitLabel: item.unitLabel || 'event',
-    defaultQuantity: item.defaultQuantity ?? 1,
-    defaultHours: item.defaultHours ?? 1,
-    image: typeof item.image === 'string' ? item.image : '',
-    isAvailable: item.isAvailable !== false,
-    isPublished: true,
-    displayOrder: index,
-  })),
-  additional: defaultAdditionalServices.map((item, index) => ({
-    section: 'additional',
-    name: item.name,
-    slug: item.id,
-    description: item.description,
-    pricingType: item.pricingType,
-    price: item.price ?? 0,
-    unitLabel: item.unitLabel || 'event',
-    defaultQuantity: item.defaultQuantity ?? 1,
-    defaultHours: item.defaultHours ?? 1,
-    image: typeof item.image === 'string' ? item.image : '',
-    isAvailable: item.isAvailable !== false,
-    isPublished: true,
-    displayOrder: index,
-  })),
+const customizationTabs = [
+  ['meals', 'Meal Bundles'],
+  ['catering', 'Event Services'],
+  ['additional', 'Counters'],
+  ['charges', 'Rates and Charges'],
+  ['enquiries', 'Customization Enquiries'],
+]
+const eventServiceFields = customizationServiceFields(serviceGroups)
+const counterFields = customizationServiceFields(counterGroups)
+  .filter(({ name }) => !['isUpgrade', 'upgradePaise'].includes(name))
+
+function formatCustomizationOption(item) {
+  const group = optionGroups.find(({ id }) => id === item.category)
+  const price = validPaise(item.eventPricePaise)
+    ? `${formatPaise(item.eventPricePaise)} ${priceUnits[item.eventPriceUnit] || (item.section === 'food' ? 'per guest' : 'per event')}`
+    : 'Price on request'
+  return [group?.name || item.category, price].filter(Boolean).join(' · ')
 }
 
 export function AdminCustomization() {
-  const [tab, setTab] = useState(new URLSearchParams(window.location.search).get('tab') || 'event-type')
-  const [importing, setImporting] = useState(false)
-  const [seedVersion, setSeedVersion] = useState(0)
-  const autoSeededRef = useRef(false)
-
-  useEffect(() => {
-    if (autoSeededRef.current) return
-    autoSeededRef.current = true
-    let active = true
-    const sections = ['event-type', 'food', 'catering', 'additional']
-    Promise.all(
-      sections.map(async (section) => {
-        const res = await apiRequest(`/admin/customization-options?section=${section}&limit=1`)
-        return { section, empty: getList(res).length === 0 }
-      }),
-    )
-      .then(async (statuses) => {
-        if (!active) return
-        const emptySections = statuses.filter((s) => s.empty).map((s) => s.section)
-        if (!emptySections.length) return
-        setImporting(true)
-        let createdAny = false
-        for (const section of emptySections) {
-          for (const entry of CUSTOMIZATION_DEFAULTS_BY_SECTION[section] || []) {
-            if (!active) break
-            try {
-              await apiRequest('/admin/customization-options', { method: 'POST', body: entry })
-              createdAny = true
-            } catch {
-              // Skip individual item errors and continue seeding remaining items
-            }
-          }
-        }
-        if (active && createdAny) setSeedVersion((v) => v + 1)
-      })
-      .catch(() => null)
-      .finally(() => {
-        if (active) setImporting(false)
-      })
-    return () => { active = false }
-  }, [])
-
-  const importDefaultsForSection = async (section, { items, reload, setError, setSuccess }) => {
-    const defaults = CUSTOMIZATION_DEFAULTS_BY_SECTION[section] || []
-    const existingSlugs = new Set(items.map((entry) => entry.slug))
-    const missing = defaults.filter((entry) => !existingSlugs.has(entry.slug))
-    if (!missing.length) {
-      setSuccess('All default options for this section are already imported.')
-      return
-    }
-    setImporting(true)
-    setError('')
-    setSuccess('')
-    let createdCount = 0
-    let lastError = null
-    try {
-      for (const entry of missing) {
-        try {
-          await apiRequest('/admin/customization-options', { method: 'POST', body: entry })
-          createdCount += 1
-        } catch (itemError) {
-          if (itemError?.status !== 409) lastError = itemError
-        }
-      }
-      if (createdCount > 0) {
-        setSuccess(`Imported ${createdCount} default ${createdCount === 1 ? 'option' : 'options'}.`)
-        await reload()
-      } else if (lastError) {
-        setError(pageError(lastError))
-      } else {
-        setSuccess('All default options for this section are already imported.')
-      }
-    } finally {
-      setImporting(false)
-    }
-  }
-
-  const formatOptionSecondary = (item) => {
-    const parts = []
-    if (item.category) {
-      const cat = defaultFoodCategories.find((c) => c.id === item.category)
-      parts.push(cat?.name || item.category)
-    }
-    if (item.dietary && item.section === 'food') parts.push(item.dietary)
-    if (item.pricingType === 'quote') parts.push('Price on request')
-    else if (item.price !== undefined && item.price !== null) {
-      parts.push(`₹${Number(item.price).toLocaleString('en-IN')}${item.unitLabel ? ` / ${item.unitLabel}` : ''}`)
-    }
-    return parts.join(' · ')
-  }
-
-  const renderImportAction = (section) => ({ items, reload, setError, setSuccess }) => (
-    <button
-      type="button"
-      className="admin-secondary-button"
-      disabled={importing}
-      onClick={() => importDefaultsForSection(section, { items, reload, setError, setSuccess })}
-    >
-      {importing ? 'Importing…' : 'Load defaults'}
-    </button>
-  )
-
+  const [query] = useSearchParams()
+  const initialTab = query.get('tab')
+  const [tab, setTab] = useState(customizationTabs.some(([id]) => id === initialTab) ? initialTab : 'catering')
+  if (initialTab === 'packages') return <Navigate to="/admin/services?tab=pricing" replace />
+  const counters = tab === 'additional'
+  const title = customizationTabs.find(([id]) => id === tab)[1]
   return (
     <div className="admin-page">
       <div className="admin-tabs" role="tablist" aria-label="Customization management">
-        <button type="button" role="tab" aria-selected={tab === 'event-type'} onClick={() => setTab('event-type')}>Event Types</button>
-        <button type="button" role="tab" aria-selected={tab === 'food'} onClick={() => setTab('food')}>Menu Dishes</button>
-        <button type="button" role="tab" aria-selected={tab === 'catering'} onClick={() => setTab('catering')}>Catering Services</button>
-        <button type="button" role="tab" aria-selected={tab === 'additional'} onClick={() => setTab('additional')}>Add-ons</button>
-        <button type="button" role="tab" aria-selected={tab === 'enquiries'} onClick={() => setTab('enquiries')}>Customization Enquiries</button>
+        {customizationTabs.map(([id, name]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{name}</button>
+        ))}
       </div>
-
-      {tab === 'event-type' && (
-        <AdminCrud
-          key={`custom-event-type-${seedVersion}`}
-          title="Customization event types"
-          description="Add, edit, publish, or remove event occasions shown in Step 1 of the Customization builder."
+      {tab === 'enquiries' ? (
+        <AdminCustomizationEnquiries />
+      ) : tab === 'meals' ? (
+        <CataloguePricingPanel kind="meals" />
+      ) : tab === 'charges' ? <QuotationCharges /> : (
+        <AdminCrud key={tab} title={title}
+          description={counters ? 'Manage options for the four counters in Additional Counters.'
+            : 'Manage options and quotation rates shown in Event Services.'}
           endpoint="/admin/customization-options"
-          listEndpoint="/admin/customization-options?section=event-type&limit=100"
-          fixedPayload={{ section: 'event-type' }}
-          fields={customizationEventTypeFields}
-          singular="event type"
-          modalForNew
-          cardImageField="image"
-          cardSecondary={(item) => item.description || ''}
-          cardStatus={(item) => item.isPublished ? 'Published' : 'Unpublished'}
-          extraActions={renderImportAction('event-type')}
-        />
-      )}
-
-      {tab === 'food' && (
-        <AdminCrud
-          key={`custom-food-${seedVersion}`}
-          title="Customization menu dishes"
-          description="Manage customizable dishes, dietary tags, and per-guest pricing shown in Step 3."
-          endpoint="/admin/customization-options"
-          listEndpoint="/admin/customization-options?section=food&limit=100"
-          fixedPayload={{ section: 'food' }}
-          fields={customizationFoodFields}
-          singular="menu dish"
-          plural="menu dishes"
-          modalForNew
-          cardImageField="image"
-          cardSecondary={formatOptionSecondary}
-          cardStatus={(item) => item.isPublished ? 'Published' : 'Unpublished'}
-          extraActions={renderImportAction('food')}
-        />
-      )}
-
-      {tab === 'catering' && (
-        <AdminCrud
-          key={`custom-catering-${seedVersion}`}
-          title="Customization catering services"
-          description="Manage catering service options and pricing models shown in Step 4."
-          endpoint="/admin/customization-options"
-          listEndpoint="/admin/customization-options?section=catering&limit=100"
-          fixedPayload={{ section: 'catering' }}
-          fields={customizationServiceFields}
-          singular="catering option"
-          modalForNew
-          cardImageField="image"
-          cardSecondary={formatOptionSecondary}
-          cardStatus={(item) => item.isPublished ? 'Published' : 'Unpublished'}
-          extraActions={renderImportAction('catering')}
-        />
-      )}
-
-      {tab === 'additional' && (
-        <AdminCrud
-          key={`custom-additional-${seedVersion}`}
-          title="Customization add-ons"
-          description="Manage optional finishing touches and add-on pricing shown in Step 5."
-          endpoint="/admin/customization-options"
-          listEndpoint="/admin/customization-options?section=additional&limit=100"
-          fixedPayload={{ section: 'additional' }}
-          fields={customizationServiceFields}
-          singular="add-on option"
-          modalForNew
-          cardImageField="image"
-          cardSecondary={formatOptionSecondary}
-          cardStatus={(item) => item.isPublished ? 'Published' : 'Unpublished'}
-          extraActions={renderImportAction('additional')}
-        />
-      )}
-
-      {tab === 'enquiries' && (
-        <AdminEnquiries
-          sourceFilter="customization"
-          pageEyebrow="CUSTOMIZATION ENQUIRIES"
-          pageTitle="Customization enquiries"
-          pageDescription="View, track, and manage custom event plans submitted from the Customization page."
+          listEndpoint={`/admin/customization-options?section=${tab}`}
+          fixedPayload={{ section: tab }}
+          fields={counters ? counterFields : eventServiceFields}
+          optionGroupsFilter={counters ? counterGroups : serviceGroups}
+          singular={counters ? 'counter option' : 'service option'}
+          modalForNew cardImageField="image" cardSecondary={formatCustomizationOption}
+          cardStatus={(item) => !item.isPublished ? 'Unpublished' : item.isAvailable === false ? 'Unavailable' : 'Available'}
         />
       )}
     </div>

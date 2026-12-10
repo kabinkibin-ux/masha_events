@@ -7,10 +7,8 @@ const links = [
   { to: '/', label: 'Home' },
   { to: '/services', label: 'Services' },
   { to: '/menu', label: 'Menu' },
-  { to: '/packages', label: 'Packages' },
   { to: '/events', label: 'Our Works' },
   { to: '/about', label: 'About Us' },
-  { to: '/customization', label: 'Customization' },
 ]
 
 const linkClass = ({ isActive }, scrolled) =>
@@ -38,16 +36,24 @@ export default function Navbar({ logoTargetRef, navbarRef, showHomeLogo }) {
     }
   }, [pathname])
 
+  const showFrostedMobile = scrolledPastHero
+  const showMobileLinks = true
+
   return (
-    <header className="fixed left-0 top-3 z-50 w-full">
+    <header className={`fixed left-0 z-50 w-full ${showFrostedMobile ? 'top-2 lg:top-3' : 'top-3'}`}>
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute left-4 right-4 top-0 h-[80px] rounded-full backdrop-blur-[6px] transition-colors duration-300 ${scrolledPastHero ? 'bg-cream/95' : 'bg-black/[0.24]'
-          } lg:left-1/2 lg:right-auto lg:h-[68px] lg:w-[90%] lg:max-w-[1280px] lg:-translate-x-1/2 xl:w-[80%]`}
+        className={`pointer-events-none absolute top-0 h-[64px] transition-[background-color,box-shadow,border-color] duration-300 ${
+          showFrostedMobile
+            ? 'left-3 right-3 rounded-[24px] border border-white/50 bg-[rgba(245,241,230,0.80)] shadow-[0_6px_20px_rgba(0,0,0,0.14)] backdrop-blur-[8px] lg:left-1/2 lg:right-auto lg:rounded-full lg:border-0 lg:bg-[rgba(245,241,230,0.70)] lg:shadow-[0_4px_20px_rgba(0,0,0,0.08),inset_0_1px_12px_rgba(255,255,255,0.02)] lg:backdrop-blur-[6px]'
+            : scrolledPastHero
+              ? 'left-4 right-4 rounded-full bg-[rgba(245,241,230,0.70)] shadow-[0_4px_20px_rgba(0,0,0,0.08),inset_0_1px_12px_rgba(255,255,255,0.02)] backdrop-blur-[6px] lg:left-1/2 lg:right-auto lg:h-[68px] lg:w-[90%] lg:max-w-[1280px] lg:-translate-x-1/2 xl:w-[80%]'
+              : 'left-4 right-4 rounded-full bg-black/[0.24] backdrop-blur-[6px] lg:left-1/2 lg:right-auto lg:h-[68px] lg:w-[90%] lg:max-w-[1280px] lg:-translate-x-1/2 xl:w-[80%]'
+        } lg:left-1/2 lg:right-auto lg:h-[68px] lg:w-[90%] lg:max-w-[1280px] lg:-translate-x-1/2 xl:w-[80%]`}
       />
       <nav
         ref={navbarRef}
-        className="relative mx-auto flex h-[80px] w-full max-w-[1280px] items-center justify-center px-6 lg:grid lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-4 lg:h-[68px] lg:w-[90%] lg:px-8 xl:gap-6 xl:w-[80%] xl:px-10"
+        className="relative mx-4 flex h-[64px] items-center justify-between px-4 lg:mx-auto lg:grid lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-4 lg:h-[68px] lg:w-[90%] lg:max-w-[1280px] lg:px-8 xl:gap-6 xl:w-[80%] xl:px-10"
         aria-label="Main"
       >
         <img
@@ -55,9 +61,32 @@ export default function Navbar({ logoTargetRef, navbarRef, showHomeLogo }) {
           src={logo}
           alt=""
           aria-hidden="true"
-          className={`absolute left-[42px] top-1/2 h-[58px] w-[123px] -translate-y-1/2 object-contain max-md:h-[46px] max-md:w-[98px] lg:static lg:translate-y-0 lg:shrink-0 lg:justify-self-start ${isHomePage && !showHomeLogo ? 'opacity-0' : 'opacity-100'
+          className={`h-[42px] w-auto shrink-0 object-contain lg:h-[58px] lg:w-[123px] lg:justify-self-start ${isHomePage && !showHomeLogo ? 'opacity-0' : 'opacity-100'
             }`}
         />
+        {showMobileLinks && (
+          <ul className="flex min-w-0 items-center gap-1.5 min-[360px]:gap-2.5 min-[390px]:gap-3 lg:hidden" aria-label="Primary mobile">
+            {links.slice(0, 3).map((l) => (
+              <li key={l.to} className="shrink-0">
+                <NavLink
+                  to={l.to}
+                  end={l.to === '/'}
+                  className={({ isActive }) =>
+                    `inline-flex min-h-9 items-center whitespace-nowrap px-0.5 text-[11px] font-semibold leading-none tracking-[0.01em] transition-colors duration-300 min-[390px]:text-[12px] hover:text-gold ${
+                      isActive
+                        ? 'text-gold'
+                        : scrolledPastHero
+                          ? 'text-deep'
+                          : 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]'
+                    }`
+                  }
+                >
+                  <span className="mobile-nav-label">{l.label}</span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="hidden items-center lg:col-start-2 lg:row-start-1 lg:flex lg:justify-self-center">
           <ul className="flex items-center gap-3 xl:gap-5 2xl:gap-7">
             {links.map((l) => (
@@ -80,7 +109,7 @@ export default function Navbar({ logoTargetRef, navbarRef, showHomeLogo }) {
 
         <button
           type="button"
-          className={`absolute right-6 top-1/2 -translate-y-1/2 rounded-md p-2 transition-colors lg:hidden ${scrolledPastHero ? 'text-deep' : 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]'
+          className={`shrink-0 rounded-md p-1.5 transition-colors lg:hidden ${scrolledPastHero ? 'text-deep' : 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]'
             }`}
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
@@ -91,11 +120,17 @@ export default function Navbar({ logoTargetRef, navbarRef, showHomeLogo }) {
       </nav>
 
       {open && (
-        <ul className={`mx-auto max-h-[calc(100vh-7rem)] w-[92%] overflow-y-auto rounded-lg px-5 pb-5 backdrop-blur-[6px] lg:hidden ${scrolledPastHero ? 'bg-cream/95' : 'bg-black/[0.24]'}`}>
+        <ul
+          className={`mx-auto max-h-[calc(100vh-7rem)] w-[calc(100%-1.5rem)] overflow-y-auto rounded-[24px] px-5 pb-5 backdrop-blur-[16px] lg:hidden ${
+            scrolledPastHero
+              ? 'border border-white/50 bg-[rgba(245,241,230,0.70)] shadow-[0_4px_20px_rgba(0,0,0,0.08),inset_0_1px_12px_rgba(255,255,255,0.02)]'
+              : 'bg-black/[0.24]'
+          }`}
+        >
           {links.map((l) => (
             <li key={l.to}>
-              <NavLink to={l.to} end={l.to === '/'} onClick={() => setOpen(false)} className={(s) => `block py-3.5 ${linkClass(s, scrolledPastHero)}`}>
-                {l.label}
+              <NavLink to={l.to} end={l.to === '/'} onClick={() => setOpen(false)} className={(s) => `block py-3.5 after:hidden ${linkClass(s, scrolledPastHero)}`}>
+                <span className="mobile-nav-label">{l.label}</span>
               </NavLink>
             </li>
           ))}

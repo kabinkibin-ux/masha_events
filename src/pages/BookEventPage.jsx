@@ -55,6 +55,7 @@ function createInitialFormState() {
     foodPreference: 'Not Decided Yet',
     budget: '',
     requirements: '',
+    addOns: [],
   }
 }
 
@@ -108,13 +109,17 @@ function validateBookingForm(values, today) {
   return errors
 }
 
-function composeRequirementsText(values) {
+function composeRequirementsText(values, packageName) {
   const metaLines = [
     `Event Location: ${values.location.trim()}`,
     `Food Preference: ${values.foodPreference || 'Not Decided Yet'}`,
   ]
   if (values.budget.trim()) {
     metaLines.push(`Estimated Budget: ${values.budget.trim()}`)
+  }
+  if (packageName) {
+    metaLines.unshift(`Package: ${packageName}`)
+    if (values.addOns.length) metaLines.push(`Selected Add-ons: ${values.addOns.join(', ')}`)
   }
   const extra = values.requirements.trim()
   const combined = extra ? `${metaLines.join('\n')}\n\n${extra}` : metaLines.join('\n')
@@ -129,6 +134,12 @@ export default function BookEventPage() {
   const [noticeType, setNoticeType] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const today = getLocalDate()
+  const packageName = new URLSearchParams(location.search).get('package')?.trim().slice(0, 128)
+  const packageAddOns = location.state?.packageAddOns ?? []
+
+  useEffect(() => {
+    setValues((current) => current.addOns.length ? { ...current, addOns: [] } : current)
+  }, [location.key])
 
   useEffect(() => {
     const query = new URLSearchParams(location.search)
@@ -179,7 +190,7 @@ export default function BookEventPage() {
       eventType: values.eventType,
       eventDate: values.eventDate,
       guestCount: Number(values.guestCount),
-      requirements: composeRequirementsText(values),
+      requirements: composeRequirementsText(values, packageName),
     }
 
     setNotice('')
@@ -292,6 +303,12 @@ export default function BookEventPage() {
           <fieldset className="book-event-section">
             <legend className="book-event-section-title">Event Details</legend>
             <div className="book-event-grid">
+              {packageName && (
+                <div className="book-event-field book-event-field--full">
+                  <label htmlFor="booking-package">Selected Package</label>
+                  <input id="booking-package" type="text" value={packageName} readOnly />
+                </div>
+              )}
               <div className="book-event-field">
                 <label htmlFor="booking-event-type">
                   Event Type <span className="book-event-required" aria-hidden="true">*</span>
@@ -412,6 +429,29 @@ export default function BookEventPage() {
           </fieldset>
 
           <hr className="book-event-divider" />
+
+          {packageName && packageAddOns.length > 0 && (
+            <>
+              <fieldset className="book-event-section">
+                <legend className="book-event-section-title">Optional Add-ons</legend>
+                <div className="book-event-grid book-event-add-ons">
+                  {packageAddOns.map((item) => (
+                    <label key={item}>
+                      <input
+                        type="checkbox"
+                        checked={values.addOns.includes(item)}
+                        onChange={(event) => updateField('addOns', event.target.checked
+                          ? [...values.addOns, item]
+                          : values.addOns.filter((selected) => selected !== item))}
+                      />
+                      {item}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <hr className="book-event-divider" />
+            </>
+          )}
 
           <fieldset className="book-event-section">
             <legend className="book-event-section-title">Additional Requirements</legend>

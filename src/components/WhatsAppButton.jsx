@@ -10,6 +10,10 @@ export default function WhatsAppButton() {
       aria-label="Chat with Masha on WhatsApp"
       title="Chat with Masha on WhatsApp"
     >
+      <span className="masha-whatsapp-message" aria-hidden="true">
+        <strong>Planning an event?</strong>
+        <span>Let's chat!</span>
+      </span>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path
           fill="currentColor"

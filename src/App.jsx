@@ -13,13 +13,16 @@ const EventCategoryPage = lazy(() => import('./pages/EventCategoryPage.jsx'))
 const EventDetailsPage = lazy(() => import('./pages/EventDetailsPage.jsx'))
 const EventsPage = lazy(() => import('./pages/EventsPage.jsx'))
 const ServicesPage = lazy(() => import('./pages/ServicesPage.jsx'))
-const PackagesPage = lazy(() => import('./pages/PackagesPage.jsx'))
-const CustomizationPage = lazy(() => import('./pages/CustomizationPage.jsx'))
 const MenuPage = lazy(() => import('./pages/MenuPage.jsx'))
 const PlaceholderPage = lazy(() => import('./pages/PlaceholderPage.jsx'))
 const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
 
 const LOGO_TRANSITION_DURATION_MS = 1000
+
+function OurWorksAlias() {
+  const { pathname, search, hash } = useLocation()
+  return <Navigate replace to={{ pathname: pathname.replace(/^\/our-works/i, '/events'), search, hash }} />
+}
 
 const HOME_AUTOSCROLL_TRANSITIONS = {
   waiting: ['logo-transitioning', 'cancelled'],
@@ -248,6 +251,7 @@ export default function App() {
         autoScrollTimerRef.current = null
       }
       clearScrollCompletionTimer()
+      mobileQuery.removeEventListener('change', handleMobileChange)
       autoScrollTargetYRef.current = null
       window.removeEventListener('scrollend', handleScrollEnd)
       if (previousStatus === 'waiting') {
@@ -268,7 +272,7 @@ export default function App() {
 
     const isStillAtHero = () => {
       const bounds = hero.getBoundingClientRect()
-      return window.scrollY <= 1 && bounds.top >= -1 && bounds.bottom > window.innerHeight * 0.5
+      return window.scrollY <= 1 && bounds.top >= -1 && bounds.bottom > window.innerHeight * 0.25
     }
 
     if (!isStillAtHero()) {
@@ -280,6 +284,7 @@ export default function App() {
     const finishAutoScroll = () => {
       if (!transitionHomeAutoScroll(sequence, 'completed')) return
       clearScrollCompletionTimer()
+      mobileQuery.removeEventListener('change', handleMobileChange)
       autoScrollTargetYRef.current = null
       window.removeEventListener('scrollend', handleScrollEnd)
     }
@@ -336,6 +341,16 @@ export default function App() {
     window.addEventListener('scrollend', handleScrollEnd)
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
+    const mobileQuery = window.matchMedia('(max-width: 767px)')
+    const handleMobileChange = (event) => {
+      if (!event.matches) return
+      if (sequence.status === 'auto-scrolling') {
+        stopAutomaticScroll()
+      }
+      cancelAutoScroll()
+    }
+    mobileQuery.addEventListener('change', handleMobileChange)
+
     autoScrollTimerRef.current = window.setTimeout(() => {
       autoScrollTimerRef.current = null
       if (
@@ -356,6 +371,10 @@ export default function App() {
         if (document.visibilityState === 'hidden' || !isStillAtHero()) {
           transitionHomeAutoScroll(sequence, 'cancelled')
           cancelLogoTransition()
+          return
+        }
+        if (mobileQuery.matches) {
+          finishAutoScroll()
           return
         }
         const section = document.getElementById('home-story-section')
@@ -386,6 +405,7 @@ export default function App() {
         autoScrollTimerRef.current = null
       }
       clearScrollCompletionTimer()
+      mobileQuery.removeEventListener('change', handleMobileChange)
       window.removeEventListener('wheel', handleWheel)
       window.removeEventListener('touchstart', handleTouchStart)
       window.removeEventListener('touchmove', handleTouchMove)
@@ -459,12 +479,13 @@ export default function App() {
                 />
                 <Route path="/about" element={<AboutUsPage />} />
                 <Route path="/services" element={<ServicesPage />} />
-                <Route path="/packages" element={<PackagesPage />} />
-                <Route path="/customization" element={<CustomizationPage />} />
+                <Route path="/packages" element={<Navigate to="/menu#packages" replace />} />
+                <Route path="/customization" element={<Navigate to="/menu#customization" replace />} />
                 <Route path="/events/:categorySlug/:eventSlug" element={<EventDetailsPage />} />
                 <Route path="/events/:categorySlug" element={<EventCategoryPage />} />
                 <Route path="/menu" element={<MenuPage />} />
                 <Route path="/events" element={<EventsPage />} />
+                <Route path="/our-works/*" element={<OurWorksAlias />} />
                 <Route path="/gallery" element={<Navigate to="/events" replace />} />
                 <Route path="/contact" element={<PlaceholderPage title="Contact Us" />} />
                 <Route path="/book-event" element={<BookEventPage />} />

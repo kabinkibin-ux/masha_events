@@ -939,6 +939,7 @@ test('admin individual events are saved under an existing category and can be fi
     return eventItem ? 1 : 0
   }
   EventItem.exists = async (filter) => {
+    if (filter.slug) return eventItem?.slug === filter.slug ? { _id: itemId } : null
     assert.deepEqual(filter, { categoryId })
     return eventItem ? { _id: itemId } : null
   }
@@ -1139,7 +1140,8 @@ test('public menu and content contracts preserve exact frontend shapes', async (
     assert.deepEqual(Object.keys(menu.body.data), ['categories', 'items'])
     assert.deepEqual(Object.keys(menu.body.data.categories[0]), ['id', 'name', 'slug', 'displayOrder'])
     assert.deepEqual(Object.keys(menu.body.data.items[0]), [
-      'id', 'name', 'slug', 'description', 'categoryId', 'foodType', 'image', 'isAvailable', 'isPublished', 'displayOrder',
+      'id', 'name', 'slug', 'description', 'categoryId', 'foodType', 'price', 'priceLabel', 'unit',
+      'image', 'isAvailable', 'isPublished', 'displayOrder',
     ])
     const content = await request(app).get('/api/public/content').expect(200)
     assert.deepEqual(Object.keys(content.body.data[0]), ['key', 'title', 'value', 'image', 'altText', 'isPublished'])
@@ -1181,7 +1183,7 @@ test('public event item endpoints return only published items for their category
     return { select: () => ({ lean: async () => category }) }
   }
   EventItem.find = (filter) => {
-    assert.deepEqual(filter, { categoryId, isPublished: true })
+    assert.deepEqual(filter, { categoryId, isPublished: true, status: { $nin: ['draft', 'unpublished', 'archived'] } })
     return { sort: () => ({ lean: async () => [eventItem] }) }
   }
   EventItem.findOne = (filter) => {
@@ -1234,6 +1236,33 @@ test('public settings only exposes explicitly public business values', async () 
   } finally {
     Setting.find = original
   }
+})
+
+test('admin All reviews includes every status and explicit filters still work', async (t) => {
+  const admin = { _id: new mongoose.Types.ObjectId(), email: 'reviews@example.test', role: 'admin' }
+  const password = 'reviews-test-password'
+  const passwordHash = await bcrypt.hash(password, 4)
+  t.mock.method(Admin, 'findOne', () => ({ select: async () => ({ ...admin, passwordHash }) }))
+  t.mock.method(Admin, 'findById', () => ({ select: () => ({ lean: async () => admin }) }))
+  const reviews = ['pending', 'approved', 'rejected'].map((status) => ({ _id: new mongoose.Types.ObjectId(), status }))
+  const matching = (filter) => reviews.filter((review) => !Object.hasOwn(filter, 'status') || review.status === filter.status)
+  t.mock.method(Review, 'find', (filter) => ({
+    sort: () => ({ skip: () => ({ limit: () => ({ lean: async () => matching(filter) }) }) }),
+  }))
+  t.mock.method(Review, 'countDocuments', async (filter) => matching(filter).length)
+
+  const client = request.agent(createApp(config, { logger: { error() {}, info() {} } }))
+  const csrf = await client.get('/api/auth/csrf').expect(200)
+  await client.post('/api/auth/login')
+    .set('x-csrf-token', csrf.body.data.token)
+    .send({ email: admin.email, password }).expect(200)
+
+  for (const query of ['', '?status=', '?status=%20']) {
+    const response = await client.get(`/api/admin/reviews${query}`).expect(200)
+    assert.deepEqual(response.body.data.map((review) => review.status), ['pending', 'approved', 'rejected'])
+  }
+  const filtered = await client.get('/api/admin/reviews?status=pending').expect(200)
+  assert.deepEqual(filtered.body.data.map((review) => review.status), ['pending'])
 })
 
 test('approved public reviews never expose private admin notes', async () => {

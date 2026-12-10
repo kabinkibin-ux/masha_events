@@ -1,261 +1,81 @@
-import { useEffect, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
-import '@fontsource/cormorant-garamond/latin-400.css'
-import '@fontsource/cormorant-garamond/latin-500.css'
-import buffetImage from '../assets/gallery/buffet.jpg'
-import weddingEntranceImage from '../assets/gallery/wedding-entrance.jpg'
-import weddingStageImage from '../assets/gallery/wedding-stage.jpg'
-import banquetImage from '../assets/gallery/Opulent Gold-Toned Banquet Table-3.webp'
-import tablesImage from '../assets/gallery/tables.jpg'
-import gardenDiningImage from '../assets/gallery/garden-dining-setup.webp'
-import canapesImage from '../assets/gallery/canapes.jpg'
-import birthdayImage from '../assets/gallery/birthday-party.jpg'
-import birthdayCakeImage from '../assets/gallery/cake-fruit-pastry-raspberry-kj.webp'
-import gardenReceptionImage from '../assets/gallery/gallery-night-catering-event.webp'
-import celebrationImage from '../assets/gallery/event-celebration.jpg'
-import premiumBuffetImage from '../assets/gallery/pexels-nosh-caterers-2148640437-30203314.jpg'
-import platedMealImage from '../assets/gallery/pexels-ann-hannes-45017-36318467.jpg'
+﻿import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import { apiRequest } from '../services/api.js'
-import { eventCategories } from '../services/eventCategories.js'
-import { EMPTY_PUBLIC_LIST, usePublicList } from '../services/publicData.js'
-import { resolveMediaUrl } from '../services/mediaUrl.js'
+import { eventCategoryImages } from '../services/defaultImageAssets.js'
 import { applyPageMetadata } from '../seo.js'
-import './EventCategoryPage.css'
+import { eventDate, PortfolioBreadcrumb, PortfolioImage } from './EventPortfolio.jsx'
 
-const engagementSampleEvents = [
-  {
-    id: 'sample-engagement-party',
-    slug: 'engagement-party',
-    title: 'Engagement Party',
-    shortDescription: 'Celebrate your engagement with a welcoming menu, elegant table settings, and thoughtful service for family and friends.',
-    coverImage: weddingEntranceImage,
-  },
-  {
-    id: 'sample-engagement-reception',
-    slug: 'engagement-reception',
-    title: 'Engagement Reception',
-    shortDescription: 'Mark the occasion with a relaxed reception featuring freshly prepared food and attentive hospitality.',
-    coverImage: gardenReceptionImage,
-  },
-]
+function CategoryListing({ slug }) {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  const [location, setLocation] = useState('')
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      apiRequest('/public/event-categories'),
+      apiRequest(`/public/event-categories/${encodeURIComponent(slug)}/items`),
+    ]).then(([categories, events]) => {
+      if (!active) return
+      const category = categories.find((item) => item.slug?.toLowerCase() === slug.toLowerCase()) ||
+        categories.find((item) => item.slug === events[0]?.category?.slug) ||
+        categories.find((item) => (item.title || item.name)?.toLowerCase() === slug.toLowerCase().replace(/[-_]+/g, ' '))
+      if (!category) setError('This event category is unavailable.')
+      else setData({ category, events })
+    }).catch((failure) => {
+      if (active) setError(failure.status === 404 ? 'This event category is unavailable.' : 'Events could not be loaded. Please try again.')
+    })
+    return () => { active = false }
+  }, [slug])
 
-const sampleEventsByCategory = {
-  engagement: engagementSampleEvents,
-  encagement: engagementSampleEvents,
-  weddings: [
-    {
-      id: 'sample-wedding-reception',
-      slug: 'wedding-reception',
-      title: 'Wedding Reception',
-      shortDescription: 'A graceful reception with a thoughtfully planned menu, elegant table settings, and attentive hospitality for every guest.',
-      coverImage: weddingEntranceImage,
-    },
-    {
-      id: 'sample-wedding-celebration',
-      slug: 'wedding-celebration',
-      title: 'Wedding Celebration',
-      shortDescription: 'Bring family and friends together for a memorable celebration with fresh cuisine and polished event service.',
-      coverImage: weddingStageImage,
-    },
-  ],
-  'corporate-events': [
-    {
-      id: 'sample-corporate-gala',
-      slug: 'corporate-gala-dinner',
-      title: 'Corporate Gala Dinner',
-      shortDescription: 'An elevated dining experience with polished buffet service and seamless coordination for your company celebration.',
-      coverImage: banquetImage,
-    },
-    {
-      id: 'sample-conference-catering',
-      slug: 'conference-catering',
-      title: 'Conference Catering',
-      shortDescription: 'Keep meetings and conferences running smoothly with well-timed refreshments and satisfying meals for every guest.',
-      coverImage: tablesImage,
-    },
-  ],
-  'private-events': [
-    {
-      id: 'sample-garden-celebration',
-      slug: 'garden-celebration',
-      title: 'Garden Celebration',
-      shortDescription: 'Gather with family and friends over freshly prepared food, warm service, and an inviting garden setup.',
-      coverImage: gardenDiningImage,
-    },
-    {
-      id: 'sample-private-gathering',
-      slug: 'private-gathering',
-      title: 'Private Gathering',
-      shortDescription: 'A relaxed menu and thoughtful hosting details make it easy to enjoy time with the people closest to you.',
-      coverImage: canapesImage,
-    },
-  ],
-  'birthday-parties': [
-    {
-      id: 'sample-milestone-birthday',
-      slug: 'milestone-birthday-party',
-      title: 'Milestone Birthday Party',
-      shortDescription: 'Celebrate a special year with a festive menu, a beautiful dessert table, and thoughtful details for every age.',
-      coverImage: birthdayImage,
-    },
-    {
-      id: 'sample-birthday-dessert-table',
-      slug: 'birthday-dessert-table',
-      title: 'Birthday Dessert Table',
-      shortDescription: 'Finish the celebration on a sweet note with a colorful spread of cakes and freshly prepared treats.',
-      coverImage: birthdayCakeImage,
-    },
-  ],
-  'social-events': [
-    {
-      id: 'sample-garden-reception',
-      slug: 'evening-garden-reception',
-      title: 'Evening Garden Reception',
-      shortDescription: 'Enjoy a relaxed gathering with delicious bites, welcoming service, and a charming outdoor setting.',
-      coverImage: gardenReceptionImage,
-    },
-    {
-      id: 'sample-social-celebration',
-      slug: 'social-celebration',
-      title: 'Social Celebration',
-      shortDescription: 'Bring guests together over a generous menu and attentive service, tailored to the spirit of your occasion.',
-      coverImage: celebrationImage,
-    },
-  ],
-  'premium-catering': [
-    {
-      id: 'sample-signature-buffet',
-      slug: 'signature-buffet-experience',
-      title: 'Signature Buffet Experience',
-      shortDescription: 'A curated selection of freshly prepared dishes presented with refined service for your special occasion.',
-      coverImage: premiumBuffetImage,
-    },
-    {
-      id: 'sample-plated-dinner',
-      slug: 'chef-curated-dinner',
-      title: 'Chef-Curated Dinner',
-      shortDescription: 'Thoughtful courses, elegant presentation, and attentive hospitality create a memorable dining experience.',
-      coverImage: platedMealImage,
-    },
-  ],
+  const category = data?.category
+  const title = category?.title || category?.name
+  useEffect(() => {
+    if (title) applyPageMetadata(window.location.pathname, { title: `${title} | Masha Catering & Events`, description: category.shortDescription || category.description, noindex: false })
+    else if (error) applyPageMetadata(window.location.pathname, { noindex: true })
+  }, [title, category, error])
+
+  const locations = new Map()
+  for (const event of data?.events || []) {
+    if (event.location) locations.set(event.location.toLowerCase(), event.location)
+  }
+  const events = data?.events.filter((event) => !location || event.location?.toLowerCase() === location) || []
+
+  return (
+    <div className="portfolio-page">
+      <PortfolioBreadcrumb category={title && { title }} />
+      <Link className="portfolio-back" to="/events">Back to Our Works</Link>
+      {error ? <p role="alert">{error}</p> : !category ? <p role="status">Loading events…</p> : (
+        <>
+          <h1>{title}</h1>
+          {(category.shortDescription || category.description) && <p>{category.shortDescription || category.description}</p>}
+          {data.events.length >= 3 && locations.size > 1 && (
+            <label className="portfolio-filter">Location
+              <select value={location} onChange={(event) => setLocation(event.target.value)}>
+                <option value="">All locations</option>
+                {[...locations].sort(([, a], [, b]) => a.localeCompare(b)).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+            </label>
+          )}
+          {events.length ? (
+            <div className="portfolio-grid">
+              {events.map((event) => (
+                <Link className="portfolio-card" to={`/events/${category.slug}/${event.slug}`} key={event.id}>
+                  <span className="portfolio-card-cover"><PortfolioImage src={event.coverImage || event.galleryImages?.[0] || category.coverImage || category.image || eventCategoryImages[category.slug]} /></span>
+                  <h2>{event.title}</h2>
+                  {(event.location || event.venue) && <p>{[event.venue, event.location].filter(Boolean).join(', ')}</p>}
+                  {eventDate(event.eventDate) && <p>{eventDate(event.eventDate)}</p>}
+                  <span data-action>View Event <span aria-hidden="true">→</span></span>
+                </Link>
+              ))}
+            </div>
+          ) : <p>No events are currently published in this category.</p>}
+        </>
+      )}
+    </div>
+  )
 }
 
 export default function EventCategoryPage() {
   const { categorySlug } = useParams()
-  const eventData = usePublicList('/public/events', EMPTY_PUBLIC_LIST)
-  const [individualEvents, setIndividualEvents] = useState([])
-  const [eventsLoading, setEventsLoading] = useState(true)
-  const [eventsError, setEventsError] = useState('')
-
-  const normalizedCategorySlug = String(categorySlug || '').toLowerCase().trim()
-  const fallbackCategory = eventCategories.find((item) => String(item.slug || '').toLowerCase() === normalizedCategorySlug)
-  const managedCategory = eventData.items.find((item) => (
-    item.isPublished === true && String(item.slug || '').toLowerCase() === normalizedCategorySlug
-  ))
-
-  const category = managedCategory
-    ? {
-      ...fallbackCategory,
-      ...managedCategory,
-      title: managedCategory.title || managedCategory.name || fallbackCategory?.title || 'Event',
-    }
-    : fallbackCategory || null
-  const sampleEvents = sampleEventsByCategory[normalizedCategorySlug] || []
-  const categoryEvents = [
-    ...individualEvents,
-    ...sampleEvents.slice(0, Math.max(0, 3 - individualEvents.length)),
-  ]
-
-  useEffect(() => {
-    let active = true
-    setEventsLoading(true)
-    setEventsError('')
-    apiRequest(`/public/event-categories/${encodeURIComponent(normalizedCategorySlug)}/items`)
-      .then((data) => {
-        if (active) setIndividualEvents(Array.isArray(data) ? data : [])
-      })
-      .catch((error) => {
-        if (!active) return
-        setIndividualEvents([])
-        if (error.status !== 404) setEventsError(error.message || 'Unable to load events for this category.')
-      })
-      .finally(() => {
-        if (active) setEventsLoading(false)
-      })
-    return () => { active = false }
-  }, [normalizedCategorySlug])
-
-  useEffect(() => {
-    if (!category) return undefined
-
-    applyPageMetadata(window.location.pathname, {
-      title: `${category.title} | Masha Catering & Events`,
-    })
-    return undefined
-  }, [category])
-
-  if (eventData.loading && !category) {
-    return (
-      <div className="event-category-page" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <p className="event-category-empty" role="status">Loading category…</p>
-      </div>
-    )
-  }
-
-  if (!category) return <Navigate to="/events" replace />
-
-  return (
-    <div className="event-category-page">
-      <section className="event-category-listing" aria-labelledby="event-category-listing-title">
-        <div className="event-category-listing-inner">
-          <p className="event-category-details-eyebrow">EVENT EXPERIENCES</p>
-          <h1 id="event-category-listing-title">Events in {category.title}</h1>
-          {eventsLoading ? (
-            <p className="event-category-empty" role="status">Loading events…</p>
-          ) : eventsError ? (
-            <p className="event-category-empty" role="alert">{eventsError}</p>
-          ) : categoryEvents.length ? (
-            <div className="event-category-cards">
-              {categoryEvents.map((item) => {
-                const bookingUrl = `/book-event?eventType=${encodeURIComponent(item.category?.title || category.title)}&eventTitle=${encodeURIComponent(item.title)}`
-                const eventUrl = item.id?.startsWith('sample-')
-                  ? bookingUrl
-                  : `/events/${category.slug || categorySlug}/${item.slug}`
-                return (
-                  <article className="event-category-card" key={item.id}>
-                    <Link
-                      to={eventUrl}
-                      className="event-category-card-media"
-                      aria-label={`View ${item.title} details`}
-                    >
-                      <img
-                        src={resolveMediaUrl(item.coverImage || buffetImage)}
-                        alt={item.title}
-                        loading="lazy"
-                        onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = buffetImage }}
-                      />
-                    </Link>
-                    <div className="event-category-card-copy">
-                      <h2><Link to={eventUrl}>{item.title}</Link></h2>
-                      {(item.shortDescription || item.description) && (
-                        <p>{item.shortDescription || item.description}</p>
-                      )}
-                      <Link className="event-category-book" to={bookingUrl}>
-                        <span>Plan your {item.title}</span>
-                        <ArrowRight size={17} aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </article>
-                )
-              })}
-            </div>
-          ) : (
-            <p className="event-category-empty">No events have been added to this category yet.</p>
-          )}
-        </div>
-      </section>
-
-    </div>
-  )
+  return <CategoryListing key={categorySlug} slug={categorySlug} />
 }

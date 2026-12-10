@@ -41,6 +41,8 @@ export function getConfig(env = process.env) {
     corsOrigins: (env.CORS_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174,http://localhost:5175,http://127.0.0.1:5175').split(',').map((item) => item.trim()).filter(Boolean),
     uploadDir: env.UPLOAD_DIR || './uploads',
     maxUploadBytes,
+    menuVisionApiKey: env.OPENAI_API_KEY || '',
+    menuVisionModel: env.OPENAI_MENU_VISION_MODEL || 'gpt-4.1-mini',
     videoUploadDir,
     maxVideoUploadBytes,
     loginWindowMs: integer(env, 'LOGIN_WINDOW_MS', 900000),

@@ -1,0 +1,255 @@
+.services-hero {
+  position: relative;
+  background: var(--masha-color-cream, #F5F1E7);
+  color: var(--masha-color-primary, #073D32);
+  padding: clamp(92px, 8vw, 124px) 0 clamp(28px, 3vw, 44px);
+  overflow-x: clip;
+}
+
+.services-hero-container {
+  width: min(88%, 1340px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 3.6vw, 52px);
+}
+
+.services-hero-main {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  align-items: center;
+  column-gap: clamp(24px, 3vw, 48px);
+}
+
+.services-hero-copy {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+.services-hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: clamp(16px, 2vw, 24px);
+  color: var(--masha-color-primary, #073D32);
+  font: 600 clamp(11px, 0.95vw, 14px)/1.2 var(--masha-font-body);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.services-hero-eyebrow::after {
+  width: clamp(40px, 4.5vw, 64px);
+  height: 1px;
+  background: var(--masha-color-gold, #B58D42);
+  content: '';
+}
+
+.services-hero-heading {
+  margin: 0;
+  color: var(--masha-color-primary, #073D32);
+  font: 500 clamp(40px, 4.3vw, 68px)/1.04 var(--masha-font-heading);
+  letter-spacing: -0.02em;
+}
+
+.services-hero-heading span {
+  display: block;
+}
+
+.services-hero-explore {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(24px, 2.8vw, 36px);
+  padding: 11px clamp(20px, 2vw, 28px);
+  border-radius: 4px;
+  background: var(--masha-button-primary-background, #073D32);
+  color: var(--masha-button-primary-foreground, #FAF7EF);
+  font: 500 clamp(14px, 1.05vw, 16px)/1.2 var(--masha-font-body);
+  text-decoration: none;
+  transition: background-color 180ms ease;
+}
+
+.services-hero-explore:hover {
+  background: var(--masha-button-primary-hover, #052e25);
+}
+
+.services-hero-visual {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  overflow: visible;
+}
+
+.services-hero-visual .tilted-card {
+  perspective: 1200px;
+  background: transparent;
+  overflow: visible;
+}
+
+.services-hero-visual .tilted-card__inner {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  background: transparent;
+  overflow: visible;
+}
+
+.services-hero-visual .tilted-card__glare,
+.services-hero-visual .tilted-card__rim,
+.services-hero-visual .tilted-card__edge,
+.services-hero-visual .tilted-card__shadow {
+  display: none;
+}
+
+.services-hero-collage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.services-hero-photo {
+  position: absolute;
+  border: 6px solid #FAF7EF;
+  border-radius: 0;
+  box-shadow: 0 10px 24px rgba(17, 24, 22, 0.14);
+  background: transparent;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.services-hero-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+.services-hero-photo--outdoor {
+  --photo-rotation: -4deg;
+  top: 2%;
+  left: 0;
+  width: 57%;
+  height: 57%;
+  z-index: 1;
+  transform: rotate(var(--photo-rotation)) translateZ(10px);
+}
+
+.services-hero-photo--wedding {
+  --photo-rotation: 3deg;
+  top: 4%;
+  right: 1%;
+  width: 40%;
+  height: 51%;
+  z-index: 2;
+  transform: rotate(var(--photo-rotation)) translateZ(18px);
+}
+
+.services-hero-photo--decor {
+  --photo-rotation: -2deg;
+  bottom: 2%;
+  left: 3%;
+  width: 54%;
+  height: 45%;
+  z-index: 4;
+  transform: rotate(var(--photo-rotation)) translateZ(35px);
+}
+
+.services-hero-photo--catering {
+  --photo-rotation: 3deg;
+  bottom: 3%;
+  right: 0;
+  width: 43%;
+  height: 49%;
+  z-index: 3;
+  transform: rotate(var(--photo-rotation)) translateZ(28px);
+}
+
+.services-hero-navigation {
+  border-top: 1px solid rgba(7, 61, 50, 0.15);
+  padding-top: clamp(16px, 2vw, 24px);
+}
+
+.services-hero-navigation ul {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.services-hero-navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--masha-color-primary, #073D32);
+  font: 500 clamp(11px, 0.85vw, 13px)/1.2 var(--masha-font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+
+.services-hero-navigation a:hover {
+  color: var(--masha-color-gold, #B58D42);
+}
+
+@media (max-width: 900px) {
+  .services-hero {
+    padding: 88px 0 28px;
+  }
+
+  .services-hero-container {
+    width: min(92%, 720px);
+    gap: 28px;
+  }
+
+  .services-hero-main {
+    grid-template-columns: 1fr;
+    row-gap: 32px;
+  }
+
+  .services-hero-photo {
+    border-width: 4px;
+  }
+
+  .services-hero-navigation ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 12px;
+    text-align: center;
+  }
+
+  .services-hero-navigation a {
+    justify-content: center;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 540px) {
+  .services-hero-navigation ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .services-hero-visual .tilted-card { perspective: none !important; }
+
+  .services-hero-visual .tilted-card__inner,
+  .services-hero-collage {
+    transform: none !important;
+    transform-style: flat;
+    backface-visibility: visible;
+    will-change: auto;
+  }
+
+  .services-hero-photo {
+    backface-visibility: visible;
+    transform: rotate(var(--photo-rotation));
+  }
+}

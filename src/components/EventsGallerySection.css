@@ -1,6 +1,6 @@
 .events-page-gallery {
   overflow: hidden;
-  padding: 112px 32px 68px;
+  padding: clamp(16px, 2vw, 24px) 32px 68px;
   background: var(--masha-color-cream);
 }
 
@@ -181,7 +181,8 @@
 
 @media (max-width: 1023px) {
   .events-page-gallery {
-    padding: 104px 28px 60px;
+    padding-inline: 28px;
+    padding-bottom: 60px;
   }
 
   .events-page-gallery-carousel {
@@ -205,7 +206,8 @@
 
 @media (max-width: 680px) {
   .events-page-gallery {
-    padding: 100px 20px 50px;
+    padding-inline: 20px;
+    padding-bottom: 50px;
   }
 
   .events-page-gallery-eyebrow {

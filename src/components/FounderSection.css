@@ -320,10 +320,57 @@
   }
 
   .founder-image-area {
-    margin-top: 20px;
-    min-height: clamp(360px, 88vw, 440px);
-    --founder-circle-size: min(84%, 360px);
-    --founder-arc-size: min(96%, 415px);
+    width: min(100%, 360px);
+    margin-top: 32px;
+    margin-right: auto;
+    margin-bottom: 8px;
+    margin-left: auto;
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    --founder-circle-size: 90%;
+    --founder-arc-size: 100%;
+  }
+
+  .founder-portrait-circle {
+    top: 50%;
+    bottom: auto;
+    left: 50%;
+    width: var(--founder-circle-size);
+    transform: translate(-50%, -50%);
+  }
+
+  .founder-portrait-clip {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: var(--founder-circle-size);
+    height: var(--founder-circle-size);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    z-index: 1;
+  }
+
+  .founder-approved-image {
+    width: auto;
+    max-width: none;
+    height: 94%;
+    max-height: none;
+    bottom: 0;
+    left: 50%;
+    object-fit: contain;
+    object-position: center bottom;
+    transform: translateX(-50%);
+  }
+
+  .founder-portrait-arc {
+    top: 50%;
+    bottom: auto;
+    left: 50%;
+    width: var(--founder-arc-size);
+    transform: translate(-50%, calc(-50% - 9.84%));
+    z-index: 2;
   }
 
   .founder-bottom-wave {

@@ -257,9 +257,9 @@
 
 @media (max-width: 760px) {
   .signature-hospitality-heading {
-    min-height: 152px;
-    gap: 10px;
-    padding: 20px 14px;
+    min-height: 96px;
+    gap: 8px;
+    padding: 14px 14px 8px;
   }
 
   .signature-hospitality-eyebrow {
@@ -275,13 +275,13 @@
 
   .signature-hospitality-title {
     max-width: 100%;
-    font-size: clamp(38px, 10.2vw, 46px);
-    line-height: 0.98;
+    font-size: clamp(32px, 9.2vw, 42px);
+    line-height: 1;
     white-space: normal;
   }
 
   .signature-hospitality-title span {
-    display: inline-block;
+    display: block;
   }
 
   .signature-hospitality-showcase {
@@ -290,8 +290,8 @@
     min-height: 0;
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
-    padding: 0 0 54px;
+    gap: 4px;
+    padding: 0 0 16px;
   }
 
   .signature-hospitality-plates {
@@ -299,11 +299,11 @@
   }
 
   .signature-plate-stage {
-    height: 400px;
+    height: 310px;
   }
 
   .signature-plate--featured {
-    width: min(69%, 270px);
+    width: min(56%, 218px);
   }
 
   .signature-plate--small-0,

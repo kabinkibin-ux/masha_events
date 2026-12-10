@@ -1,0 +1,24 @@
+.meal-selections {
+  width: min(calc(100% - 48px), 1180px);
+  margin-inline: auto;
+  padding-block: clamp(20px, 3vw, 42px);
+  scroll-margin-top: 100px;
+  color: var(--masha-color-primary);
+}
+.meal-selections h2, .meal-selections h3 {
+  font: 600 clamp(36px, 5vw, 60px)/1 var(--masha-font-heading);
+}
+.meal-selections h2 { margin-bottom: 18px; }
+.meal-selections h3 { font-size: clamp(27px, 3vw, 38px); }
+.meal-selections-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr)); gap: 16px; }
+.meal-selections article { border: 1px solid rgb(var(--masha-color-gold-rgb) / 36%); }
+.meal-selections article img { width: 100%; height: clamp(130px, 16vw, 195px); object-fit: cover; }
+.meal-selection-copy { display: grid; gap: 8px; padding: 16px; }
+.meal-selection-copy summary { width: fit-content; padding: 6px 0; cursor: pointer; font-weight: 650; }
+.meal-selection-toggle { width: fit-content; min-height: 36px; padding: 6px 0; cursor: pointer; font-weight: 650; text-align: left; }
+.meal-selection-toggle:hover { text-decoration: underline; text-underline-offset: 3px; }
+.meal-selection-dishes { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 260ms ease, visibility 260ms; }
+.meal-selection-dishes[data-open='true'] { grid-template-rows: 1fr; visibility: visible; }
+.meal-selection-dishes > div { min-height: 0; overflow: hidden; }
+.meal-selection-copy ul { padding-inline-start: 18px; list-style: disc; }
+.meal-selection-copy a { display: grid; width: fit-content; min-height: 44px; place-items: center; padding: 8px 16px; background: var(--masha-color-primary); color: white; font-weight: 650; }

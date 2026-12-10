@@ -8,6 +8,7 @@ import { Content, Event, EventItem, Media, MenuItem, Service } from '../models/i
 import { asyncHandler, HttpError } from '../lib/errors.js'
 import { writeAudit } from '../lib/audit.js'
 import { requireAdmin, requireCsrf } from '../middleware/auth.js'
+import { detectVideoType, receiveVideo } from './videoReviews.js'
 
 const receiveImage = (req, res, next) => multer({
   storage: multer.memoryStorage(),
@@ -63,7 +64,7 @@ async function imageHasOtherReferences(record) {
     MenuItem.exists({ image: record.url }),
     Service.exists({ image: record.url }),
     Event.exists({ $or: [{ image: record.url }, { coverImage: record.url }, { galleryImages: record.url }] }),
-    EventItem.exists({ $or: [{ coverImage: record.url }, { galleryImages: record.url }] }),
+    EventItem.exists({ $or: [{ coverImage: record.url }, { galleryImages: record.url }, { 'videos.thumbnail': record.url }] }),
     Content.exists({ image: record.url }),
   ])
   return references.some(Boolean)
@@ -94,12 +95,16 @@ const storeImage = asyncHandler(async (req, res) => {
   const file = uploadFile(req)
   if (!file) throw new HttpError(400, 'Choose an image to upload', 'upload_missing')
   const type = detectImageType(file.buffer, file.mimetype)
+  if (req.portfolioUpload && !['image/jpeg', 'image/png', 'image/webp'].includes(type?.type)) {
+    throw new HttpError(415, 'Choose a valid JPEG, PNG or WebP photograph', 'unsupported_image')
+  }
   if (!type) {
     throw new HttpError(415, 'Only valid JPEG, PNG, WebP, GIF, and AVIF images are accepted', 'unsupported_image')
   }
   const filename = `${crypto.randomUUID()}${type.ext}`
-  const destination = path.join(req.app.locals.uploadDir, filename)
-  await fs.mkdir(req.app.locals.uploadDir, { recursive: true })
+  const directory = req.portfolioUpload ? path.join(req.app.locals.uploadDir, '.portfolio') : req.app.locals.uploadDir
+  const destination = path.join(directory, filename)
+  await fs.mkdir(directory, { recursive: true })
   await fs.writeFile(destination, file.buffer, { flag: 'wx', mode: 0o640 })
   try {
     const filenameLabel = path.basename(file.originalname || 'Event image')
@@ -119,14 +124,14 @@ const storeImage = asyncHandler(async (req, res) => {
       : typeof req.body.galleryPlacements === 'string'
         ? req.body.galleryPlacements
         : '')
-    const placements = rawPlacement && galleryPlacements.has(rawPlacement) ? [rawPlacement] : []
+    const placements = !req.portfolioUpload && rawPlacement && galleryPlacements.has(rawPlacement) ? [rawPlacement] : []
     const record = await Media.create({
       title: typeof req.body.title === 'string' ? req.body.title.slice(0, 180) : filenameLabel,
       description,
       alt: typeof req.body.alt === 'string' ? req.body.alt.slice(0, 300) : altText,
       altText,
       filename,
-      url: `/uploads/${filename}`,
+      url: req.portfolioUpload ? `/api/public/event-media/photo/${filename}` : `/uploads/${filename}`,
       mimeType: type.type,
       size: file.size,
       galleryPlacements: placements,
@@ -302,6 +307,54 @@ router.post('/events-gallery', requireAdmin, requireCsrf, acceptMultipart, (req,
   req.galleryPlacement = 'events-gallery'
   return storeImage(req, res, next)
 })
+
+function requirePortfolioStorage(configKey) {
+  return (req, _res, next) => {
+    const config = req.app.locals.config
+    if (config.production && !path.isAbsolute(config[configKey] || '')) {
+      return next(new HttpError(503, 'Event uploads need a persistent media volume configured by your site administrator.', 'storage_unavailable'))
+    }
+    return next()
+  }
+}
+
+router.post('/event-photo', requireAdmin, requireCsrf, requirePortfolioStorage('uploadDir'),
+  acceptMultipart, (req, res, next) => {
+    req.portfolioUpload = true
+    return storeImage(req, res, next)
+  })
+
+router.post('/event-video', requireAdmin, requireCsrf, requirePortfolioStorage('videoUploadDir'),
+  (req, _res, next) => {
+    req.videoUploadDirectory = path.join(req.app.locals.videoUploadDir, '.portfolio')
+    next()
+  },
+  receiveVideo, asyncHandler(async (req, res) => {
+    const file = req.file
+    if (!file) throw new HttpError(400, 'Choose an MP4 or WebM video', 'upload_missing')
+    let destination
+    let record
+    try {
+      const type = await detectVideoType(file.path, file.mimetype, file.originalname)
+      if (!type) throw new HttpError(415, 'Choose a valid MP4 or WebM video', 'unsupported_video')
+      const filename = `${crypto.randomUUID()}${type.ext}`
+      destination = path.join(req.videoUploadDirectory, filename)
+      await fs.rename(file.path, destination)
+      record = await Media.create({
+        title: path.basename(file.originalname, path.extname(file.originalname)).slice(0, 180),
+        filename,
+        mimeType: type.mimeType,
+        url: `/api/public/event-media/video/${filename}`,
+        size: file.size,
+        isPublished: false,
+      })
+      await writeAudit(req, 'upload', 'media', record._id, { filename, size: file.size })
+      return res.status(201).json({ data: mediaRecord(record) })
+    } catch (error) {
+      if (!record) await Promise.allSettled([file.path, destination].filter(Boolean).map((target) => fs.unlink(target)))
+      throw error
+    }
+  }))
 
 router.use((error, _req, _res, next) => {
   if (error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE') return next(new HttpError(413, 'Image exceeds the upload size limit', 'upload_too_large'))

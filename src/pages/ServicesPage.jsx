@@ -8,7 +8,7 @@ import '@fontsource/cormorant-garamond/latin-400-italic.css'
 import { usePublicContent, usePublicList } from '../services/publicData.js'
 import { serviceImages } from '../services/defaultImageAssets.js'
 import { resolveMediaUrl } from '../services/mediaUrl.js'
-import weddingDining from '../assets/gallery/wedding-entrance.jpg'
+import ServicesHero, { serviceHeroAnchor } from './ServicesHero.jsx'
 import './ServicesPage.css'
 
 const servicesContentDefaults = {
@@ -138,7 +138,9 @@ function ServiceRow({ service, onSelect }) {
         setIsVisible(true)
         observer.disconnect()
       }
-    }, { threshold: 0.15 })
+    }, window.matchMedia('(max-width: 680px)').matches
+      ? { rootMargin: '0px 0px 48px', threshold: 0 }
+      : { threshold: 0.15 })
 
     observer.observe(row)
     return () => observer.disconnect()
@@ -147,6 +149,7 @@ function ServiceRow({ service, onSelect }) {
   return (
     <article
       ref={rowRef}
+      id={serviceHeroAnchor(service)}
       className={`services-row${service.reverse ? ' services-row--reverse' : ''}${isVisible ? ' is-visible' : ''}`}
     >
       {service.image ? (
@@ -215,22 +218,22 @@ function EventDetailsModal({
         tabIndex={-1}
       >
         <div className="event-details-layout">
-          {event.image && (
-            <img className="event-details-photo" src={resolveMediaUrl(event.image)} alt={event.alt} />
-          )}
+          <div className={event.image ? 'event-details-media' : 'event-details-media event-details-media--empty'}>
+            {event.image && (
+              <img className="event-details-photo" src={resolveMediaUrl(event.image)} alt={event.alt} />
+            )}
+            <button
+              ref={closeButtonRef}
+              className="event-details-close"
+              type="button"
+              aria-label="Close event details"
+              onClick={onClose}
+            >
+              ×
+            </button>
+          </div>
           <div className="event-details-content">
-            <div className="event-details-topline">
-              <p className="event-details-label">MASHA EVENTS</p>
-              <button
-                ref={closeButtonRef}
-                className="event-details-close"
-                type="button"
-                aria-label="Close event details"
-                onClick={onClose}
-              >
-                ×
-              </button>
-            </div>
+            <p className="event-details-label">MASHA EVENTS</p>
             <span className="event-details-divider" aria-hidden="true" />
             <h2 className="event-details-title" id="event-details-title">
               {titleWords.length > 1 ? (
@@ -396,35 +399,7 @@ export default function ServicesPage() {
 
   return (
     <div className="services-page">
-      <section className="services-hero" aria-labelledby="services-hero-title">
-        <img
-          className="services-hero-photo"
-          src={weddingDining}
-          alt=""
-          fetchpriority="high"
-        />
-        <div className="services-hero-content">
-          <p className="services-hero-eyebrow">OUR SERVICES</p>
-          <h1 id="services-hero-title">Exceptional Catering</h1>
-          <p className="services-hero-script">for Every Celebration.</p>
-          <span className="services-hero-rule" aria-hidden="true" />
-          <p className="services-hero-description">
-            Thoughtfully curated food and event experiences
-            <br />
-            for life&apos;s most special moments.
-          </p>
-        </div>
-        <svg
-          className="services-hero-wave"
-          viewBox="0 0 700 80"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M0 48 C92 48 151 7 249 12 S393 72 493 51 S612 14 700 23" />
-          <path d="M0 57 C92 57 151 16 249 21 S393 81 493 60 S612 23 700 32" />
-        </svg>
-      </section>
+      <ServicesHero serviceRows={serviceRows} />
 
       <section className="services-intro" aria-labelledby="services-intro-title">
         <h2 id="services-intro-title">

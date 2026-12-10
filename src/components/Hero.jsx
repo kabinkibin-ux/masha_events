@@ -26,7 +26,7 @@ export default function Hero({ logoRef, logoTransitionStarted }) {
   }, [])
 
   return (
-    <section data-home-hero className="relative isolate h-[100dvh] min-h-[100svh] overflow-hidden bg-[#000000]">
+    <section data-home-hero className="relative isolate h-[50vh] h-[50svh] min-h-[50svh] md:h-[100dvh] md:min-h-[100svh] overflow-hidden bg-[#000000]">
       <img
         src={heroPoster}
         alt=""

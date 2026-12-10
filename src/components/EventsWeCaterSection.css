@@ -119,16 +119,12 @@
     scrollbar-width: thin;
     scrollbar-color: var(--masha-color-gold) transparent;
     -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x proximity;
+    touch-action: auto;
   }
 
   .events-we-cater-track {
     animation: none;
     will-change: auto;
-  }
-
-  .events-we-cater-item {
-    scroll-snap-align: start;
   }
 
   .events-we-cater-link span {
@@ -167,13 +163,20 @@
 
 @media (max-width: 600px) {
   .events-we-cater-section {
-    padding-top: 100px;
+    padding-top: 34px;
     padding-bottom: 16px;
   }
 
   .events-we-cater-heading {
-    top: 82px;
+    position: relative;
+    z-index: 1;
+    top: auto;
+    left: auto;
+    width: min(100% - 32px, 560px);
+    margin: 0 auto 18px;
     font-size: clamp(28px, 9.5vw, 56px);
+    white-space: normal;
+    transform: none;
   }
 
   .events-we-cater-sequence {

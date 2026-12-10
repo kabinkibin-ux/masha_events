@@ -1,0 +1,249 @@
+﻿.admin-modal.admin-bulk-menu {
+  width: min(1040px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  color: inherit;
+}
+
+.admin-bulk-menu::backdrop {
+  background: rgb(15 22 18 / 58%);
+  backdrop-filter: blur(3px);
+}
+
+.admin-bulk-menu .admin-panel {
+  display: grid;
+  gap: 16px;
+  padding: clamp(12px, 3vw, 24px);
+}
+
+.admin-bulk-drop {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px;
+  border: 1px dashed #b98524;
+  border-radius: 7px;
+  background: var(--masha-color-cream);
+}
+
+.admin-bulk-drop.is-dragging {
+  background: #f2e6cb;
+}
+
+.admin-bulk-drop p,
+.admin-bulk-drop h4,
+.admin-bulk-counts,
+.admin-bulk-sheet-message {
+  margin: 0;
+}
+
+.admin-bulk-sheet-message {
+  max-height: 9em;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-bulk-menu label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-bulk-menu label > :is(input, select, textarea):not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-bulk-menu :is(select, textarea, input[type='search'], input[type='number'], input:not([type])) {
+  min-height: 34px;
+  padding: 4px 7px;
+  border: 1px solid rgb(6 61 50 / 25%);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--masha-color-primary);
+  font: inherit;
+}
+
+.admin-bulk-toolbar,
+.admin-bulk-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.admin-bulk-footer {
+  justify-content: flex-end;
+}
+
+.admin-bulk-progress progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--masha-color-primary);
+}
+
+.admin-bulk-counts {
+  font-size: 13px;
+}
+
+.admin-bulk-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: start;
+}
+
+.admin-bulk-table th:first-child { width: 9%; }
+.admin-bulk-table th:nth-child(2) { width: 22%; }
+
+.admin-bulk-table :is(th, td) {
+  padding: 8px;
+  border-bottom: 1px solid rgb(6 61 50 / 14%);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.admin-bulk-table td > img {
+  display: block;
+  width: 64px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 5px;
+  border-radius: 6px;
+  background: var(--masha-color-cream);
+  object-fit: cover;
+}
+
+.admin-bulk-table label + label {
+  margin-top: 4px;
+}
+
+.admin-bulk-table td p {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.admin-bulk-sources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-bulk-drop,
+.admin-bulk-image-library {
+  overflow-wrap: anywhere;
+}
+
+.admin-bulk-image-library {
+  padding: 10px 12px;
+  border: 1px solid rgb(6 61 50 / 14%);
+  border-radius: 7px;
+}
+
+.admin-bulk-image-library summary {
+  cursor: pointer;
+}
+
+.admin-bulk-image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.admin-bulk-image-option {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid rgb(6 61 50 / 18%);
+  border-radius: 7px;
+  background: #fffdf8;
+  color: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+button.admin-bulk-image-option {
+  cursor: pointer;
+}
+
+button.admin-bulk-image-option:disabled {
+  cursor: default;
+  opacity: .6;
+}
+
+.admin-bulk-image-option[aria-pressed='true'] {
+  border-color: var(--masha-color-gold);
+}
+
+.admin-bulk-image-option img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.admin-bulk-image-option :is(span, small) {
+  font-size: 12px;
+}
+
+.admin-bulk-change {
+  display: flex;
+  margin-top: 7px;
+}
+
+.admin-bulk-picker .admin-panel-heading {
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.admin-bulk-table label.admin-bulk-verify {
+  display: flex;
+  align-items: center;
+  margin-block: 7px;
+}
+
+.admin-bulk-row-actions .admin-secondary-button {
+  min-height: 32px;
+  padding: 5px 8px;
+}
+
+@media (max-width: 650px) {
+  .admin-bulk-sources {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-bulk-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .admin-bulk-table,
+  .admin-bulk-table tbody {
+    display: block;
+  }
+
+  .admin-bulk-table tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    border-top: 1px solid rgb(6 61 50 / 14%);
+  }
+
+  .admin-bulk-table td {
+    border: 0;
+  }
+
+  .admin-bulk-table td:nth-child(n+3) {
+    grid-column: 1 / -1;
+  }
+}

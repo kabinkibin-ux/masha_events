@@ -1,1085 +1,718 @@
-import { useEffect, useMemo, useReducer, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { useLocation } from 'react-router-dom'
+import { BriefcaseBusiness, CakeSlice, Check, ChevronDown, Gem, Gift, House } from 'lucide-react'
+import '@fontsource/cormorant-garamond/latin-600.css'
+import { defaultPackages } from '../../server/src/lib/defaultPackages.js'
 import {
-  CalendarDays,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Clock3,
-  MapPin,
-  Minus,
-  Plus,
-  RotateCcw,
-  Trash2,
-  Users,
-} from 'lucide-react'
-import {
-  additionalServices as defaultAdditionalServices,
-  cateringOptions as defaultCateringOptions,
-  eventTypes as defaultEventTypes,
-  foodCategories,
-  foodItems as defaultFoodItems,
-} from '../data/customizationData.js'
-import { pricingTypes } from '../data/customizationPricingTypes.js'
-import { calculateCustomizationTotals, calculateLineTotal, getApplicableGuestCount } from '../services/customizationPricing.js'
+  buffetTiers, buildYourOwn, counterGroups, describeSelections, eventTypes, foodPreferences, serviceGroups,
+} from '../../server/src/lib/customizationRules.js'
+import drinksPhoto from '../assets/gallery/lemonade-pitcher.webp'
+import dessertPhoto from '../assets/gallery/cake-fruit-pastry-raspberry-kj.webp'
+import snackPhoto from '../assets/gallery/canapes.jpg'
+import popcornPhoto from '../assets/gallery/popcorn-bowl.webp'
 import { apiRequest } from '../services/api.js'
 import { resolveMediaUrl } from '../services/mediaUrl.js'
+import EventQuoteSummary from '../components/EventQuoteSummary.jsx'
+import { BundleDishes } from './MealSelections.jsx'
+import { bundleCompatible, calculateEventQuote, formatPaise, getMealBundle, getPackageBundles, maxQuantity, mealAllowancePerGuest, packagePriceParts, priceUnits, quoteFingerprint, validPaise } from '../../server/src/lib/eventPricing.js'
 import './CustomizationPage.css'
 
 const steps = [
-  { number: 1, label: 'Event type', title: 'What are you celebrating?' },
-  { number: 2, label: 'Details', title: 'Tell us about your event' },
-  { number: 3, label: 'Menu', title: 'Choose your menu' },
-  { number: 4, label: 'Catering', title: 'Choose catering services' },
-  { number: 5, label: 'Add-ons', title: 'Add the finishing touches' },
-  { number: 6, label: 'Review', title: 'Review your event plan' },
+  ['Event Details', 'What are you celebrating?'],
+  ['Choose Package', 'Choose your package'],
+  ['Food Menu', 'Choose Your Food Menu'],
+  ['Event Services', 'Make It Your Occasion'],
+  ['Additional Counters', 'Add Something Special'],
+  ['Review Summary', 'Review Your Event'],
+  ['Submit Enquiry', "Let's Plan Your Celebration"],
 ]
+const eventIcons = [Gem, Gift, CakeSlice, BriefcaseBusiness, Gift, House]
+const counterPhotos = [drinksPhoto, popcornPhoto, dessertPhoto, snackPhoto]
+const draftKey = 'masha-event-customization-v2'
+const emptyCatalog = { bundles: [], options: [], packageIds: defaultPackages.map(({ slug }) => slug) }
+const emptyChoice = { enabled: false, optionIds: [] }
+const successMessage = 'Thank you! Your event requirements have been received. Our team will contact you with a customized quotation.'
 
-const selectionGroups = {
-  food: { catalog: defaultFoodItems, stateKey: 'foodSelections' },
-  catering: { catalog: defaultCateringOptions, stateKey: 'cateringSelections' },
-  additional: { catalog: defaultAdditionalServices, stateKey: 'additionalSelections' },
+function today() {
+  const now = new Date()
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset())
+  return now.toISOString().slice(0, 10)
 }
 
-function createInitialState() {
-  return {
-    currentStep: 1,
-    eventTypeId: '',
-    requirements: {
-      eventDate: '',
-      location: '',
-      guestCount: '100',
-      mealTime: 'evening',
-      menuPreference: 'vegetarian',
-      vegetarianGuests: '100',
-      nonVegetarianGuests: '0',
-      notes: '',
-    },
-    foodCategory: 'all',
-    foodSearch: '',
-    foodSelections: {},
-    cateringSelections: {},
-    additionalSelections: {},
+function initialPlan(requestedPackage, requestedMeal, entryKey) {
+  let draft
+  try { draft = JSON.parse(sessionStorage.getItem(draftKey)) } catch { /* Storage may be unavailable. */ }
+  const state = {
+    step: 0, reached: 0, eventTypeId: '', guestCount: '', eventDate: '', location: '', servingTime: '',
+    packageId: '', bundleIds: null, choices: {},
+    eventNotes: '', staffNotes: '', serviceNotes: '', counterNotes: '', entryKey: '',
   }
+  for (const field of Object.keys(state)) {
+    if (draft && Object.hasOwn(draft, field)) state[field] = draft[field]
+  }
+  if (state.entryKey !== entryKey && defaultPackages.some(({ slug }) => slug === requestedPackage)) {
+    state.packageId = requestedPackage
+  }
+  if (state.bundleIds === null && draft?.bundleId) state.bundleIds = [draft.bundleId]
+  if (state.entryKey !== entryKey && requestedMeal) state.bundleIds = [requestedMeal]
+  state.entryKey = entryKey
+  return state
 }
 
-function customizationReducer(state, action) {
-  switch (action.type) {
-    case 'GO_TO_STEP':
-      return { ...state, currentStep: action.step }
-    case 'SELECT_EVENT':
-      return { ...state, eventTypeId: action.eventTypeId }
-    case 'SET_REQUIREMENT': {
-      const requirements = { ...state.requirements, [action.key]: action.value }
-      if (action.key === 'guestCount' && requirements.menuPreference !== 'mixed') {
-        requirements.vegetarianGuests = requirements.menuPreference === 'vegetarian' ? action.value : '0'
-        requirements.nonVegetarianGuests = requirements.menuPreference === 'vegetarian' ? '0' : action.value
-      }
-      return { ...state, requirements }
-    }
-    case 'SET_MENU_PREFERENCE': {
-      const guestCount = String(Math.max(0, Number(state.requirements.guestCount) || 0))
-      const halfGuests = Math.floor(Number(guestCount) / 2)
-      const requirements = {
-        ...state.requirements,
-        menuPreference: action.value,
-        vegetarianGuests: action.value === 'vegetarian'
-          ? guestCount
-          : action.value === 'non-vegetarian'
-            ? '0'
-            : String(halfGuests),
-        nonVegetarianGuests: action.value === 'vegetarian'
-          ? '0'
-          : action.value === 'non-vegetarian'
-            ? guestCount
-            : String(Number(guestCount) - halfGuests),
-      }
-      let foodSelections = state.foodSelections
-      let foodCategory = state.foodCategory
-      const activeFoodCatalog = action.foodCatalog || defaultFoodItems
-      if (action.value === 'vegetarian') {
-        foodSelections = Object.fromEntries(
-          Object.entries(foodSelections).filter(([id]) => (
-            activeFoodCatalog.find((item) => item.id === id)?.dietary !== 'non-vegetarian'
-          )),
-        )
-        if (foodCategory === 'non-vegetarian-mains') {
-          foodCategory = 'all'
-        }
-      }
-      return { ...state, requirements, foodSelections, foodCategory }
-    }
-    case 'SET_FOOD_FILTER':
-      return { ...state, [action.key]: action.value }
-    case 'TOGGLE_SELECTION': {
-      const group = selectionGroups[action.group]
-      if (!group) return state
-      const existing = state[group.stateKey]
-      if (existing[action.itemId]) {
-        const nextSelections = { ...existing }
-        delete nextSelections[action.itemId]
-        return { ...state, [group.stateKey]: nextSelections }
-      }
-
-      const activeCatalog = action.catalog || group.catalog
-      const item = activeCatalog.find((option) => option.id === action.itemId)
-      if (!item || !item.isAvailable) return state
-      return {
-        ...state,
-        [group.stateKey]: {
-          ...existing,
-          [action.itemId]: {
-            quantity: item.defaultQuantity ?? 1,
-            hours: item.defaultHours ?? 1,
-          },
-        },
-      }
-    }
-    case 'SET_SELECTION_VALUE': {
-      const group = selectionGroups[action.group]
-      const current = group && state[group.stateKey][action.itemId]
-      if (!group || !current) return state
-      return {
-        ...state,
-        [group.stateKey]: {
-          ...state[group.stateKey],
-          [action.itemId]: { ...current, [action.key]: action.value },
-        },
-      }
-    }
-    case 'RESET':
-      return createInitialState()
-    default:
-      return state
-  }
+function eventError(state) {
+  if (!eventTypes.some(({ id }) => id === state.eventTypeId)) return 'Choose an event type.'
+  const guests = Number(state.guestCount)
+  if (!Number.isInteger(guests) || guests < 1 || guests > 100000) return 'Enter a whole number from 1 to 100,000 for the guest count.'
+  if (!state.eventDate || state.eventDate < today()) return 'Choose today or a future event date.'
+  if (state.location.trim().length < 2) return 'Enter the event location or venue.'
+  if (!state.servingTime) return 'Choose your preferred serving time.'
+  return ''
 }
 
-function formatCurrency(value) {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-  }).format(value)
-}
-
-function getPriceUnit(item) {
-  if (item.pricingType === pricingTypes.QUOTE) return 'Price on request'
-  if (item.pricingType === pricingTypes.FIXED) return `${formatCurrency(item.price)} / event`
-  if (item.pricingType === pricingTypes.PER_HOUR) {
-    return `${formatCurrency(item.price)} / ${item.unitLabel || 'hour'}`
-  }
-  if (item.pricingType === pricingTypes.PER_UNIT) {
-    return `${formatCurrency(item.price)} / ${item.unitLabel || 'unit'}`
-  }
-  return `${formatCurrency(item.price)} / ${item.unitLabel || 'guest'}`
-}
-
-function getLineBasis(item, selection, requirements) {
-  if (item.pricingType === pricingTypes.PER_PERSON) {
-    const guests = getApplicableGuestCount(item, requirements)
-    return `${formatCurrency(item.price)} × ${guests} guests`
-  }
-  if (item.pricingType === pricingTypes.PER_UNIT) {
-    return `${formatCurrency(item.price)} × ${Number(selection.quantity) || 0} units`
-  }
-  if (item.pricingType === pricingTypes.PER_HOUR) {
-    return `${formatCurrency(item.price)} × ${Number(selection.quantity) || 0} × ${Number(selection.hours) || 0} hrs`
-  }
-  if (item.pricingType === pricingTypes.FIXED) return 'Fixed event price'
-  return 'Price to be confirmed'
-}
-
-function getTodayInputValue() {
-  const date = new Date()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${date.getFullYear()}-${month}-${day}`
-}
-
-function QuantityControl({ label, value, onChange, min = 1, compact = false }) {
+function TextField({ label, multiline, wide, ...props }) {
+  const Field = multiline ? 'textarea' : 'input'
   return (
-    <label className={`customization-quantity ${compact ? 'is-compact' : ''}`}>
+    <label className={wide ? 'event-builder-field event-builder-field--wide' : 'event-builder-field'}>
       <span>{label}</span>
-      <span className="customization-quantity-control">
-        <button
-          type="button"
-          aria-label={`Decrease ${label.toLowerCase()}`}
-          disabled={Number(value) <= min}
-          onClick={() => onChange(String(Math.max(min, (Number(value) || min) - 1)))}
-        >
-          <Minus size={14} aria-hidden="true" />
-        </button>
-        <input
-          type="number"
-          min={min}
-          value={value}
-          aria-label={label}
-          onChange={(event) => onChange(event.target.value)}
-          onBlur={(event) => {
-            const parsed = Number(event.target.value)
-            if (!event.target.value || !Number.isFinite(parsed) || parsed < min) {
-              onChange(String(min))
-            }
-          }}
-        />
-        <button
-          type="button"
-          aria-label={`Increase ${label.toLowerCase()}`}
-          onClick={() => onChange(String((Number(value) || min) + 1))}
-        >
-          <Plus size={14} aria-hidden="true" />
-        </button>
-      </span>
+      <Field {...props} />
     </label>
   )
 }
 
-function OptionCard({ item, group, selection, onToggle, onSetValue }) {
-  const selected = Boolean(selection)
-  const isHourly = item.pricingType === pricingTypes.PER_HOUR
-  const isUnit = item.pricingType === pricingTypes.PER_UNIT
+const mealFilters = [
+  ['all', 'All Meals'],
+  ['vegetarian', 'Vegetarian'],
+  ['non-vegetarian', 'Non-Vegetarian'],
+]
+
+function FoodMenu({ bundles, guests, selectedIds, defaultBundleId, allowance, onToggle }) {
+  const [filter, setFilter] = useState('all')
+  const [expandedId, setExpandedId] = useState(null)
+  if (!bundles.length) return <p>No meal bundles are available for this package.</p>
+
+  const visible = bundles.filter((item) => filter === 'all' || item.dietary === filter)
 
   return (
-    <article className={`customization-option-card ${selected ? 'is-selected' : ''}`}>
-      <button
-        type="button"
-        className="customization-option-select"
-        aria-pressed={selected}
-        onClick={() => onToggle(group, item.id)}
-      >
-        {item.image && (
-          <img className="customization-option-image" src={item.image} alt="" loading="lazy" />
-        )}
-        <span className="customization-option-copy">
-          <span className="customization-option-name">{item.name}</span>
-          <span className="customization-option-description">{item.description}</span>
-          <span className="customization-option-price">
-            {getPriceUnit(item)}
-            {item.isSamplePrice && <small>sample</small>}
-          </span>
-          {item.isIllustrative && <span className="customization-provisional-tag">Illustrative option</span>}
-        </span>
-        <span className="customization-check" aria-hidden="true">
-          {selected && <Check size={15} />}
-        </span>
-      </button>
-      {selected && (isHourly || isUnit) && (
-        <div className="customization-option-controls">
-          <QuantityControl
-            label={isHourly ? 'Staff' : 'Quantity'}
-            value={selection.quantity}
-            onChange={(value) => onSetValue(group, item.id, 'quantity', value)}
-            compact
-          />
-          {isHourly && (
-            <QuantityControl
-              label="Hours"
-              value={selection.hours}
-              onChange={(value) => onSetValue(group, item.id, 'hours', value)}
-              compact
-            />
-          )}
-        </div>
+    <>
+      <p>Select one or more meal bundles. Each bundle is priced for all guests.</p>
+      {allowance > 0 && <p>Your package includes a shared meal allowance of {formatPaise(allowance)} per guest.</p>}
+      <div className="event-builder-meal-filters" role="group" aria-label="Meal category">
+        {mealFilters.map(([value, label]) => (
+          <button key={value} type="button" className="event-builder-secondary event-builder-meal-filter"
+            aria-pressed={filter === value} onClick={() => setFilter(value)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {!visible.length && (
+        <p>No {filter === 'vegetarian' ? 'vegetarian' : 'non-vegetarian'} meal bundles are available for this package.</p>
       )}
+      <div className="event-builder-meals">
+        {visible.map((item) => {
+          const eligible = bundleCompatible(item, guests)
+          const priced = validPaise(item.pricePaise)
+          const isSelected = selectedIds.includes(item.id)
+          const isExpanded = expandedId === item.id
+          const dishesId = `meal-dishes-${item.id}`
+          return (
+            <article className="event-builder-meal" key={item.id} data-selected={isSelected}>
+              <div className="event-builder-meal-main">
+                {item.image && <img src={resolveMediaUrl(item.image)} alt="" loading="lazy" />}
+                <div>
+                  <h4>{item.name}</h4>
+                  <p>{foodPreferences[item.dietary]} · {priced ? `${formatPaise(item.pricePaise)} per guest` : 'Price on request'}</p>
+                  {item.minimumGuests > 1 && <p>Minimum {item.minimumGuests} guests</p>}
+                  {item.id === defaultBundleId && <p>Package default meal</p>}
+                </div>
+              </div>
+              <div className="event-builder-meal-actions">
+                <button type="button" className="event-builder-text-button" aria-expanded={isExpanded}
+                  aria-controls={dishesId} onClick={() => setExpandedId(isExpanded ? null : item.id)}>
+                  View Included Dishes<span className="sr-only"> for {item.name}</span>
+                </button>
+                <button className="event-builder-secondary" type="button" disabled={!eligible && !isSelected} aria-pressed={isSelected}
+                  onClick={() => onToggle(item.id)}>
+                  {isSelected ? 'Selected' : 'Select Meal'}<span className="sr-only"> {item.name}</span>
+                </button>
+              </div>
+              <div className="event-builder-meal-dishes" id={dishesId} data-open={isExpanded}
+                inert={!isExpanded ? '' : undefined}>
+                <div><BundleDishes bundle={item} /></div>
+              </div>
+            </article>
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
+function ServiceOption({ group, index, counter, plan, options, rate, choice, onChange }) {
+  const [expanded, setExpanded] = useState(false)
+  const level = plan.levels[group.id]
+  const enabled = Boolean(level || choice.enabled)
+  const buffetChoice = group.id === 'buffet' && level !== 'Premium'
+  const detailsId = `customization-options-${group.id}`
+  const choices = options.filter((option) => option.group === group.id && !(level === 'Premium' && option.isUpgrade))
+  const canCustomize = !level || buffetChoice || choices.length > 0
+  const photo = counter && (choices.find((option) => option.image)?.image || counterPhotos[index])
+  const status = level
+    ? `Included in your package${level === 'Included' ? '' : ` · ${level}`}`
+    : choice.enabled ? 'Selected · Optional add-on' : 'Optional add-on'
+
+  function openOptions() {
+    if (!enabled) {
+      onChange({ ...choice, enabled: true })
+      setExpanded(true)
+    } else {
+      setExpanded(!expanded)
+    }
+  }
+
+  return (
+    <article className="event-builder-service">
+      <div className="event-builder-service-main">
+        {photo && <img src={resolveMediaUrl(photo)} alt="" loading="lazy" />}
+        <div>
+          <h4>{group.name}</h4>
+          <p className="event-builder-status">{status}</p>
+          {!level && rate && <p>Base rate · {formatPaise(rate.pricePaise)} {priceUnits[rate.unit]}</p>}
+          {group.description && <p>{group.description}</p>}
+        </div>
+        {canCustomize && <button type="button" className="event-builder-secondary" onClick={openOptions}
+          aria-expanded={enabled && expanded} aria-controls={detailsId}>
+          {!enabled ? 'Add' : expanded ? 'Hide options' : 'Customize'}
+          <span className="sr-only"> {group.name}</span>
+        </button>}
+      </div>
+      {canCustomize && <div className="event-builder-service-options" id={detailsId} data-open={enabled && expanded} inert={!enabled || !expanded ? '' : undefined}>
+        <div>
+          {buffetChoice && (
+            <fieldset className="event-builder-fieldset">
+              <legend>Buffet setup preference</legend>
+              <div className="event-builder-choice-row">
+                {buffetTiers.map((tier) => (
+                  <label className="event-builder-choice" key={tier}>
+                    <input type="radio" name="buffet-tier" checked={(choice.tier || level) === tier}
+                      onChange={() => onChange({ ...choice, tier })} />
+                    {tier} buffet{tier === 'Premium' && rate && (
+                      ` · ${formatPaise(rate.premiumPaise - (level === 'Standard' ? rate.pricePaise : 0))} ${priceUnits[rate.unit]}`
+                    )}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {choices.length ? (
+            <fieldset className="event-builder-fieldset">
+              <legend>Available options</legend>
+              <div className="event-builder-choice-row">
+                {choices.map((item) => (
+                  <div className="event-builder-priced-option" key={item.id}>
+                    <label className="event-builder-choice">
+                      <input type="checkbox" checked={choice.optionIds.includes(item.id)} onChange={(event) => {
+                        const optionIds = event.target.checked ? [...choice.optionIds, item.id] : choice.optionIds.filter((id) => id !== item.id)
+                        onChange({ ...choice, optionIds, quantities: Object.fromEntries(Object.entries(choice.quantities || {}).filter(([id]) => optionIds.includes(id))) })
+                      }} />
+                      <span>{item.name}{level && item.isUpgrade ? ' (Upgrade)' : ''}
+                        <small>{level && !item.isUpgrade ? 'Included' : validPaise(level ? item.upgradePaise : item.pricePaise)
+                          ? `${formatPaise(level ? item.upgradePaise : item.pricePaise)} ${priceUnits[item.unit || 'per-event']}` : 'Price on request'}</small></span>
+                    </label>
+                    {choice.optionIds.includes(item.id) && ['per-unit', 'per-staff', 'per-counter'].includes(item.unit) && (!level || item.isUpgrade) && (
+                      <TextField label={`${item.name} quantity`} type="number" min="1" max={maxQuantity} required
+                        value={choice.quantities?.[item.id] ?? 1} onChange={(event) => onChange({
+                          ...choice, quantities: { ...choice.quantities, [item.id]: event.target.value === '' ? '' : Number(event.target.value) },
+                        })} />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </fieldset>
+          ) : !buffetChoice && <p>Share any preferences in the requirements field below.</p>}
+          {!level && <button type="button" className="event-builder-text-button" onClick={() => {
+            onChange(emptyChoice)
+            setExpanded(false)
+          }}>Remove {group.name}</button>}
+        </div>
+      </div>}
     </article>
   )
 }
 
-function SelectionSummary({ title, group, catalog, selections, requirements, onRemove, onSetValue }) {
-  const selectedItems = Object.entries(selections)
-    .map(([id, selection]) => ({
-      item: catalog.find((catalogItem) => catalogItem.id === id),
-      selection,
-    }))
-    .filter(({ item }) => item)
-
-  return (
-    <section className="customization-summary-group">
-      <h3>{title}</h3>
-      {selectedItems.length === 0 ? (
-        <p className="customization-summary-empty">Nothing selected yet.</p>
-      ) : (
-        <ul className="customization-summary-list">
-          {selectedItems.map(({ item, selection }) => {
-            const lineTotal = calculateLineTotal(item, selection, requirements)
-            const supportsQuantity = item.pricingType === pricingTypes.PER_UNIT
-              || item.pricingType === pricingTypes.PER_HOUR
-
-            return (
-              <li className="customization-summary-item" key={item.id}>
-                <div className="customization-summary-item-main">
-                  <div>
-                    <strong>{item.name}</strong>
-                    <span>{getLineBasis(item, selection, requirements)}</span>
-                  </div>
-                  <b>{lineTotal === null ? 'On request' : formatCurrency(lineTotal)}</b>
-                </div>
-                {supportsQuantity && (
-                  <div className="customization-summary-controls">
-                    <QuantityControl
-                      label={item.pricingType === pricingTypes.PER_HOUR ? 'Staff' : 'Quantity'}
-                      value={selection.quantity}
-                      onChange={(value) => onSetValue(group, item.id, 'quantity', value)}
-                      compact
-                    />
-                    {item.pricingType === pricingTypes.PER_HOUR && (
-                      <QuantityControl
-                        label="Hours"
-                        value={selection.hours}
-                        onChange={(value) => onSetValue(group, item.id, 'hours', value)}
-                        compact
-                      />
-                    )}
-                  </div>
-                )}
-                <button
-                  type="button"
-                  className="customization-remove-item"
-                  aria-label={`Remove ${item.name}`}
-                  onClick={() => onRemove(group, item.id)}
-                >
-                  <Trash2 size={14} aria-hidden="true" />
-                  Remove
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </section>
-  )
+function serviceLines(items) {
+  return items.map(({ name, level, items: options, included }) => [
+    name,
+    level && level !== 'Included' ? `(${level})` : '',
+    typeof included === 'boolean' ? included ? '(Included)' : '(Optional add-on)' : '',
+    options.length ? `· ${options.map((item) => item.name).join(', ')}` : '',
+  ].filter(Boolean).join(' '))
 }
 
-function PriceSummary({ totals }) {
+function SummaryLines({ values }) {
+  const lines = values.filter(Boolean)
+  return lines.length ? <ul className="event-builder-summary-lines">{lines.map((item, index) => <li key={index}>{item}</li>)}</ul> : <p>None selected</p>
+}
+
+function Review({ state, eventName, plan, selections, navigate, meals, quotation }) {
+  const { included, addOns, upgrades, counters } = selections
+  const outsideCounters = (items) => items.filter(({ id }) => !id.endsWith('-counter'))
+  const sections = [
+    ['Event information', 0, [eventName, `${state.guestCount} guests`, state.eventDate, state.location, state.servingTime, state.eventNotes]],
+    ['Selected package', 1, [plan.name]],
+    ['Food menu', 2, meals.flatMap(({ name, dishes }) => [name, ...dishes.map((dish) => dish.name)])],
+    ['Included services', 3, serviceLines(outsideCounters(included))],
+    ['Additional services and upgrades', 3, [...serviceLines(outsideCounters(addOns)), ...serviceLines(upgrades), state.staffNotes, state.serviceNotes]],
+    ['Counter preferences', 4, [...serviceLines(counters), state.counterNotes]],
+  ]
   return (
     <>
-      <div className="customization-price-breakdown" aria-live="polite">
-        <div><span>Menu estimate</span><strong>{formatCurrency(totals.foodSubtotal)}</strong></div>
-        <div><span>Catering services</span><strong>{formatCurrency(totals.cateringSubtotal)}</strong></div>
-        <div><span>Additional options</span><strong>{formatCurrency(totals.additionalSubtotal)}</strong></div>
+      {sections.map(([heading, step, values]) => (
+        <section className="event-builder-review" key={heading}>
+          <div><h4>{heading}</h4>{navigate && <button type="button" className="event-builder-text-button" onClick={() => navigate(step)}>Edit<span className="sr-only"> {heading}</span></button>}</div>
+          <SummaryLines values={values} />
+        </section>
+      ))}
+      <div className="event-builder-pricing">
+        {navigate && <strong>Estimated quotation</strong>}
+        <EventQuoteSummary quotation={quotation} itemized={!navigate} />
       </div>
-      <div className="customization-estimate-total">
-        <span>Estimated total</span>
-        <strong>{formatCurrency(totals.grandTotal)}</strong>
-      </div>
-      {totals.quoteItems.length > 0 && (
-        <div className="customization-quote-note">
-          <strong>Price to be confirmed</strong>
-          <ul>
-            {totals.quoteItems.map((item) => <li key={`${item.group}-${item.id}`}>{item.name}</li>)}
-          </ul>
-        </div>
-      )}
-      <p className="customization-price-disclaimer">
-        Sample estimates only. Final availability and pricing must be confirmed. Taxes and discounts are not included.
-      </p>
     </>
   )
 }
 
-function validateEventDetails(state) {
-  const { requirements } = state
-  const totalGuests = Number(requirements.guestCount)
-  if (!requirements.guestCount || !Number.isFinite(totalGuests) || totalGuests < 1) {
-    return 'Enter a guest count of at least one.'
-  }
-  if (!requirements.eventDate || requirements.eventDate < getTodayInputValue()) {
-    return 'Choose today or a future event date.'
-  }
-  if (!requirements.location.trim()) return 'Enter the event location.'
-  if (requirements.menuPreference === 'mixed') {
-    const vegGuests = Number(requirements.vegetarianGuests)
-    const nonVegGuests = Number(requirements.nonVegetarianGuests)
-    if (!Number.isFinite(vegGuests) || !Number.isFinite(nonVegGuests) || vegGuests < 0 || nonVegGuests < 0) {
-      return 'Guest counts cannot be negative.'
-    }
-    if (vegGuests + nonVegGuests !== totalGuests) {
-      return 'Vegetarian and non-vegetarian guest counts must add up to your total guests.'
-    }
-  }
-  return ''
+function EnquiryPrintout({ enquiry }) {
+  const { id, contact, ...review } = enquiry
+  return createPortal(
+    <article className="event-enquiry-printout">
+      <header>
+        <p>Masha Catering &amp; Events</p>
+        <h1>Event Customization Summary</h1>
+        <p>Enquiry reference {id}</p>
+      </header>
+      <section className="event-builder-review">
+        <h4>Contact details</h4>
+        <SummaryLines values={[contact.name, contact.phone, contact.email, `Preferred contact method: ${contact.contactMethod}`, contact.instructions]} />
+      </section>
+      <Review {...review} />
+      <p>Estimates may include demo prices. Final pricing is confirmed by the catering team.</p>
+    </article>,
+    document.body,
+  )
 }
 
-function validateContact(contact) {
-  const errors = {}
-  const digits = contact.phone.replace(/\D/g, '')
-  if (contact.name.trim().length < 2) errors.name = 'Enter your name.'
-  if (digits.length < 10 || digits.length > 15) errors.phone = 'Enter a valid phone number.'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim())) errors.email = 'Enter a valid email address.'
-  return errors
+function LiveSummary({ state, eventName, plan, selections, meals, quotation }) {
+  const summary = useRef(null)
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 901px)')
+    const setDefault = () => { if (summary.current) summary.current.open = media.matches }
+    setDefault()
+    media.addEventListener('change', setDefault)
+    return () => media.removeEventListener('change', setDefault)
+  }, [])
+
+  const additional = selections.addOns.length + selections.upgrades.length
+  return (
+    <aside className="event-builder-summary" aria-label="Live event summary">
+      <details ref={summary}>
+        <summary>Event summary <ChevronDown size={16} aria-hidden="true" /></summary>
+        <div className="event-builder-summary-body">
+          <dl>
+            <dt>Event</dt><dd>{eventName || 'Not selected'}</dd>
+            <dt>Guests</dt><dd>{state.guestCount || '—'}</dd>
+            <dt>Date</dt><dd>{state.eventDate || '—'}</dd>
+            <dt>Package</dt><dd>{plan?.name || 'Not selected'}</dd>
+            <dt>Food menu</dt><dd>{meals.map(({ name }) => name).join(', ') || 'None selected'}</dd>
+            <dt>Additional services</dt><dd>{additional}</dd>
+            <dt>Counters</dt><dd>{selections.counters.map(({ name }) => name).join(', ') || 'None selected'}</dd>
+          </dl>
+          <EventQuoteSummary quotation={quotation} />
+          <details className="event-builder-summary-detail">
+            <summary>View selections <ChevronDown size={14} aria-hidden="true" /></summary>
+            <h4>Included dishes</h4><SummaryLines values={meals.flatMap(({ dishes }) => dishes.map(({ name }) => name))} />
+            <h4>Included services</h4><SummaryLines values={[plan?.menu, ...serviceLines(selections.included)]} />
+            <h4>Additional services and upgrades</h4><SummaryLines values={serviceLines([...selections.addOns, ...selections.upgrades])} />
+          </details>
+        </div>
+      </details>
+    </aside>
+  )
 }
 
 export default function CustomizationPage() {
-  const [state, dispatch] = useReducer(customizationReducer, undefined, createInitialState)
-  const [catalogData, setCatalogData] = useState({
-    eventTypes: defaultEventTypes,
-    foodItems: defaultFoodItems,
-    cateringOptions: defaultCateringOptions,
-    additionalServices: defaultAdditionalServices,
-  })
-  const [stepError, setStepError] = useState('')
-  const [contact, setContact] = useState({ name: '', phone: '', email: '' })
-  const [contactErrors, setContactErrors] = useState({})
-  const [submitError, setSubmitError] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [previewReady, setPreviewReady] = useState(false)
+  const { search, key } = useLocation()
+  const query = new URLSearchParams(search)
+  const requestedPackage = query.get('package')
+  const requestedMeal = query.get('meal')
+  const [state, setState] = useState(() => initialPlan(requestedPackage, requestedMeal, key))
+  const [catalog, setCatalog] = useState(emptyCatalog)
+  const [catalogStatus, setCatalogStatus] = useState('loading')
+  const [attempt, setAttempt] = useState(0)
+  const [error, setError] = useState('')
+  const [revisedQuote, setRevisedQuote] = useState(null)
+  const [notice, setNotice] = useState('')
+  const [contact, setContact] = useState({ name: '', phone: '', email: '', contactMethod: 'Phone', instructions: '' })
+  const [submitting, setSubmitting] = useState(false)
+  const [success, setSuccess] = useState(null)
+  const submission = useRef(false)
+  const lastEntry = useRef(key)
+  const stepHeading = useRef(null)
+  const focusStep = useRef(false)
+
+  useEffect(() => {
+    if (lastEntry.current === key) return
+    lastEntry.current = key
+    if (requestedMeal || defaultPackages.some(({ slug }) => slug === requestedPackage)) {
+      setState((previous) => ({
+        ...previous, packageId: requestedPackage || previous.packageId, step: 0, reached: 0, entryKey: key,
+        ...(requestedMeal ? { bundleIds: [requestedMeal] } : {}),
+      }))
+      setError('')
+      setNotice('')
+      setSuccess(null)
+    }
+  }, [key, requestedPackage, requestedMeal])
 
   useEffect(() => {
     let active = true
-    apiRequest('/public/customization')
-      .then((data) => {
-        if (!active || !data) return
-        const normalizeList = (list, fallback) => (
-          Array.isArray(list) && list.length > 0
-            ? list.map((item) => ({ ...item, image: resolveMediaUrl(item.image) }))
-            : fallback
-        )
-        setCatalogData({
-          eventTypes: normalizeList(data.eventTypes, defaultEventTypes),
-          foodItems: normalizeList(data.foodItems, defaultFoodItems),
-          cateringOptions: normalizeList(data.cateringOptions, defaultCateringOptions),
-          additionalServices: normalizeList(data.additionalServices, defaultAdditionalServices),
-        })
-      })
-      .catch(() => {
-        // Keep default local options if API is unavailable
-      })
+    apiRequest('/public/customization').then((data) => {
+      if (!active) return
+      setCatalog(data)
+      setCatalogStatus('ready')
+      setRevisedQuote(null)
+    }).catch(() => { if (active) setCatalogStatus('error') })
     return () => { active = false }
-  }, [])
+  }, [attempt])
 
-  const { eventTypes, foodItems, cateringOptions, additionalServices } = catalogData
+  useEffect(() => {
+    if (success) return
+    try { sessionStorage.setItem(draftKey, JSON.stringify(state)) } catch { /* Storage may be unavailable. */ }
+  }, [state, success])
 
-  const totals = useMemo(() => calculateCustomizationTotals({
-    foodItems,
-    foodSelections: state.foodSelections,
-    cateringOptions,
-    cateringSelections: state.cateringSelections,
-    additionalServices,
-    additionalSelections: state.additionalSelections,
-    requirements: state.requirements,
-  }), [
-    foodItems,
-    cateringOptions,
-    additionalServices,
-    state.foodSelections,
-    state.cateringSelections,
-    state.additionalSelections,
-    state.requirements,
-  ])
-  const selectedEvent = eventTypes.find((eventType) => eventType.id === state.eventTypeId)
-  const visibleFoodItems = useMemo(() => {
-    const searchTerm = state.foodSearch.trim().toLowerCase()
-    return foodItems.filter((item) => (
-      item.isAvailable
-      && (state.foodCategory === 'all' || item.category === state.foodCategory)
-      && (state.requirements.menuPreference !== 'vegetarian' || item.dietary !== 'non-vegetarian')
-      && (!searchTerm || `${item.name} ${item.description}`.toLowerCase().includes(searchTerm))
-    ))
-  }, [foodItems, state.foodCategory, state.foodSearch, state.requirements.menuPreference])
+  useEffect(() => {
+    if (!focusStep.current) return
+    focusStep.current = false
+    stepHeading.current?.focus()
+  }, [state.step, success])
 
-  const updateRequirement = (key, value) => {
-    setStepError('')
-    dispatch({ type: 'SET_REQUIREMENT', key, value })
+  const packagePlans = catalog.packagePlans || defaultPackages
+  const plans = [...packagePlans, buildYourOwn]
+  const plan = plans.find(({ slug }) => slug === state.packageId)
+  const eventName = eventTypes.find(({ id }) => id === state.eventTypeId)?.name
+  const availablePlan = plan && (plan === buildYourOwn || catalog.packageIds.includes(plan.slug))
+  const guests = Number(state.guestCount)
+  const rates = catalog.packagePricing?.[state.packageId] || {}
+  const bundles = getPackageBundles(catalog, state.packageId)
+  const defaultMeal = getMealBundle(catalog, state.packageId, '', guests)
+  const selectedIds = state.bundleIds?.filter((id) => bundles.some((bundle) => bundle.id === id))
+    ?? (defaultMeal ? [defaultMeal.id] : [])
+  const meals = selectedIds.map((id) => getMealBundle(catalog, state.packageId, id, guests)).filter(Boolean)
+  const selectionError = rates.minimumGuests > guests ? `This package requires at least ${rates.minimumGuests} guests.`
+    : !meals.length || meals.length !== selectedIds.length ? 'Select meal bundles available for your package and guest count.' : ''
+  const choices = Object.fromEntries(Object.entries(state.choices).map(([id, choice]) => {
+    const options = catalog.options.filter((item) => item.group === id && choice.optionIds.includes(item.id)
+      && !(plan?.levels[id] === 'Premium' && item.isUpgrade))
+    const quantities = Object.fromEntries(options.filter(({ id: optionId, unit }) => (
+      Object.hasOwn(choice.quantities || {}, optionId) && ['per-counter', 'per-staff', 'per-unit'].includes(unit)
+    )).map(({ id: optionId }) => [optionId, choice.quantities[optionId]]))
+    return [id, {
+      enabled: choice.enabled, tier: plan?.levels[id] === 'Premium' ? undefined : choice.tier,
+      optionIds: options.map(({ id: optionId }) => optionId), quantities,
+    }]
+  }))
+  const activeChoices = Object.fromEntries(Object.entries(choices).filter(([id, choice]) => choice.enabled || plan?.levels[id]))
+  const selections = describeSelections(availablePlan ? plan : null, activeChoices, catalog.options)
+
+  const quotation = revisedQuote || (availablePlan && guests > 0 && calculateEventQuote({
+    catalog, plan, guests, bundles: meals, choices: activeChoices,
+  }))
+
+  function change(values) {
+    setState((previous) => ({ ...previous, ...values }))
+    setError('')
   }
-  const toggleSelection = (group, itemId) => {
-    setStepError('')
-    const catalogMap = {
-      food: foodItems,
-      catering: cateringOptions,
-      additional: additionalServices,
+
+  function navigate(step) {
+    if (step !== state.step) focusStep.current = true
+    setState((previous) => ({ ...previous, step, reached: Math.max(previous.reached, step) }))
+    setError('')
+    setNotice('')
+  }
+
+  function selectPackage(packageId) {
+    const next = plans.find(({ slug }) => slug === packageId)
+    const revised = Object.fromEntries(Object.entries(choices).map(([id, choice]) => [id, {
+      ...choice,
+      enabled: next.levels[id] ? false : choice.enabled,
+      tier: next.levels[id] === 'Premium' ? undefined : choice.tier,
+      optionIds: next.levels[id] === 'Premium'
+        ? choice.optionIds.filter((optionId) => !catalog.options.find(({ id: itemId }) => itemId === optionId)?.isUpgrade)
+        : choice.optionIds,
+    }]))
+    const eligibleIds = new Set(getPackageBundles(catalog, packageId).map(({ id }) => id))
+    const keptIds = state.bundleIds?.filter((id) => eligibleIds.has(id))
+    change({ packageId, choices: revised, bundleIds: keptIds?.length ? keptIds : null })
+    if (plan && plan.slug !== packageId) {
+      const lost = [...serviceGroups, ...counterGroups].filter(({ id }) => plan.levels[id] && !next.levels[id])
+      const serviceNotice = lost.length
+        ? `Now optional: ${lost.map(({ name }) => name).join(', ')}. Re-add any you want to keep.`
+        : 'Package inclusions updated. Any upgrades already covered by the new package were removed.'
+      setNotice(keptIds && keptIds.length < state.bundleIds.length ? `${serviceNotice} Some selected bundles are unavailable with the new package.` : serviceNotice)
+    } else {
+      setNotice('')
     }
-    dispatch({ type: 'TOGGLE_SELECTION', group, itemId, catalog: catalogMap[group] })
-  }
-  const setSelectionValue = (group, itemId, key, value) => {
-    dispatch({ type: 'SET_SELECTION_VALUE', group, itemId, key, value })
-  }
-  const goToStep = (step) => {
-    setStepError('')
-    dispatch({ type: 'GO_TO_STEP', step })
   }
 
-  const continueStep = () => {
-    if (state.currentStep === 1 && !state.eventTypeId) {
-      setStepError('Choose an event type to continue.')
-      return
-    }
-    if (state.currentStep === 2) {
-      const error = validateEventDetails(state)
-      if (error) {
-        setStepError(error)
-        return
-      }
-    }
-    if (state.currentStep === 3 && Object.keys(state.foodSelections).length === 0) {
-      setStepError('Choose at least one menu item to continue.')
-      return
-    }
-    setStepError('')
-    goToStep(Math.min(6, state.currentStep + 1))
-  }
-
-  const removeSelection = (group, itemId) => {
-    const catalogMap = { food: foodItems, catering: cateringOptions, additional: additionalServices }
-    dispatch({ type: 'TOGGLE_SELECTION', group, itemId, catalog: catalogMap[group] })
-  }
-
-  const resetBuilder = () => {
-    if (!window.confirm('Reset your event plan and clear all selections?')) return
-    dispatch({ type: 'RESET' })
-    setContact({ name: '', phone: '', email: '' })
-    setContactErrors({})
-    setSubmitError('')
-    setPreviewReady(false)
-    setStepError('')
-  }
-
-  const submitPreview = async (event) => {
+  function advance(event) {
     event.preventDefault()
-    if (isSubmitting) return
-    const errors = validateContact(contact)
-    setContactErrors(errors)
-    setSubmitError('')
-    setPreviewReady(false)
-    if (Object.keys(errors).length > 0) return
+    const message = state.step === 0 ? eventError(state)
+      : state.step === 1 && !availablePlan ? 'Choose an available package or Build Your Own Event.'
+        : state.step === 1 && rates.minimumGuests > guests ? selectionError
+          : state.step === 2 ? selectionError : ''
+    if (message) setError(message)
+    else navigate(state.step + 1)
+  }
 
-    const summarizeGroup = (label, catalog, selections) => {
-      const names = Object.entries(selections)
-        .map(([id, sel]) => {
-          const item = catalog.find((entry) => entry.id === id)
-          if (!item) return null
-          if (item.pricingType === pricingTypes.PER_HOUR) return `${item.name} (${sel.quantity} x ${sel.hours} hrs)`
-          if (item.pricingType === pricingTypes.PER_UNIT) return `${item.name} (x${sel.quantity})`
-          return item.name
-        })
-        .filter(Boolean)
-      return names.length ? `${label}: ${names.join(', ')}` : null
+  async function submit(event) {
+    event.preventDefault()
+    if (submission.current || success) return
+    const validation = eventError(state)
+    if (validation) {
+      navigate(0)
+      setError(validation)
+      return
+    }
+    if (!availablePlan) {
+      navigate(1)
+      setError('Choose an available package before submitting.')
+      return
+    }
+    if (catalogStatus !== 'ready') {
+      setError('The available selections could not be verified. Reload the catalog and try again.')
+      return
+    }
+    if (selectionError) { navigate(rates.minimumGuests > guests ? 1 : 2); setError(selectionError); return }
+    if (quotation?.overflow) { setError('Reduce the selected quantities before requesting an estimate.'); return }
+    if (Object.values(activeChoices).some(({ quantities }) => Object.values(quantities).some((value) => (
+      !Number.isInteger(value) || value < 1 || value > maxQuantity
+    )))) { setError('Review your service quantities before submitting.'); return }
+    if (Object.entries(choices).some(([id, choice]) => state.choices[id].optionIds.length !== choice.optionIds.length)) {
+      change({ choices })
+      setError('Some selections are no longer available and were removed. Review your updated plan before submitting.')
+      return
+    }
+    const rawPhone = contact.phone.replace(/[\s()-]/g, '')
+    const phone = /^\d{10}$/.test(rawPhone) ? `+91${rawPhone}` : rawPhone
+    if (contact.name.trim().length < 2 || !/^\+?\d{7,15}$/.test(phone) || (contact.contactMethod === 'Email' && !contact.email.trim())) {
+      setError('Enter your name and a valid mobile number. Include your email if you prefer email contact.')
+      return
     }
 
-    const reqLines = [
-      `Location: ${state.requirements.location || 'Not entered'}`,
-      `Meal Time: ${state.requirements.mealTime}`,
-      `Menu Preference: ${
-        state.requirements.menuPreference === 'mixed'
-          ? `Mixed (${state.requirements.vegetarianGuests} veg, ${state.requirements.nonVegetarianGuests} non-veg)`
-          : state.requirements.menuPreference
-      }`,
-      summarizeGroup('Menu Dishes', foodItems, state.foodSelections),
-      summarizeGroup('Catering Services', cateringOptions, state.cateringSelections),
-      summarizeGroup('Add-ons', additionalServices, state.additionalSelections),
-      `Estimated Total: ${formatCurrency(totals.grandTotal)}`,
-    ].filter(Boolean)
-
-    const rawPhone = contact.phone.replace(/[\s()-]/g, '').trim()
-    const payload = {
-      name: contact.name.trim(),
-      phone: rawPhone.startsWith('+') ? rawPhone : `+91${rawPhone.replace(/^0+/, '')}`,
-      email: contact.email.trim(),
-      eventType: selectedEvent?.name || 'Custom Event',
-      eventDate: state.requirements.eventDate || getTodayInputValue(),
-      guestCount: Math.max(1, Number(state.requirements.guestCount) || 1),
-      requirements: reqLines.join('\n').slice(0, 2000),
-      source: 'customization',
-    }
-
-    setIsSubmitting(true)
+    submission.current = true
+    setSubmitting(true)
+    setError('')
     try {
-      await apiRequest('/public/enquiries', { method: 'POST', body: payload })
-      setPreviewReady(true)
+      const receipt = await apiRequest('/public/enquiries', {
+        method: 'POST',
+        body: {
+          name: contact.name.trim(), phone, email: contact.email.trim(), eventType: eventName,
+          eventDate: state.eventDate, guestCount: Number(state.guestCount), source: 'customization',
+          customization: {
+            eventTypeId: state.eventTypeId, packageId: plan.slug, location: state.location,
+            servingTime: state.servingTime, choices: activeChoices,
+            bundleIds: meals.map(({ id }) => id),
+            quoteVersion: quoteFingerprint(quotation),
+            contactMethod: contact.contactMethod, eventNotes: state.eventNotes, foodNotes: state.foodNotes,
+            staffNotes: state.staffNotes, serviceNotes: state.serviceNotes, counterNotes: state.counterNotes,
+            instructions: contact.instructions,
+          },
+        },
+      })
+      try { sessionStorage.removeItem(draftKey) } catch { /* Storage may be unavailable. */ }
+      setContact({ name: '', phone: '', email: '', contactMethod: 'Phone', instructions: '' })
+      focusStep.current = true
+      setSuccess({ id: receipt.id, contact: { ...contact, phone }, state, eventName, plan, selections, meals, quotation })
     } catch (requestError) {
-      setSubmitError(requestError?.message || 'Unable to submit your enquiry. Please try again.')
+      setError(requestError.message || 'Unable to submit your enquiry. Please try again.')
+      if (requestError.status === 409 && requestError.details?.quotation) {
+        navigate(5)
+        setError(requestError.message)
+        setRevisedQuote(requestError.details.quotation)
+        setCatalogStatus('loading')
+        setAttempt((previous) => previous + 1)
+      } else if (requestError.status === 422) setAttempt((previous) => previous + 1)
     } finally {
-      setIsSubmitting(false)
+      submission.current = false
+      setSubmitting(false)
     }
   }
 
-  const updateContact = (key, value) => {
-    setContact((current) => ({ ...current, [key]: value }))
-    setContactErrors((current) => ({ ...current, [key]: '' }))
-    setPreviewReady(false)
+  const updateField = (field) => (event) => change({ [field]: event.target.value })
+  const updateContact = (field) => (event) => {
+    setContact({ ...contact, [field]: event.target.value })
+    setError('')
   }
 
-  const renderEventStep = () => (
-    <div className="customization-event-grid">
-      {eventTypes.map((eventType) => {
-        const selected = eventType.id === state.eventTypeId
+  function renderStep() {
+    switch (state.step) {
+      case 0:
         return (
-          <button
-            type="button"
-            className={`customization-event-card ${selected ? 'is-selected' : ''}`}
-            aria-pressed={selected}
-            key={eventType.id}
-            onClick={() => {
-              setStepError('')
-              dispatch({ type: 'SELECT_EVENT', eventTypeId: eventType.id })
-            }}
-          >
-            <img src={eventType.image} alt="" loading="lazy" />
-            <span className="customization-event-card-copy">
-              <strong>{eventType.name}</strong>
-              <span>{eventType.description}</span>
-            </span>
-            <span className="customization-check" aria-hidden="true">
-              {selected && <Check size={15} />}
-            </span>
-          </button>
-        )
-      })}
-    </div>
-  )
-
-  const renderDetailsStep = () => (
-    <div className="customization-form-grid">
-      <label className="customization-field">
-        <span><Users size={16} aria-hidden="true" /> Total guests</span>
-        <input
-          type="number"
-          min="1"
-          inputMode="numeric"
-          value={state.requirements.guestCount}
-          onChange={(event) => updateRequirement('guestCount', event.target.value)}
-        />
-      </label>
-      <label className="customization-field">
-        <span><CalendarDays size={16} aria-hidden="true" /> Event date</span>
-        <input
-          type="date"
-          min={getTodayInputValue()}
-          value={state.requirements.eventDate}
-          onChange={(event) => updateRequirement('eventDate', event.target.value)}
-        />
-      </label>
-      <label className="customization-field">
-        <span><MapPin size={16} aria-hidden="true" /> Event location</span>
-        <input
-          type="text"
-          value={state.requirements.location}
-          onChange={(event) => updateRequirement('location', event.target.value)}
-          placeholder="City or venue"
-          maxLength={120}
-        />
-      </label>
-      <label className="customization-field">
-        <span><Clock3 size={16} aria-hidden="true" /> Meal time</span>
-        <select
-          value={state.requirements.mealTime}
-          onChange={(event) => updateRequirement('mealTime', event.target.value)}
-        >
-          <option value="morning">Morning</option>
-          <option value="lunch">Lunch</option>
-          <option value="evening">Evening</option>
-          <option value="dinner">Dinner</option>
-        </select>
-      </label>
-      <fieldset className="customization-menu-preference">
-        <legend>Menu preference</legend>
-        <div className="customization-preference-options">
-          {[
-            { id: 'vegetarian', label: 'Vegetarian' },
-            { id: 'non-vegetarian', label: 'Non-vegetarian' },
-            { id: 'mixed', label: 'Mixed menu' },
-          ].map((preference) => (
-            <label key={preference.id} className={state.requirements.menuPreference === preference.id ? 'is-selected' : ''}>
-              <input
-                type="radio"
-                name="menuPreference"
-                value={preference.id}
-                checked={state.requirements.menuPreference === preference.id}
-                onChange={() => dispatch({ type: 'SET_MENU_PREFERENCE', value: preference.id, foodCatalog: foodItems })}
-              />
-              <span>{preference.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      {state.requirements.menuPreference === 'mixed' && (
-        <div className="customization-guest-split">
-          <label className="customization-field">
-            <span>Vegetarian guests</span>
-            <input
-              type="number"
-              min="0"
-              value={state.requirements.vegetarianGuests}
-              onChange={(event) => updateRequirement('vegetarianGuests', event.target.value)}
-            />
-          </label>
-          <label className="customization-field">
-            <span>Non-vegetarian guests</span>
-            <input
-              type="number"
-              min="0"
-              value={state.requirements.nonVegetarianGuests}
-              onChange={(event) => updateRequirement('nonVegetarianGuests', event.target.value)}
-            />
-          </label>
-          <p>These two counts must equal your total number of guests.</p>
-        </div>
-      )}
-    </div>
-  )
-
-  const renderMenuStep = () => (
-    <>
-      <div className="customization-menu-toolbar">
-        <p>
-          {state.requirements.menuPreference === 'mixed'
-            ? 'Vegetarian and non-vegetarian dishes are priced using their respective guest counts.'
-            : `Showing dishes for your ${state.requirements.menuPreference} preference.`}
-        </p>
-        <label className="customization-search">
-          <span className="sr-only">Search menu options</span>
-          <input
-            type="search"
-            value={state.foodSearch}
-            onChange={(event) => dispatch({ type: 'SET_FOOD_FILTER', key: 'foodSearch', value: event.target.value })}
-            placeholder="Search dishes"
-          />
-        </label>
-      </div>
-      <div className="customization-category-list" aria-label="Menu categories">
-        {foodCategories
-          .filter((category) => (
-            state.requirements.menuPreference !== 'vegetarian' || category.id !== 'non-vegetarian-mains'
-          ))
-          .map((category) => (
-          <button
-            type="button"
-            key={category.id}
-            className={state.foodCategory === category.id ? 'is-active' : ''}
-            aria-pressed={state.foodCategory === category.id}
-            onClick={() => dispatch({ type: 'SET_FOOD_FILTER', key: 'foodCategory', value: category.id })}
-          >
-            {category.name}
-          </button>
-          ))}
-      </div>
-      {visibleFoodItems.length === 0 ? (
-        <p className="customization-no-results">No matching dishes. Try another category or search.</p>
-      ) : (
-        <div className="customization-food-grid">
-          {visibleFoodItems.map((item) => {
-            const selected = Boolean(state.foodSelections[item.id])
-            return (
-              <button
-                type="button"
-                className={`customization-food-card ${selected ? 'is-selected' : ''}`}
-                key={item.id}
-                aria-pressed={selected}
-                onClick={() => toggleSelection('food', item.id)}
-              >
-                <img
-                  src={item.image}
-                  alt=""
-                  loading="lazy"
-                  style={item.imagePosition ? { objectPosition: item.imagePosition } : undefined}
-                />
-                <span className="customization-food-copy">
-                  <strong>{item.name}</strong>
-                  <span>{item.description}</span>
-                  <span className="customization-food-meta">
-                    <span>{getPriceUnit(item)} <small>sample</small></span>
-                    <span className={`customization-diet-tag is-${item.dietary}`}>
-                      {item.dietary === 'all' ? 'All menus' : item.dietary === 'vegetarian' ? 'Vegetarian' : 'Non-veg'}
-                    </span>
-                  </span>
-                </span>
-                <span className="customization-check" aria-hidden="true">
-                  {selected && <Check size={15} />}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      )}
-      <p className="customization-step-hint">Menu items and prices are sample estimates for this preview.</p>
-    </>
-  )
-
-  const renderServiceStep = (group, title, description, catalog, selections) => (
-    <>
-      <p className="customization-step-intro">{description}</p>
-      <div className="customization-options-grid">
-        {catalog.filter((item) => item.isAvailable).map((item) => (
-          <OptionCard
-            key={item.id}
-            item={item}
-            group={group}
-            selection={selections[item.id]}
-            onToggle={toggleSelection}
-            onSetValue={setSelectionValue}
-          />
-        ))}
-      </div>
-      {group === 'additional' && (
-        <p className="customization-provisional-note">
-          These are illustrative options, not a confirmed Masha service list. Availability and final pricing need to be confirmed.
-        </p>
-      )}
-      {group === 'catering' && (
-        <p className="customization-step-hint">
-          Sample prices only. These options are for preview purposes and are not connected to a live catalog.
-        </p>
-      )}
-      <span className="sr-only">{title}</span>
-    </>
-  )
-
-  const renderReviewStep = () => (
-    <div className="customization-review">
-      <div className="customization-review-details">
-        <section>
-          <div className="customization-review-section-heading">
-            <h3>Event details</h3>
-            <button type="button" onClick={() => goToStep(2)}>Edit</button>
-          </div>
-          <dl>
-            <div><dt>Occasion</dt><dd>{selectedEvent?.name || 'Not selected'}</dd></div>
-            <div><dt>Date</dt><dd>{state.requirements.eventDate || 'Not selected'}</dd></div>
-            <div><dt>Location</dt><dd>{state.requirements.location || 'Not entered'}</dd></div>
-            <div><dt>Guests</dt><dd>{state.requirements.guestCount || '0'}</dd></div>
-            <div><dt>Meal time</dt><dd>{state.requirements.mealTime}</dd></div>
-            <div>
-              <dt>Menu preference</dt>
-              <dd>
-                {state.requirements.menuPreference === 'mixed'
-                  ? `Mixed (${state.requirements.vegetarianGuests} vegetarian, ${state.requirements.nonVegetarianGuests} non-vegetarian)`
-                  : state.requirements.menuPreference}
-              </dd>
+          <>
+            <fieldset className="event-builder-fieldset">
+              <legend className="sr-only">Event type</legend>
+              <div className="event-builder-event-types">
+                {eventTypes.map(({ id, name }, index) => {
+                  const Icon = eventIcons[index]
+                  return (
+                    <label className="event-builder-choice" key={id}>
+                      <input name="event-type" type="radio" checked={state.eventTypeId === id} onChange={() => change({ eventTypeId: id })} />
+                      <Icon size={19} aria-hidden="true" />{name}
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
+            <div className="event-builder-form-grid">
+              <TextField label="Expected guests" type="number" min="1" max="100000" step="1" required value={state.guestCount} onChange={updateField('guestCount')} />
+              <TextField label="Event date" type="date" min={today()} required value={state.eventDate} onChange={updateField('eventDate')} />
+              <TextField label="Event location or venue" required maxLength={180} value={state.location} onChange={updateField('location')} />
+              <TextField label="Preferred serving time" type="time" required value={state.servingTime} onChange={updateField('servingTime')} />
+              <TextField label="Additional event requirements (optional)" wide multiline rows={2} maxLength={1000} value={state.eventNotes} onChange={updateField('eventNotes')} />
             </div>
-          </dl>
-        </section>
-        <div className="customization-review-section-heading customization-menu-review-heading">
-          <h3>Selected menu</h3>
-          <button type="button" onClick={() => goToStep(3)}>Edit menu</button>
-        </div>
-        <SelectionSummary
-          title="Menu"
-          group="food"
-          catalog={foodItems}
-          selections={state.foodSelections}
-          requirements={state.requirements}
-          onRemove={removeSelection}
-          onSetValue={setSelectionValue}
-        />
-        <div className="customization-review-section-heading customization-menu-review-heading">
-          <h3>Catering &amp; additional options</h3>
-          <button type="button" onClick={() => goToStep(4)}>Edit services</button>
-        </div>
-        <SelectionSummary
-          title="Catering services"
-          group="catering"
-          catalog={cateringOptions}
-          selections={state.cateringSelections}
-          requirements={state.requirements}
-          onRemove={removeSelection}
-          onSetValue={setSelectionValue}
-        />
-        <SelectionSummary
-          title="Additional options"
-          group="additional"
-          catalog={additionalServices}
-          selections={state.additionalSelections}
-          requirements={state.requirements}
-          onRemove={removeSelection}
-          onSetValue={setSelectionValue}
-        />
-      </div>
-      <form className="customization-contact-form" onSubmit={submitPreview} noValidate>
-        <h3>Submit your customization enquiry</h3>
-        <p>Enter your contact details to send your custom event plan to the Masha team.</p>
-        <label className="customization-field">
-          <span>Your name</span>
-          <input
-            type="text"
-            autoComplete="name"
-            value={contact.name}
-            onChange={(event) => updateContact('name', event.target.value)}
-            aria-invalid={Boolean(contactErrors.name)}
-            aria-describedby={contactErrors.name ? 'customization-name-error' : undefined}
-          />
-          {contactErrors.name && <small id="customization-name-error">{contactErrors.name}</small>}
-        </label>
-        <label className="customization-field">
-          <span>Phone number</span>
-          <input
-            type="tel"
-            autoComplete="tel"
-            value={contact.phone}
-            onChange={(event) => updateContact('phone', event.target.value)}
-            aria-invalid={Boolean(contactErrors.phone)}
-            aria-describedby={contactErrors.phone ? 'customization-phone-error' : undefined}
-          />
-          {contactErrors.phone && <small id="customization-phone-error">{contactErrors.phone}</small>}
-        </label>
-        <label className="customization-field">
-          <span>Email address</span>
-          <input
-            type="email"
-            autoComplete="email"
-            value={contact.email}
-            onChange={(event) => updateContact('email', event.target.value)}
-            aria-invalid={Boolean(contactErrors.email)}
-            aria-describedby={contactErrors.email ? 'customization-email-error' : undefined}
-          />
-          {contactErrors.email && <small id="customization-email-error">{contactErrors.email}</small>}
-        </label>
-        {submitError && <p className="customization-step-error" role="alert">{submitError}</p>}
-        <button type="submit" className="customization-primary-button customization-preview-button" disabled={isSubmitting}>
-          {isSubmitting ? 'Submitting enquiry…' : 'Submit customization enquiry'} <ChevronRight size={17} aria-hidden="true" />
-        </button>
-        {previewReady && (
-          <div className="customization-preview-confirmation" role="status">
-            <Check size={18} aria-hidden="true" />
-            <span>
-              Enquiry submitted for {contact.name.trim()}. Our team will review your custom plan and contact you shortly.
-            </span>
+          </>
+        )
+      case 1:
+        return (
+          <fieldset className="event-builder-fieldset">
+            <legend className="sr-only">Package</legend>
+            <div className="event-builder-packages">
+              {packagePlans.map((item) => (
+                <label className="event-builder-choice" key={item.slug}>
+                  <input name="event-package" type="radio" disabled={!catalog.packageIds.includes(item.slug)}
+                    checked={state.packageId === item.slug} onChange={() => selectPackage(item.slug)} />
+                  <span><strong>{item.name}</strong>
+                    <small>{catalog.packageIds.includes(item.slug) ? item.menu : 'Currently unavailable'}</small>
+                    <small>{packagePriceParts(catalog.packagePricing?.[item.slug]).join(' + ') || 'Price on request'}</small>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <label className="event-builder-build-own">
+              <input name="event-package" type="radio" checked={state.packageId === buildYourOwn.slug} onChange={() => selectPackage(buildYourOwn.slug)} />
+              Build Your Own Event
+            </label>
+            {availablePlan && plan !== buildYourOwn && <div className="event-builder-package-details">
+              <h4>Included services</h4><SummaryLines values={plan.inclusions} />
+              {plan.addOns.length > 0 && <><h4>Optional add-ons</h4><SummaryLines values={plan.addOns} /></>}
+            </div>}
+          </fieldset>
+        )
+      case 2:
+        return catalogStatus === 'ready' && (
+          <FoodMenu bundles={bundles} guests={guests} selectedIds={selectedIds} defaultBundleId={rates.defaultBundleId}
+            allowance={mealAllowancePerGuest(catalog, plan?.slug)} onToggle={(id) => change({
+              bundleIds: selectedIds.includes(id) ? selectedIds.filter((selected) => selected !== id) : [...selectedIds, id],
+            })} />
+        )
+      case 3:
+      case 4: {
+        const counter = state.step === 4
+        return (
+          <>
+            <div className="event-builder-service-list">
+              {(counter ? counterGroups : serviceGroups).map((group, index) => (
+                <ServiceOption key={group.id} group={group} index={index} counter={counter} plan={plan ?? buildYourOwn}
+                  choice={choices[group.id] ?? emptyChoice} options={catalog.options} rate={catalog.groupRates?.[group.id]}
+                  onChange={(choice) => change({ choices: { ...state.choices, [group.id]: choice } })} />
+              ))}
+            </div>
+            {!counter && <TextField label="Additional catering staff requirements (optional)" multiline rows={2}
+              maxLength={1000} value={state.staffNotes} onChange={updateField('staffNotes')} />}
+            <TextField label={counter ? 'Counter or item requests (optional)' : 'Service, upgrade or replacement requests (optional)'}
+              multiline rows={2} maxLength={1000} value={counter ? state.counterNotes : state.serviceNotes}
+              onChange={updateField(counter ? 'counterNotes' : 'serviceNotes')} />
+          </>
+        )
+      }
+      case 5:
+        return <Review state={state} eventName={eventName} plan={plan ?? buildYourOwn} selections={selections} navigate={navigate} meals={meals} quotation={quotation} />
+      case 6:
+        return (
+          <div className="event-builder-form-grid">
+            <TextField label="Customer name" autoComplete="name" required maxLength={120} value={contact.name} onChange={updateContact('name')} />
+            <TextField label="Mobile number" type="tel" autoComplete="tel" required maxLength={24} value={contact.phone} onChange={updateContact('phone')} />
+            <TextField label={contact.contactMethod === 'Email' ? 'Email address' : 'Email address (optional)'} type="email" autoComplete="email"
+              required={contact.contactMethod === 'Email'} maxLength={254} value={contact.email} onChange={updateContact('email')} />
+            <label className="event-builder-field">
+              <span>Preferred contact method</span>
+              <select value={contact.contactMethod} onChange={updateContact('contactMethod')}>
+                <option>Phone</option><option>Email</option><option>WhatsApp</option>
+              </select>
+            </label>
+            <TextField label="Special instructions (optional)" wide multiline rows={3} maxLength={1000}
+              value={contact.instructions} onChange={updateContact('instructions')} />
           </div>
-        )}
-      </form>
-    </div>
-  )
-
-  const currentStep = steps[state.currentStep - 1]
+        )
+      default:
+        return null
+    }
+  }
 
   return (
-    <section className="customization-page" aria-labelledby="customization-title">
-      <header className="customization-hero">
-        <p className="customization-eyebrow"><span aria-hidden="true" /> MAKE IT YOURS <span aria-hidden="true" /></p>
-        <h1 id="customization-title">Create your celebration</h1>
-        <p className="customization-hero-description">
-          Build a menu and service plan that feels right for your event, one thoughtful choice at a time.
-        </p>
-        <div className="customization-hero-links">
-          <span>Planning a little differently?</span>
-          <Link to="/packages">Explore our set packages <ChevronRight size={15} aria-hidden="true" /></Link>
-        </div>
-      </header>
-
-      <div className="customization-builder">
-        <nav className="customization-progress" aria-label="Customization steps">
-          {steps.map((step) => {
-            const completed = step.number < state.currentStep
-            const active = step.number === state.currentStep
-            return (
-              <button
-                key={step.number}
-                type="button"
-                className={`${active ? 'is-active' : ''} ${completed ? 'is-complete' : ''}`}
-                aria-current={active ? 'step' : undefined}
-                aria-label={`Step ${step.number}: ${step.label}${completed ? ', completed' : ''}`}
-                disabled={step.number >= state.currentStep}
-                onClick={() => goToStep(step.number)}
-              >
-                <span className="customization-progress-number">
-                  {completed ? <Check size={15} aria-hidden="true" /> : step.number}
-                </span>
-                <span>{step.label}</span>
-              </button>
-            )
-          })}
-        </nav>
-
-        <div className="customization-workspace">
-          <div className="customization-main-column">
-            <div className="customization-step-heading">
-              <div>
-                <span>STEP {state.currentStep} OF {steps.length}</span>
-                <h2>{currentStep.title}</h2>
-              </div>
-              <button type="button" className="customization-reset-button" onClick={resetBuilder}>
-                <RotateCcw size={15} aria-hidden="true" />
-                Start over
-              </button>
-            </div>
-
-            <section className="customization-step-panel" key={state.currentStep}>
-              {state.currentStep === 1 && renderEventStep()}
-              {state.currentStep === 2 && renderDetailsStep()}
-              {state.currentStep === 3 && renderMenuStep()}
-              {state.currentStep === 4 && renderServiceStep(
-                'catering',
-                'Catering service options',
-                'Choose any practical service options to include in your estimate. All displayed prices are samples.',
-                cateringOptions,
-                state.cateringSelections,
-              )}
-              {state.currentStep === 5 && renderServiceStep(
-                'additional',
-                'Additional event options',
-                'Optional finishing touches for your celebration.',
-                additionalServices,
-                state.additionalSelections,
-              )}
-              {state.currentStep === 6 && renderReviewStep()}
-
-              {stepError && <p className="customization-step-error" role="alert">{stepError}</p>}
-
-              {state.currentStep < 6 && (
-                <div className="customization-step-actions">
-                  {state.currentStep > 1 ? (
-                    <button
-                      type="button"
-                      className="customization-back-button"
-                      onClick={() => goToStep(state.currentStep - 1)}
-                    >
-                      <ChevronLeft size={17} aria-hidden="true" /> Back
-                    </button>
-                  ) : <span />}
-                  {state.currentStep === 5 && (
-                    <button type="button" className="customization-skip-button" onClick={() => goToStep(6)}>
-                      Skip add-ons
-                    </button>
-                  )}
-                  <button type="button" className="customization-primary-button" onClick={continueStep}>
-                    {state.currentStep === 5 ? 'Review your plan' : 'Continue'}
-                    <ChevronRight size={17} aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-              {state.currentStep === 6 && (
-                <div className="customization-step-actions">
-                  <button
-                    type="button"
-                    className="customization-back-button"
-                    onClick={() => goToStep(5)}
-                  >
-                    <ChevronLeft size={17} aria-hidden="true" /> Back to add-ons
-                  </button>
-                  <Link to="/book-event" className="customization-secondary-link">
-                    Prefer to talk to us? <span>Contact Masha</span>
-                  </Link>
-                </div>
-              )}
-            </section>
+    <section className="event-builder" id="customization" tabIndex={-1} aria-labelledby="customization-title">
+      <div className="event-builder-layout">
+        <header className="event-builder-header">
+          <h2 id="customization-title">Customize Your Event</h2>
+        </header>
+        {success ? (
+          <div className="event-builder-success">
+            <Check size={26} aria-hidden="true" />
+            <h3 ref={stepHeading} tabIndex={-1}>Enquiry received</h3>
+            <p role="status">{successMessage}</p>
+            <button type="button" className="event-builder-primary" onClick={() => window.print()}>Save summary as PDF</button>
+            <EnquiryPrintout enquiry={success} />
           </div>
-
-          <aside className="customization-price-sidebar" aria-label="Live estimate">
-            <div className="customization-desktop-price-card">
-              <div className="customization-price-card-heading">
-                <div>
-                  <span>YOUR EVENT</span>
-                  <h2>Live estimate</h2>
+        ) : (
+          <>
+            <ol className="event-builder-progress" aria-label="Customization progress">
+              {steps.map(([label], index) => (
+                <li key={label} data-complete={index < state.reached && index !== state.step}>
+                  <button type="button" disabled={submitting || index > state.reached} onClick={() => navigate(index)}
+                    aria-current={index === state.step ? 'step' : undefined}>
+                    <span>{index + 1}</span><small>{label}</small>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <div className="event-builder-columns">
+              <LiveSummary state={state} eventName={eventName} plan={plan} selections={selections} meals={meals} quotation={quotation} />
+              <form className="event-builder-panel" onSubmit={state.step === 6 ? submit : advance}>
+                <div className="event-builder-step" key={state.step}>
+                  <h3 ref={stepHeading} tabIndex={-1}>{steps[state.step][1]}</h3>
+                  {catalogStatus === 'error' && (
+                    <p className="event-builder-alert" role="status">
+                      The menu and service options could not be loaded.{' '}
+                      <button className="event-builder-text-button" type="button" onClick={() => {
+                        setCatalogStatus('loading')
+                        setAttempt((previous) => previous + 1)
+                      }}>Retry catalog</button>
+                    </p>
+                  )}
+                  {catalogStatus === 'loading' && <p role="status">Loading menu and service options…</p>}
+                  {renderStep()}
+                  {notice && <p className="event-builder-caption" role="status">{notice}</p>}
+                  {error && <p className="event-builder-alert" role="alert">{error}</p>}
                 </div>
-                <span className="customization-item-count">{totals.selectedItemCount} selected</span>
-              </div>
-              {selectedEvent && <p className="customization-price-event">{selectedEvent.name}</p>}
-              <PriceSummary totals={totals} />
-              <p className="customization-price-footnote">Your choices stay on this page until you reset or leave.</p>
+                <div className="event-builder-actions">
+                  {state.step > 0 && <button type="button" className="event-builder-secondary" disabled={submitting} onClick={() => navigate(state.step - 1)}>Back</button>}
+                  <button type="submit" className="event-builder-primary" disabled={submitting || (state.step === 6 && catalogStatus !== 'ready')}>
+                    {submitting ? 'Sending enquiry…' : state.step === 6 ? 'Request a Quote' : 'Continue'}
+                  </button>
+                </div>
+              </form>
             </div>
-            <details className="customization-mobile-price-card">
-              <summary>
-                <span><strong>Live estimate</strong><small>{totals.selectedItemCount} selected items</small></span>
-                <strong>{formatCurrency(totals.grandTotal)}</strong>
-              </summary>
-              <div className="customization-mobile-price-content">
-                <PriceSummary totals={totals} />
-              </div>
-            </details>
-          </aside>
-        </div>
-
-        <p className="customization-demo-notice">
-          <strong>Preview only:</strong> this page uses local sample options and does not connect to live pricing, submit an enquiry, or contact the server.
-        </p>
+          </>
+        )}
       </div>
     </section>
   )

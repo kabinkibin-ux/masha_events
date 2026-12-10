@@ -143,12 +143,10 @@ export default function Footer() {
                   <span>{label}</span>
                 </a>
               ))}
-              {email && (
-                <a href={`mailto:${email}`} className="masha-footer-contact-link">
-                  <Mail aria-hidden="true" className="masha-footer-contact-icon" />
-                  <span>{email}</span>
-                </a>
-              )}
+              <a href="mailto:mashacatering.com" className="masha-footer-contact-link">
+                <Mail aria-hidden="true" className="masha-footer-contact-icon" />
+                <span>mashacatering.com</span>
+              </a>
               <p className="masha-footer-contact-link">
                 <MapPin aria-hidden="true" className="masha-footer-contact-icon" />
                 <span>Azad Nagar, Colachel</span>

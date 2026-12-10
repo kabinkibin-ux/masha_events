@@ -10,7 +10,6 @@ import {
   Menu,
   MessageSquareText,
   SlidersHorizontal,
-  Utensils,
   WalletCards,
   X,
 } from 'lucide-react'
@@ -19,10 +18,9 @@ import logo from '../assets/masha-logo.png'
 import {
   AdminCustomization,
   AdminDashboard,
-  AdminEnquiries,
+  AdminEventEnquiries,
   AdminEvents,
   AdminMedia,
-  AdminMenu,
   AdminReviews,
   AdminServices,
 } from './AdminPages.jsx'
@@ -31,8 +29,7 @@ import './admin.css'
 const navigation = [
   { to: '/admin', label: 'Dashboard', icon: ChartNoAxesCombined, end: true },
   { to: '/admin/enquiries', label: 'Event Enquiries', icon: ClipboardList },
-  { to: '/admin/events', label: 'Events & Categories', icon: CalendarDays },
-  { to: '/admin/menu', label: 'Menu Management', icon: Utensils },
+  { to: '/admin/events', label: 'Our Works Manager', icon: CalendarDays },
   { to: '/admin/services', label: 'Services & Pricing', icon: WalletCards },
   { to: '/admin/customization', label: 'Customization', icon: SlidersHorizontal },
   { to: '/admin/media', label: 'Gallery & Media', icon: Images },
@@ -287,13 +284,10 @@ export default function AdminApp() {
       page = <AdminDashboard />
       break
     case 'enquiries':
-      page = <AdminEnquiries />
+      page = <AdminEventEnquiries />
       break
     case 'events':
       page = <AdminEvents />
-      break
-    case 'menu':
-      page = <AdminMenu />
       break
     case 'services':
       page = <AdminServices />

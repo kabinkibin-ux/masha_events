@@ -10,7 +10,10 @@ const publishedFields = {
 
 function model(name, definition, indexes = []) {
   const schema = new Schema(definition, baseOptions)
-  for (const index of indexes) schema.index(index)
+  for (const index of indexes) {
+    if (Array.isArray(index)) schema.index(...index)
+    else schema.index(index)
+  }
   return mongoose.models[name] || mongoose.model(name, schema)
 }
 
@@ -36,7 +39,10 @@ export const MenuItem = model('MenuItem', {
   price: { type: Number, min: 0 },
   priceLabel: strings(80),
   unit: strings(80),
+  eventPricePaise: Number,
   image: strings(1000),
+  bulkImportId: { type: String, unique: true, sparse: true },
+  bulkImageHash: { type: String, unique: true, sparse: true },
   isAvailable: { type: Boolean, default: true },
   ...publishedFields,
 }, [{ isPublished: 1, displayOrder: 1 }])
@@ -60,10 +66,35 @@ export const PricingPlan = model('PricingPlan', {
   slug: { ...strings(140), required: true, unique: true, lowercase: true },
   description: strings(1000),
   inclusions: { type: [String], default: [] },
+  addOns: { type: [String], default: [] },
+  image: strings(1000),
+  priceMethod: { type: String, enum: ['per-guest', 'per-event', 'combined', ''] },
+  guestPaise: Number,
+  eventPaise: Number,
+  mealAllowancePaise: Number,
+  defaultBundleId: { type: String, default: '' },
+  eligibleBundleIds: { type: [String], default: undefined },
+  includedServiceIds: { type: [String], default: undefined },
+  minimumGuests: Number,
+  allowDishExtras: { type: Boolean, default: true },
   price: { type: Number, min: 0 },
   priceLabel: strings(80),
   currency: { type: String, default: 'INR', maxlength: 3 },
   unit: strings(80),
+  ...publishedFields,
+})
+
+export const MealBundle = model('MealBundle', {
+  name: { ...strings(140), required: true },
+  slug: { ...strings(160), required: true, unique: true, lowercase: true },
+  description: { ...strings(500), required: true },
+  image: { ...strings(1000), required: true },
+  dietary: { type: String, enum: ['vegetarian', 'non-vegetarian'], required: true },
+  dishIds: [{ type: Schema.Types.ObjectId, ref: 'MenuItem' }],
+  dishNames: { type: [{ type: String, trim: true, maxlength: 140 }], default: [] },
+  pricePaise: { type: Number, min: 0 },
+  minimumGuests: { type: Number, default: 1 },
+  isAvailable: { type: Boolean, default: true },
   ...publishedFields,
 })
 
@@ -72,6 +103,7 @@ export const Event = model('Event', {
   name: strings(140),
   slug: { ...strings(160), required: true, unique: true, lowercase: true },
   description: strings(3000),
+  shortDescription: strings(500),
   category: strings(100),
   image: strings(1000),
   coverImage: strings(1000),
@@ -90,11 +122,20 @@ export const EventItem = model('EventItem', {
   coverImage: strings(1000),
   galleryImages: { type: [{ type: String, trim: true, maxlength: 1000 }], default: [] },
   location: strings(180),
+  venue: strings(180),
+  galleryCaptions: { type: [{ type: String, maxlength: 300 }], default: undefined },
+  videos: { type: [new Schema({
+    url: { ...strings(1000), required: true },
+    title: strings(180),
+    thumbnail: strings(1000),
+  }, { _id: false })], default: undefined },
+  status: { type: String, enum: ['draft', 'published', 'unpublished', 'archived'] },
+  creationKey: { type: String, unique: true, sparse: true },
   eventDate: { type: Date, default: null },
   ...publishedFields,
 }, [
   { categoryId: 1, isPublished: 1, displayOrder: 1 },
-  { categoryId: 1, slug: 1, unique: true },
+  [{ categoryId: 1, slug: 1 }, { unique: true }],
 ])
 
 export const Media = model('Media', {
@@ -138,6 +179,7 @@ export const Enquiry = model('Enquiry', {
   eventDate: { type: Date, required: true },
   guestCount: { type: Number, required: true, min: 1, max: 100000 },
   requirements: strings(2000),
+  customization: Schema.Types.Mixed,
   status: { type: String, enum: ['new', 'contacted', 'quoted', 'confirmed', 'completed', 'cancelled', 'in-progress', 'closed', 'spam'], lowercase: true, default: 'new', index: true },
   privateNote: strings(5000),
   source: strings(100),
@@ -185,6 +227,11 @@ export const CustomizationOption = model('CustomizationOption', {
   description: strings(1000),
   category: strings(80),
   dietary: { type: String, enum: ['all', 'vegetarian', 'non-vegetarian'], lowercase: true, default: 'all' },
+  isUpgrade: { type: Boolean, default: false },
+  eventPricePaise: Number,
+  upgradePaise: Number,
+  eventPriceUnit: { type: String, enum: ['per-guest', 'per-event', 'per-counter', 'per-staff', 'per-unit', ''] },
+  menuScope: { type: String, enum: ['all', 'premium'], default: 'all' },
   pricingType: {
     type: String,
     enum: ['per-person', 'per-unit', 'fixed', 'per-hour', 'quote'],
@@ -204,6 +251,7 @@ export const modelsByResource = {
   menu: MenuItem,
   services: Service,
   pricing: PricingPlan,
+  'meal-bundles': MealBundle,
   events: Event,
   'event-items': EventItem,
   'customization-options': CustomizationOption,

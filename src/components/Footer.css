@@ -18,7 +18,7 @@
   z-index: 1;
   width: min(100%, 1840px);
   margin: 0 auto;
-  padding: 30px clamp(28px, 4.2vw, 68px) 20px;
+  padding: 22px clamp(24px, 3.5vw, 56px) 14px;
 }
 
 .masha-footer-grid {
@@ -36,7 +36,10 @@
 .masha-footer-brand {
   position: relative;
   z-index: 1;
-  padding-right: 28px;
+  display: flex;
+  align-self: center;
+  flex-direction: column;
+  align-items: center;
 }
 
 .masha-footer-logo {
@@ -50,8 +53,8 @@
 
 .masha-footer-logo-frame {
   display: flex;
-  width: 190px;
-  height: 190px;
+  width: 150px;
+  height: 150px;
   aspect-ratio: 1;
   align-items: center;
   justify-content: center;
@@ -64,15 +67,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  margin-top: 18px;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
 }
 
 .masha-footer-social {
   display: inline-flex;
-  width: 58px;
-  height: 58px;
-  flex: 0 0 58px;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
   align-items: center;
   justify-content: center;
   border: 1.5px solid #DDAA45;
@@ -86,54 +90,54 @@
 
 .masha-footer-social svg {
   display: block;
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
 }
 
 .masha-footer-social--whatsapp svg {
-  width: 23px;
-  height: 23px;
+  width: 20px;
+  height: 20px;
 }
 
 .masha-footer-column {
   position: relative;
   z-index: 1;
-  min-height: 292px;
-  margin-top: 24px;
-  padding-left: 28px;
+  min-height: 0;
+  margin-top: 16px;
+  padding-left: 24px;
   border-left: 1px solid rgba(221, 170, 69, 0.45);
 }
 
 .masha-footer-heading-wrap {
-  margin: 0 0 18px;
+  margin: 0 0 14px;
 }
 
 .masha-footer-heading {
   margin: 0;
   color: var(--masha-color-cream);
   font-family: var(--masha-font-heading);
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 500;
   line-height: 1.2;
 }
 
 .masha-footer-heading-rule {
   display: block;
-  width: 80px;
-  height: 5px;
-  margin-top: 12px;
+  width: 64px;
+  height: 4px;
+  margin-top: 10px;
   background-color: #DDAA45;
 }
 
 .masha-footer-list {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 7px;
   margin: 0;
   padding: 0;
   list-style: none;
   color: var(--masha-color-cream);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.4;
 }
 
@@ -167,7 +171,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 13px;
+  gap: 10px;
 }
 
 .masha-footer-contact-link {
@@ -175,11 +179,11 @@
   width: 100%;
   min-width: 0;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   margin: 0;
   color: var(--masha-color-cream);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.45;
   text-decoration: none;
   transition: color 180ms ease-out;
 }
@@ -203,10 +207,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  margin-top: 12px;
+  gap: 16px;
+  margin-top: 10px;
   color: var(--masha-color-cream);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -233,10 +237,6 @@
     gap: 28px 32px;
   }
 
-  .masha-footer-brand {
-    padding-right: 0;
-  }
-
   .masha-footer-column {
     min-height: 0;
     margin-top: 0;
@@ -247,39 +247,93 @@
 
 @media (max-width: 640px) {
   .masha-footer-container {
-    padding: 30px 22px 22px;
+    padding: 20px 18px 16px;
   }
 
   .masha-footer-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 18px 10px;
   }
 
   .masha-footer-logo-frame {
-    width: 140px;
-    height: 140px;
+    width: min(100%, clamp(76px, 25vw, 116px));
+    height: auto;
+    flex: none;
+  }
+
+  .masha-footer-logo {
+    padding: 7px;
   }
 
   .masha-footer-brand {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+    grid-area: 2 / 2;
+    align-self: stretch;
+    justify-content: center;
+    gap: 10px;
+    padding-inline: 8px;
+    border-inline-start: 1px solid rgb(221 170 69 / 27%);
   }
 
   .masha-footer-socials {
-    justify-content: center;
+    flex-wrap: nowrap;
+    gap: clamp(4px, 1.5vw, 9px);
+    margin-top: 0;
+  }
+
+  .masha-footer-social {
+    width: clamp(30px, 8.5vw, 44px);
+    height: auto;
+    aspect-ratio: 1;
+    flex: none;
+  }
+
+  .masha-footer-social svg {
+    max-width: 65%;
+    height: auto;
+  }
+
+  .masha-footer-contact {
+    grid-area: 2 / 1;
+  }
+
+  .masha-footer-contact-details {
+    gap: 8px;
+  }
+
+  .masha-footer-contact-link {
+    gap: 6px;
+    font-size: clamp(12px, 3.6vw, 15px);
+  }
+
+  .masha-footer-contact-icon {
+    width: 17px;
+    height: 17px;
+    flex-basis: 17px;
   }
 
   .masha-footer-heading {
     font-size: 22px;
   }
 
+  .masha-footer-heading-wrap {
+    margin-bottom: 8px;
+  }
+
+  .masha-footer-heading-rule {
+    margin-top: 5px;
+  }
+
+  .masha-footer-list {
+    gap: 5px;
+  }
+
   .masha-footer-bottom {
     flex-direction: column;
     align-items: center;
     gap: 9px;
-    margin-top: 20px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgb(221 170 69 / 27%);
     font-size: 12px;
     text-align: center;
   }

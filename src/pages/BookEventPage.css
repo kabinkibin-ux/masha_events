@@ -100,6 +100,21 @@
   gap: 6px;
 }
 
+.book-event-add-ons label {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.book-event-add-ons input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--masha-color-primary);
+}
+
 .book-event-field--full {
   grid-column: 1 / -1;
 }

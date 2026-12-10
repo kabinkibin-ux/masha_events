@@ -11,9 +11,9 @@ export default function HomePage({ heroLogoRef, logoTransitionStarted }) {
   return (
     <>
       <Hero logoRef={heroLogoRef} logoTransitionStarted={logoTransitionStarted} />
-      <HomeStorySection />
-      <OurGallerySection />
       <AboutMashaSection />
+      <OurGallerySection />
+      <HomeStorySection />
       <EventsWeCaterSection />
       <TestimonialsSection />
       <VideoTestimonialsSection />

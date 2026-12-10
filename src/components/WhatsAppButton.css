@@ -15,7 +15,7 @@
   transition: background-color 160ms ease-out, box-shadow 160ms ease-out, transform 160ms ease-out;
 }
 
-.masha-whatsapp-fab:hover {
+.masha-whatsapp-fab:hover:not(:has(.masha-whatsapp-message:hover)) {
   transform: translateY(-2px);
   background: #1fbd5a;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
@@ -32,6 +32,64 @@
   height: 34px;
 }
 
+.masha-whatsapp-message {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  display: grid;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 86px - max(20px, env(safe-area-inset-right)));
+  gap: 2px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  background: var(--masha-color-cream);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 14%);
+  color: var(--masha-color-primary);
+  font-family: var(--masha-font-body);
+  font-size: 13px;
+  line-height: 1.3;
+  visibility: hidden;
+  opacity: 0;
+  animation: masha-whatsapp-message-cycle 20s ease-in-out 3s infinite;
+}
+
+.masha-whatsapp-message::after {
+  position: absolute;
+  top: calc(50% - 4px);
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: inherit;
+  transform: rotate(45deg);
+  content: '';
+}
+
+.masha-whatsapp-message:hover {
+  animation-play-state: paused;
+}
+
+@keyframes masha-whatsapp-message-cycle {
+  0% {
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(7px, -50%);
+  }
+
+  1.5%, 26.5% {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  28%, 100% {
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(0, -50%);
+  }
+}
+
 @media (max-width: 640px) {
   .masha-whatsapp-fab {
     width: 56px;
@@ -45,6 +103,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .masha-whatsapp-message {
+    animation: none;
+  }
+
   .masha-whatsapp-fab {
     transition: none;
   }

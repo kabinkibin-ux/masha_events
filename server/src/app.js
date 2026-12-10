@@ -11,6 +11,7 @@ import mongoose from 'mongoose'
 import { createAuthRouter } from './routes/auth.js'
 import publicRouter from './routes/public.js'
 import adminRouter from './routes/admin.js'
+import menuBulkRouter from './routes/menuBulk.js'
 import uploadsRouter from './routes/uploads.js'
 import { adminVideoReviewsRouter, publicVideoReviewsRouter } from './routes/videoReviews.js'
 import { createNotifier } from './services/notifications.js'
@@ -152,6 +153,7 @@ export function createApp(config, options = {}) {
     : next(), publicRouter)
   app.use('/api/public/video-reviews', publicVideoReviewsRouter)
   app.use('/api/admin', requirePersistentSessionDatabase)
+  app.use('/api/admin/menu-bulk', menuBulkRouter)
   app.use('/api/admin/video-reviews', adminVideoReviewsRouter)
   app.use('/api/admin/media/upload', uploadsRouter)
   app.use('/api/admin/media', uploadsRouter)

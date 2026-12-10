@@ -6,6 +6,66 @@ least 32 characters, then use `npm start`. The API listens on `PORT` (4000 by
 default). It can start without MongoDB for health diagnostics; all data APIs
 return a JSON `503 database_unavailable` error until the connection is ready.
 
+## Smart Bulk Upload
+
+Open **Admin → Menu → Menu items → Smart Bulk Upload**. Use a menu document,
+an image folder, ZIP or individual files, or combine both inputs.
+Excel (.xlsx and .xls), CSV, PDF, Word (.docx), and plain text (.txt) are
+accepted. No filename column or fixed template is required. The extractor keeps
+document dish names and imports prices and descriptions when supplied. The
+existing menu schema has categories and no separate subcategory field.
+
+Select **Analyse & Match Dishes**. Review the proposed images and published
+categories, choose any missing images in the gallery, verify the dishes, and
+select only the verified records to import. Document-only imports can save
+verified dishes without photos, which can be added later in Edit Dish.
+Image-only imports suggest names and existing categories from vision and
+filename evidence. An image can be reused only with explicit approval.
+Images that were not attached to a dish remain in the upload gallery.
+
+The importer accepts documents up to 12 MB and up to 250 dishes per document.
+PDFs can contain up to 40 pages, including up to 12 pages requiring OCR.
+Scanned pages use bundled English OCR, and OCR rows require review. Excel can
+contain up to 40 worksheets. The image collection supports up to 250 images
+and 250 MB of extracted image data, with the existing `MAX_UPLOAD_BYTES` limit
+per image. ZIP files are read into browser objects without filesystem
+extraction. Uploaded document text is never sent to the vision provider.
+
+Run the backend on Node.js 22.13 or newer. Set `OPENAI_API_KEY` in
+`server/.env` and restart the API to enable visual recognition for JPEG, PNG,
+and WebP. The default model is `gpt-4.1-mini`. Set
+`OPENAI_MENU_VISION_MODEL` to override it with a vision model that supports
+Structured Outputs. Only dish photos are sent to the OpenAI Responses API.
+Without vision access, filename and folder matching plus manual assignment
+remain available.
+
+- `GET /api/admin/menu-bulk` returns published categories and upload limits.
+- `POST /api/admin/menu-bulk/document` accepts multipart `document` and returns
+  extracted dish IDs, editable fields, source information, OCR warnings, and
+  a token for each document dish.
+- `POST /api/admin/menu-bulk/duplicates` checks up to 25 named, categorized
+  dishes at a time.
+- `POST /api/admin/menu-bulk/:id/analyse` accepts multipart `image` and
+  optional `originalFilename`. The route ID identifies the image. The response
+  includes the image hash, visual evidence, and a 24-hour token bound to the
+  image bytes, image ID, and admin.
+- `POST /api/admin/menu-bulk/:id/save` takes the dish ID in the route and the
+  image ID as `imageId`. Send multipart `image`, `token`, `verified=true`,
+  `name`, and `categoryId`, with optional `price`, `description`, and
+  `reuseImage=true`. For a document-only save, send JSON with the same dish
+  fields, `verified: "true"`, and its `documentToken` instead of an image.
+  Repeating the same dish and image assignment returns the saved item.
+
+The routes use the existing admin session and CSRF checks. Duplicate checks
+compare normalized dish names within categories, stored image references, and
+hashes for locally uploaded images. External image URLs are not downloaded for
+hashing. In production, set `UPLOAD_DIR` to an absolute path on a mounted
+persistent volume and back it up with MongoDB.
+
+To run the isolated MongoDB integration test, set `MONGOD_TEST_BINARY` to a
+local `mongod` executable and run `npm test`. It uses its own temporary
+database directory.
+
 ## Response conventions
 
 Successful singleton responses use `{ "data": { ... } }`; public lists and
@@ -38,12 +98,14 @@ documented below. Content records have the stable shape
 plain text, `image`/`altText` are empty strings when unused, and only published
 records are returned. Content is looked up by key at `/api/public/content/:key`.
 `GET /api/public/events` continues to return the existing published event
-categories. Individual event listings are available at
-`GET /api/public/event-categories/:categorySlug/items`; an individual published
-event is available at
-`GET /api/public/event-categories/:categorySlug/items/:eventSlug`. Item queries
-are scoped to the requested category, and event slugs are unique within that
-category.
+categories. `GET /api/public/event-categories` adds the published event count
+to each category. Individual event listings are available at
+`GET /api/public/event-categories/:categorySlug/items` and accept an optional
+case-insensitive exact `location` filter. Event details are available at
+`GET /api/public/event-categories/:categorySlug/items/:eventSlug`. The API only
+returns published events under published categories. Details include optional
+venue, date, ordered `galleryImages` and `galleryCaptions`, and ordered
+`videos` entries with `url`, `title`, and optional `thumbnail`.
 Seeded keys use current frontend defaults: `home.who.heading`,
 `home.about.heading`, `home.about.description`, `home.gallery.heading`,
 `home.gallery.subtitle`, `home.menu.heading`, `home.menu.description`,
@@ -151,8 +213,32 @@ volume; ephemeral deployment storage is not treated as persistent. Set
 configure the upload limit. Configure the production proxy to permit that
 request-body size and long-running uploads as well.
 Individual events reference the existing event-category records by `categoryId`.
-Their event date is optional; cover and gallery images use persistent Gallery &
-Media URLs. A category cannot be deleted while individual events still reference it.
+The Our Works Manager uses the existing `/api/admin/events` and
+`/api/admin/event-items` resources. A new event can provide a UUID `creationKey`
+for retry-safe creation. Automatic event slugs get a numeric suffix when
+another event in the same category already uses the same slug. Explicit slugs
+must be unique within a category. Publication supports `draft`, `published`,
+`unpublished` and `archived`. Archived events can be restored as drafts.
+The legacy `isPublished` field still works. Deleting an event archives it.
+A category cannot be deleted while individual events still reference it.
+
+Our Works uploads use `POST /api/admin/media/event-photo` (JPEG, PNG, WebP, up
+to `MAX_UPLOAD_BYTES`) and `POST /api/admin/media/event-video` (MP4 or WebM,
+up to `MAX_VIDEO_UPLOAD_BYTES`, capped at 100 MB). Both accept one `file` per
+multipart request and require admin authentication and CSRF. Files live on the
+existing upload volumes and only references are stored in the existing MongoDB
+collections. Production requires absolute `UPLOAD_DIR` and `VIDEO_UPLOAD_DIR`
+paths on mounted persistent storage. New uploads are served through
+`/api/public/event-media/:kind/:filename` for authenticated previews or
+published references. Existing shared upload URLs keep their current behavior.
+Approved links are YouTube and direct HTTPS MP4/WebM. Removing media from an
+event removes its association and preserves the shared asset.
+
+The schema changes are additive. In the `server` directory, run
+`node scripts/check-portfolio-indexes.js` for a read-only check against the
+`masha` database. Review duplicate category/slug groups before enabling the
+unique compound index on `eventitems`. Retry-safe creates also use a unique
+sparse `creationKey` index. No seed or data rewrite is required.
 
 ## Initial setup, seed, email
 

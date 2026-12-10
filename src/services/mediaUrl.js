@@ -33,6 +33,10 @@ export function resolveMediaUrl(value, apiBaseUrl = import.meta.env.VITE_API_BAS
     return `/${source.replace(/^\/+/, '')}`
   }
 
+  if (source.startsWith('/api/public/event-media/')) {
+    return `${apiBaseUrl.replace(/\/$/, '')}${source.slice(4)}`
+  }
+
   if (/^\/?(?:uploads|video-uploads)\//i.test(source)) {
     const cleanPath = `/${source.replace(/^\/+/, '')}`
     const testimonialVideo = cleanPath.match(/^\/video-uploads\/([^/?#]+)/i)?.[1]?.toLowerCase()

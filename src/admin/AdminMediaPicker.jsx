@@ -36,6 +36,7 @@ function GalleryImagePicker({
   title = 'Choose an Image',
   multiple = false,
   selectedValues = [],
+  uploadEndpoint = '/admin/media/upload',
 }) {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
@@ -51,7 +52,7 @@ function GalleryImagePicker({
     setLoading(true)
     setError('')
     try {
-      setItems(asList(await apiRequest('/admin/media')))
+      setItems(asList(await apiRequest('/admin/media')).filter((item) => !item.mimeType?.startsWith('video/')))
     } catch (requestError) {
       setError(requestError.message || 'Unable to load gallery images.')
     } finally {
@@ -91,7 +92,7 @@ function GalleryImagePicker({
         formData.append('title', file.name)
         formData.append('description', file.name)
         formData.append('altText', 'Masha website image')
-        const media = await apiRequest('/admin/media/upload', { method: 'POST', body: formData })
+        const media = await apiRequest(uploadEndpoint, { method: 'POST', body: formData })
         uploadedImages.push({
           ...media,
           url: media.url,
@@ -237,6 +238,7 @@ export default function AdminMediaPicker({
   onError,
   required = false,
   disabled = false,
+  uploadEndpoint = '/admin/media/upload',
 }) {
   const inputRef = useRef(null)
   const [uploading, setUploading] = useState(false)
@@ -269,7 +271,7 @@ export default function AdminMediaPicker({
     setUploading(true)
     onError?.('')
     try {
-      const media = await apiRequest('/admin/media/upload', { method: 'POST', body: formData })
+      const media = await apiRequest(uploadEndpoint, { method: 'POST', body: formData })
       setFilename(media.filename || file.name)
       onChange(media.url)
     } catch (requestError) {
@@ -336,6 +338,7 @@ export default function AdminMediaPicker({
 
       {galleryOpen && (
         <GalleryImagePicker
+          uploadEndpoint={uploadEndpoint}
           onClose={() => setGalleryOpen(false)}
           onSelect={(media) => {
             const url = media.url || media.image || media.path || ''

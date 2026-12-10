@@ -14,8 +14,9 @@ const VIDEO_LIMIT = 100 * 1024 * 1024
 const webmSignature = Buffer.from([0x1a, 0x45, 0xdf, 0xa3])
 const videoStorage = multer.diskStorage({
   destination(req, _file, callback) {
-    fs.mkdir(req.app.locals.videoUploadDir, { recursive: true })
-      .then(() => callback(null, req.app.locals.videoUploadDir))
+    const directory = req.videoUploadDirectory || req.app.locals.videoUploadDir
+    fs.mkdir(directory, { recursive: true })
+      .then(() => callback(null, directory))
       .catch(callback)
   },
   filename(_req, _file, callback) {
@@ -90,7 +91,7 @@ function validatePosterUrl(value) {
   })
 }
 
-function receiveVideo(req, res, next) {
+export function receiveVideo(req, res, next) {
   multer({
     storage: videoStorage,
     limits: {

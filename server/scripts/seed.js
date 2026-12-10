@@ -2,6 +2,7 @@ import mongoose from 'mongoose'
 import { getConfig } from '../src/config/env.js'
 import { connectDatabase } from '../src/database.js'
 import { Category, MenuItem, Service, PricingPlan, Event, EventItem, Content } from '../src/models/index.js'
+import { defaultPackages } from '../src/lib/defaultPackages.js'
 
 const categories = ['Veg', 'Non-Veg', 'Events', 'Desserts'].map((name, index) => ({
   name,
@@ -56,24 +57,6 @@ const services = [
 ].map((item, index) => ({
   ...item,
   slug: item.title.toLowerCase().replaceAll(' ', '-'),
-  displayOrder: index,
-  isPublished: true,
-}))
-
-const plans = [
-  ['ESSENTIAL', 'Simple celebrations with delightful food.', ['Standard menu', 'Welcome drink', 'Main course', 'Basic dessert', 'Buffet service'], 299],
-  ['CLASSIC', 'Traditional flavours and elegant dining.', ['Customized menu', 'Welcome drinks', 'Starters & main course', 'Dessert selection', 'Professional service'], 499],
-  ['PREMIUM', 'An exceptional culinary experience.', ['Premium menu', 'Multiple starters', 'Live food counter', 'Premium desserts', 'Elegant dining setup'], 799],
-  ['LUXURY', 'A complete premium celebration.', ['Exclusive customized menu', 'Premium beverages', 'Multiple live food counters', 'Luxury dining setup', 'Dedicated service team'], 1199],
-].map(([name, description, inclusions, price], index) => ({
-  name,
-  slug: name.toLowerCase(),
-  description,
-  inclusions,
-  price,
-  priceLabel: `₹${price}`,
-  currency: 'INR',
-  unit: 'Per person',
   displayOrder: index,
   isPublished: true,
 }))
@@ -287,13 +270,15 @@ async function seedMenuItems() {
     for (const [displayOrder, item] of items.entries()) {
       await MenuItem.updateOne(
         { slug: item.slug },
-        { $setOnInsert: {
-          ...item,
-          categoryId: category._id,
-          isAvailable: true,
-          isPublished: true,
-          displayOrder,
-        } },
+        {
+          $setOnInsert: {
+            ...item,
+            categoryId: category._id,
+            isAvailable: true,
+            isPublished: true,
+            displayOrder,
+          }
+        },
         { upsert: true, runValidators: true },
       )
     }
@@ -307,7 +292,11 @@ async function main() {
   await upsertBySlug(Category, categories)
   await seedMenuItems()
   await upsertBySlug(Service, services)
-  await upsertBySlug(PricingPlan, plans)
+  await upsertBySlug(PricingPlan, defaultPackages.map(({ slug, name, inclusions, addOns }, displayOrder) => ({
+    slug, name, inclusions, addOns,
+    displayOrder,
+    isPublished: true,
+  })))
   await upsertBySlug(Event, events)
   await seedEventItems()
   const content = [

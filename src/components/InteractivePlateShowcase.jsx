@@ -42,6 +42,9 @@ export default function InteractivePlateShowcase() {
   const animationsRef = useRef([])
   const animationTokenRef = useRef(0)
   const isAnimatingRef = useRef(false)
+  const autoSwitchTimerRef = useRef(null)
+  const isSectionVisibleRef = useRef(false)
+  const selectPlateRef = useRef(null)
 
   const cancelAnimations = () => {
     animationTokenRef.current += 1
@@ -74,7 +77,15 @@ export default function InteractivePlateShowcase() {
     }
   }, [])
 
-  const selectPlate = (selectedId) => {
+  const selectPlate = (selectedId, isManual = false) => {
+    if (isManual && autoSwitchTimerRef.current !== null) {
+      window.clearInterval(autoSwitchTimerRef.current)
+      autoSwitchTimerRef.current = window.setInterval(() => {
+        if (!isSectionVisibleRef.current || document.visibilityState === 'hidden') return
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        selectPlateRef.current?.()
+      }, 2000)
+    }
     if (isAnimatingRef.current || selectedId === plateOrder[0]) return
 
     const selectedIndex = plateOrder.indexOf(selectedId)
@@ -181,6 +192,62 @@ export default function InteractivePlateShowcase() {
     animationsRef.current = [incomingAnimation, outgoingAnimation]
   }
 
+  selectPlateRef.current = () => {
+    const currentIndex = plates.findIndex((p) => p.id === plateOrder[0])
+    const nextPlate = plates[(currentIndex + 1) % plates.length]
+    if (nextPlate) selectPlate(nextPlate.id, false)
+  }
+
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+
+    const startAutoSwitch = () => {
+      if (autoSwitchTimerRef.current !== null) return
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      autoSwitchTimerRef.current = window.setInterval(() => {
+        if (!isSectionVisibleRef.current || document.visibilityState === 'hidden') return
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        selectPlateRef.current?.()
+      }, 2000)
+    }
+
+    const stopAutoSwitch = () => {
+      if (autoSwitchTimerRef.current !== null) {
+        window.clearInterval(autoSwitchTimerRef.current)
+        autoSwitchTimerRef.current = null
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isSectionVisibleRef.current = Boolean(entry?.isIntersecting)
+        if (isSectionVisibleRef.current && document.visibilityState !== 'hidden') {
+          startAutoSwitch()
+        } else {
+          stopAutoSwitch()
+        }
+      },
+      { threshold: 0.2 }
+    )
+    observer.observe(stage)
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        stopAutoSwitch()
+      } else if (isSectionVisibleRef.current) {
+        startAutoSwitch()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      stopAutoSwitch()
+    }
+  }, [])
+
   const featuredPlate = plateById.get(plateOrder[0])
 
   return (
@@ -215,7 +282,7 @@ export default function InteractivePlateShowcase() {
                 aria-label={isFeatured ? `${plate.name}, currently featured` : `Feature ${plate.name}`}
                 aria-pressed={isFeatured}
                 disabled={isFeatured || isAnimating}
-                onClick={() => selectPlate(plate.id)}
+                onClick={() => selectPlate(plate.id, true)}
               >
                 <img
                   src={plate.src}

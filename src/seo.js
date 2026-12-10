@@ -16,17 +16,9 @@ export const PUBLIC_SEO_PAGES = {
     title: 'Catering Services | Masha Catering & Events',
     description: 'Explore catering for weddings, corporate events, engagements, birthdays, baby showers and housewarmings.',
   },
-  '/packages': {
-    title: 'Catering Packages | Masha Catering & Events',
-    description: 'Compare Masha Catering & Events packages and choose the right menu and service for your celebration.',
-  },
-  '/customization': {
-    title: 'Customize Your Event | Masha Catering & Events',
-    description: 'Build a sample event menu and service plan with a live estimate from Masha Catering & Events.',
-  },
   '/menu': {
     title: 'Menu | Masha Catering & Events',
-    description: 'Browse vegetarian, non-vegetarian, event and dessert menus from Masha Catering & Events.',
+    description: 'Browse the Masha catering menu, compare packages, and customize your event menu and service plan with a live estimate.',
   },
   '/events': {
     title: 'Events | Masha Catering & Events',
